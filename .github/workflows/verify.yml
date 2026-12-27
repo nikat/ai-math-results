@@ -9,22 +9,44 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: verify-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
+  collection:
+    name: Collection checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - name: Install pypdf
+        run: python3 -m pip install --quiet pypdf
+
+      - name: Check text, links, editions and indexes
+        run: |
+          if [ "${{ github.event_name }}" = pull_request ]; then
+            python3 .github/scripts/check_collection.py "origin/${{ github.base_ref }}"
+          else
+            python3 .github/scripts/check_collection.py
+          fi
+
   lean:
     name: Lean proofs and checks
     runs-on: ubuntu-latest
     timeout-minutes: 240
     steps:
       - uses: actions/checkout@v5
-        with:
-          fetch-depth: 0
 
       - name: Install elan
         run: |
           curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
 
-      - name: Build each topic from scratch and check axioms
+      - name: Build each topic from scratch and check its claims
         run: |
           set -o pipefail
           for lakefile in results/*/lakefile.toml; do
@@ -33,6 +55,7 @@ jobs:
             (cd "$topic" && lake build 2>&1) | tee "$RUNNER_TEMP/build.log"
             echo "::endgroup::"
             python3 .github/scripts/check_axioms.py "$topic" "$RUNNER_TEMP/build.log"
+            python3 .github/scripts/check_editions_lean.py "$topic"
           done
 
       - name: Run the collection checks
@@ -40,7 +63,3 @@ jobs:
 
       - name: Replay the proofs with leanchecker
         run: make replay
-
-      - name: Check cited proof commits
-        if: github.event_name == 'pull_request'
-        run: python3 .github/scripts/check_release.py "origin/${{ github.base_ref }}"

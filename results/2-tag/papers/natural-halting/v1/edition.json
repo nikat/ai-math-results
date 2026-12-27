@@ -1,0 +1,44 @@
+{
+  "title": "Seven symbols suffice for universal 2-tag evaluation with natural halting",
+  "label": "Tag7",
+  "date": "2026-12-27",
+  "authors": [
+    {"name": "Nikita Miropolskiy", "orcid": "0009-0002-7493-5514"}
+  ],
+  "summary": "A single seven-symbol 2-tag system evaluates every partial recursive function of finite arity. On a defined input the decoder reports the value at exactly one step and the queue later halts; on an undefined input the computation runs forever in silence. The exact minimum alphabet size remains open.",
+  "manuscript": {"pdf": "Tag7.pdf", "tex": "main.tex", "pages": 25},
+  "supplements": [
+    {"title": "Checkpoints for the 20-cell example", "pdf": "Checkpoints.pdf", "tex": "checkpoints.tex", "pages": 1}
+  ],
+  "lean": {
+    "imports": ["Tag7", "Examples"],
+    "main_theorem": "Tag7.seven_symbols",
+    "declarations": [
+      "Tag7.FirstReport",
+      "Tag7.FirstReport.at_time",
+      "Tag7.Compact.one",
+      "Tag7.command",
+      "Tag7.Compact.input_size",
+      "Tag7.Compact.seven",
+      "Tag7.Compact.diverges",
+      "Tag7.universal",
+      "Tag7.halting_reduction",
+      "Tag7.different_clock",
+      "Tag7.Compact.Checkpoints.exact_row",
+      "Tag7.Compact.Checkpoints.low_points",
+      "Tag7.Compact.Checkpoints.data_only"
+    ]
+  },
+  "proof_commit": {
+    "repository": "https://github.com/nikat/minimal-universal-computing-system",
+    "sha": "1eb0ce66c696d3f5f51b13a72a957394ff1ceb58"
+  },
+  "archives": [
+    {"name": "Hexagon", "id": "2612.08563v4", "url": "https://hexagonmath.org/abs/2612.08563v4"},
+    {"name": "aiXiv", "id": "2612.11085v2", "url": "https://aixiv.online/pdf/2612.11085v2"},
+    {"name": "Zenodo", "id": "10.5281/zenodo.25691391", "url": "https://doi.org/10.5281/zenodo.25691391"}
+  ],
+  "ai_contribution": "OpenAI ChatGPT and Codex did most of the research work, including the construction, the Lean proofs and the manuscript, under the direction of Nikita Miropolskiy.",
+  "contributions": "research-summary.md",
+  "license": "CC-BY-4.0"
+}

@@ -2,6 +2,8 @@
 
 [Topic overview](../README.md) · [Lean](../lean/README.md)
 
-| Publication | Edition in this collection | Preprint |
+<!-- editions:start -->
+| Publication | Latest edition | Archives |
 | --- | --- | --- |
-| [Seven symbols suffice for universal 2-tag evaluation with natural halting](natural-halting/README.md) | [v1 · Tag7](natural-halting/v1/README.md) | [Hexagon v4](https://hexagonmath.org/abs/2612.08563v4) · [aiXiv v2](https://aixiv.online/pdf/2612.11085v2) |
+| [Seven symbols suffice for universal 2-tag evaluation with natural halting](natural-halting/README.md) | [v1 · Tag7](natural-halting/v1/README.md) | [Hexagon 2612.08563v4](https://hexagonmath.org/abs/2612.08563v4) · [aiXiv 2612.11085v2](https://aixiv.online/pdf/2612.11085v2) · [Zenodo](https://doi.org/10.5281/zenodo.25691391) |
+<!-- editions:end -->
