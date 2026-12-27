@@ -1,0 +1,7 @@
+name = "grundy_periodicity"
+version = "3.0.0"
+defaultTargets = ["GrundyPeriodicity"]
+
+[[lean_lib]]
+name = "GrundyPeriodicity"
+roots = ["Base", "Bits", "Boxes", "Bridge", "Bulk", "Certified", "Coordinates", "Core", "Cuts", "Data03", "Data05", "Data07", "Data09", "Data11", "Data13", "Data15", "Data17", "Data19", "Data21", "Data23", "Data25", "Data27", "Data29", "Data31", "Data33", "Data35", "Data37", "Data39", "Data41", "Data43", "Data45", "Data47", "Data49", "Data51", "Game", "GapCheck", "GapProof", "GapSound", "Generate", "Geometry", "Global", "GrundyInsertion", "GrundyPeriodicity", "Insertion", "InsertionData", "Masks", "NatGame", "Reduction", "Rows", "Sharpness", "Small", "Sound", "Transfer", "Transport", "WinCheck", "WindowBase"]

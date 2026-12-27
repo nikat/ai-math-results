@@ -16,6 +16,7 @@ Published mathematical research by [Nikita Miropolskiy](https://github.com/nikat
 | --- | --- | --- | --- |
 | [Universal 2-tag systems](results/2-tag/README.md) | [Seven symbols suffice for universal 2-tag evaluation with natural halting](results/2-tag/papers/natural-halting/README.md) | [v1 · Tag7](results/2-tag/papers/natural-halting/v1/README.md) | [Hexagon 2612.08563v4](https://hexagonmath.org/abs/2612.08563v4) · [aiXiv 2612.11085v2](https://aixiv.online/pdf/2612.11085v2) · [Zenodo](https://doi.org/10.5281/zenodo.25691391) |
 | [PA-independent beepers](results/pa-beepers/README.md) | [A 25-state binary Turing machine whose infinite beeping is independent of Peano arithmetic](results/pa-beepers/papers/guard/README.md) | [v1 · Guard25 and Guard26](results/pa-beepers/papers/guard/v1/README.md) | [Zenodo](https://doi.org/10.5281/zenodo.25698420) · [Hexagon 2612.09666v1](https://hexagonmath.org/abs/2612.09666v1) · [aiXiv 2612.11484v1](https://aixiv.online/abs/2612.11484v1) |
+| [Vector subtraction games](results/vector-subtraction/README.md) | [Sharp periodicity in the vector subtraction games T(2, 4m+1)](results/vector-subtraction/papers/sharp-periodicity/README.md) | [v1 · Grundy2](results/vector-subtraction/papers/sharp-periodicity/v1/README.md) | — |
 <!-- editions:end -->
 
 ## Reproduce
