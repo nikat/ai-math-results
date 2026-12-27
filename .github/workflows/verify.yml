@@ -48,9 +48,10 @@ jobs:
         with:
           fetch-depth: 0
 
-      # A pull request builds only the topics it changes. Changes to the checks
-      # themselves (anything outside results/ that is not documentation) rebuild
-      # every topic, and so does every push to main.
+      # A pull request builds only the topics whose code it changes; changes under
+      # results/<topic>/papers/ (manuscripts, READMEs, archive identifiers) do not
+      # count. Changes to the checks themselves (anything outside results/ that is
+      # not documentation) rebuild every topic, and so does every push to main.
       - name: Choose the topics to build
         id: topics
         run: |
@@ -60,7 +61,7 @@ jobs:
             if echo "$changed" | grep -vE '^results/|\.md$|^CITATION\.cff$|^\.zenodo\.json$|^LICENSE' | grep -q .; then
               topics=$all
             else
-              topics=$(echo "$changed" | sed -n 's#^\(results/[^/]*\)/.*#\1#p' | sort -u | while read t; do if [ -f "$t/lakefile.toml" ]; then echo "$t"; fi; done)
+              topics=$(echo "$changed" | grep -vE '^results/[^/]+/papers/' | sed -n 's#^\(results/[^/]*\)/.*#\1#p' | sort -u | while read t; do if [ -f "$t/lakefile.toml" ]; then echo "$t"; fi; done)
             fi
           else
             topics=$all
