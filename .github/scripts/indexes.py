@@ -7,6 +7,7 @@ committed table differs from the generated one.
 
 Tables:
   README.md                               every edition in the collection
+  VERIFICATION.md                         every topic and its verification notes
   results/<topic>/papers/README.md        every paper of the topic
   results/<topic>/papers/<paper>/README.md every edition of the paper
 """
@@ -61,6 +62,14 @@ def root_table(all_editions):
     return rows
 
 
+def verification_table(all_editions):
+    rows = ["| Topic | Scope and provenance |", "| --- | --- |"]
+    for topic in sorted({e["topic"] for e in all_editions}):
+        rows.append(f"| [{topic_title(topic)}](results/{topic}/README.md) "
+                    f"| [results/{topic}/VERIFICATION.md](results/{topic}/VERIFICATION.md) |")
+    return rows
+
+
 def topic_table(items):
     rows = ["| Publication | Latest edition | Archives |", "| --- | --- | --- |"]
     latest = {}
@@ -85,7 +94,8 @@ def paper_table(items):
 
 def targets():
     all_editions = editions()
-    out = {ROOT / "README.md": root_table(all_editions)}
+    out = {ROOT / "README.md": root_table(all_editions),
+           ROOT / "VERIFICATION.md": verification_table(all_editions)}
     for topic in sorted({e["topic"] for e in all_editions}):
         items = [e for e in all_editions if e["topic"] == topic]
         out[ROOT / "results" / topic / "papers" / "README.md"] = topic_table(items)

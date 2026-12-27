@@ -27,4 +27,4 @@ python3 scripts/check_tag7.py --lean
 LEAN_NUM_THREADS=2 lake env leanchecker --verbose Tag7 Examples Shared Tag9
 ```
 
-[Original proof revision](https://github.com/nikat/minimal-universal-computing-system/tree/1eb0ce66c696d3f5f51b13a72a957394ff1ceb58) · [Contribution record](papers/natural-halting/v1/research-summary.md) · [CC BY 4.0](LICENSE)
+[Verification and sources](VERIFICATION.md) · [Original proof revision](https://github.com/nikat/minimal-universal-computing-system/tree/1eb0ce66c696d3f5f51b13a72a957394ff1ceb58) · [Contribution record](papers/natural-halting/v1/research-summary.md) · [CC BY 4.0](LICENSE)

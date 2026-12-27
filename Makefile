@@ -1,18 +1,11 @@
 PYTHON ?= python3
-REPLAY_THREADS ?= 2
-TAGS = results/2-tag
+TOPICS := $(patsubst %/Makefile,%,$(wildcard results/*/Makefile))
 
 .PHONY: quick check replay indexes collection
 
-quick:
-	cd $(TAGS) && $(PYTHON) scripts/check_tag7.py
-
-check:
-	cd $(TAGS) && lake build
-	cd $(TAGS) && $(PYTHON) scripts/check_tag7.py --lean
-
-replay:
-	cd $(TAGS) && LEAN_NUM_THREADS=$(REPLAY_THREADS) lake env leanchecker --verbose Tag7 Examples Shared Tag9
+# Run the same target in every topic.
+quick check replay:
+	@set -e; for topic in $(TOPICS); do echo "== $$topic"; $(MAKE) -C $$topic $@; done
 
 indexes:
 	$(PYTHON) .github/scripts/indexes.py
