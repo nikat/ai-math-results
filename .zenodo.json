@@ -1,0 +1,17 @@
+{
+  "upload_type": "software",
+  "creators": [
+    {
+      "name": "Miropolskiy, Nikita"
+    }
+  ],
+  "license": "cc-by-4.0",
+  "keywords": [
+    "Lean 4",
+    "formal verification",
+    "computability",
+    "mathematical logic",
+    "AI-assisted research"
+  ],
+  "notes": "Lean proofs, reproducibility scripts and manuscripts from the AI math results collection. OpenAI ChatGPT and Codex did most of the research work, including the constructions, the Lean proofs and the manuscripts, under the direction of Nikita Miropolskiy. Each paper's contribution record gives details."
+}
