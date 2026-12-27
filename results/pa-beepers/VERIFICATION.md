@@ -1,8 +1,8 @@
 # Verifying the PA-independent beepers
 
-This self-contained proof revision pins [Lean 4.33.1](lean-toolchain). Run `make quick` for the table checks and `make check` for the Lean build and audit. Then run `make replay` for the fresh kernel replay. The optional `make search` target uses a C++17 compiler.
+This topic pins [Lean 4.33.1](lean-toolchain) to match the imported Mira Cult development and uses only the standard library. From this directory: `make quick` checks row refinement and transition coverage for both beepers in Python; `make check` builds Guard, audits the declarations, compares both tables with the manuscript and checks the edition metadata; `make replay` replays the compiled modules with leanchecker; `make search` runs the optional finite test of one-pair contractions with a C++17 compiler; `make paper` builds the manuscript PDF with Tectonic.
 
-[Guard.certificate](lean/Guard/Results.lean) combines the literal inputs, state counts, totality, event agreement, truth and PA independence. The [quotient results](lean/Guard/Quotient.lean) address direct row identification only. The 19 imported modules retain the [Mira Cult license](Mira-Cult-MIT.txt).
+[Guard.certificate](lean/Guard/Results.lean) combines literal input parsing, totality, state counts, agreement of the event streams, truth and PA independence of both closed formulas. [Two row quotient theorems](lean/Guard/Quotient.lean) exclude direct identifications only. The [proof map](papers/guard/README.md) separates these claims from the handwritten quadratic time bound and the finite search. The 19 imported modules retain the [Mira Cult license](Mira-Cult-MIT.txt).
 
 ## Exhaustive dispatch test
 

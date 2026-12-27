@@ -1,6 +1,6 @@
 # PA-independent beepers
 
-[Lean certificate](lean/Guard/Results.lean) · [Verification](VERIFICATION.md) · [Finite dispatch check](scripts/dispatch.py)
+[Papers](papers/README.md) · [Paper and proof map](papers/guard/README.md) · [PDF](papers/guard/v1/main.pdf) · [TeX](papers/guard/v1/main.tex) · [Lean certificate](lean/Guard/Results.lean)
 
 Both machines start in state 22 on one blank two-way infinite binary tape. The same move indices carry the two signals. For each program, Lean proves the truth of a specific closed formula of first-order arithmetic and rules out PA derivations of both the formula and its negation.
 
@@ -13,7 +13,19 @@ The bounds improve the Stair26 pair in [Mira Cult's development at 85b6380](http
 
 ## Verification
 
-Run `make quick` for the table checks, `make check` for the Lean build and audit, then `make replay` to replay the proofs. The project pins Lean 4.33.1 and includes the upstream sources. Use `python3 scripts/dispatch.py` for the exhaustive test on nonempty words of weight at most 18.
+Run these commands in this directory. The pinned Lean 4.33.1 project uses the standard library and the sources included here.
+
+```sh
+lake build Guard
+lake env lean lean/Audit.lean
+lake env leanchecker --fresh -v Guard
+python3 scripts/quotient.py lean/Guard25.tm lean/Guard26.tm
+python3 scripts/check_edition.py
+```
+
+The first three commands build the proof, report the assumptions and replay the kernel checks. `Guard.certificate` uses only `propext`, `Classical.choice` and `Quot.sound`. Both row quotient proofs use no axioms. The Python checks compare the printed programs with the literal inputs, resolve the edition's Lean names and test the finite row refinement. For the §10 comparison, add `--stair PATH` to the last command, using the cited upstream `machines/M26/machine.tm` as PATH. Use Python 3.10 or newer. To rebuild the manuscript, run `tectonic papers/guard/v1/main.tex`.
+
+The [verification guide](VERIFICATION.md) also covers the exhaustive dispatch test on all 262,143 nonempty words of weight at most 18. Run `python3 scripts/dispatch.py` to reproduce §6.
 
 ## How far can direct merging go?
 
@@ -33,4 +45,4 @@ Each candidate must reproduce the first 31 successive tape, head and projected s
 
 ## Provenance
 
-The 19 modules in [BeeperPA](lean/BeeperPA/) are unchanged upstream sources. The [Guard modules](lean/Guard/) adapt parts of the Stair26 simulation. The manuscript is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). New code and scripts use [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0). The [MIT notice](Mira-Cult-MIT.txt) covers the upstream modules and borrowed portions.
+The 19 modules in [BeeperPA](lean/BeeperPA/) are unchanged upstream sources. The [Guard modules](lean/Guard/) adapt parts of the Stair26 simulation. The manuscript is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). New code and scripts use [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0). The [MIT notice](Mira-Cult-MIT.txt) covers the upstream modules and borrowed portions. See the [contribution record](papers/guard/v1/research-summary.md) for the scope of reuse and the new proofs.

@@ -22,4 +22,5 @@ The workflow checks mechanics. Whether a Lean statement says what the paper clai
 | Topic | Scope and provenance |
 | --- | --- |
 | [Universal 2-tag systems](results/2-tag/README.md) | [results/2-tag/VERIFICATION.md](results/2-tag/VERIFICATION.md) |
+| [PA-independent beepers](results/pa-beepers/README.md) | [results/pa-beepers/VERIFICATION.md](results/pa-beepers/VERIFICATION.md) |
 <!-- editions:end -->

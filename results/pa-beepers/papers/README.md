@@ -1,0 +1,9 @@
+# Papers on PA-independent beepers
+
+[Topic overview](../README.md) · [Verification](../VERIFICATION.md) · [Lean certificate](../lean/Guard/Results.lean)
+
+<!-- editions:start -->
+| Publication | Latest edition | Archives |
+| --- | --- | --- |
+| [A 25-state binary Turing machine whose infinite beeping is independent of Peano arithmetic](guard/README.md) | [v1 · Guard25 and Guard26](guard/v1/README.md) | — |
+<!-- editions:end -->
