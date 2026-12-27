@@ -13,8 +13,9 @@
 | --- | --- | --- |
 | [aiXiv](https://aixiv.online/abs/2612.11085) | 2612.11085v2 | [PDF](https://aixiv.online/pdf/2612.11085v2) · [Source](https://aixiv.online/src/2612.11085v2) |
 | [Hexagon](https://hexagonmath.org/abs/2612.08563v4) | 2612.08563v4 | [PDF](https://hexagonmath.org/pdf/2612.08563v4) · [Source archive](https://hexagonmath.org/src/2612.08563v4) |
+| [Zenodo](https://doi.org/10.5281/zenodo.25691391) | [10.5281/zenodo.25691391](https://doi.org/10.5281/zenodo.25691391) | Archive of this collection release: paper, supplement and Lean proofs |
 
-The local edition number starts at v1. The archive identifiers above belong to the published deposits. Both deposits use the same LaTeX source and the same [proof revision](https://github.com/nikat/minimal-universal-computing-system/tree/1eb0ce66c696d3f5f51b13a72a957394ff1ceb58). The [aiXiv record](aixiv.json) points to the [research summary](research-summary.md).
+The local edition number starts at v1. The archive identifiers above belong to the published deposits. Zenodo archives the [collection release](https://github.com/nikat/ai-math-results/releases/tag/2-tag/natural-halting-v1) of this edition. Both deposits use the same LaTeX source and the same [proof revision](https://github.com/nikat/minimal-universal-computing-system/tree/1eb0ce66c696d3f5f51b13a72a957394ff1ceb58). The [aiXiv record](aixiv.json) points to the [research summary](research-summary.md).
 
 ## Result
 
