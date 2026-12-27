@@ -12,7 +12,7 @@ Run a target from the collection root to run it in every topic. Python 3.10+ and
 
 ## What is checked automatically
 
-The [Verify workflow](.github/workflows/verify.yml) runs on every pull request and on `main`. It builds each topic from scratch and fails on `sorry`. Each edition's main theorem, named in its `edition.json`, and every `#print axioms` report in the sources may use only `propext`, `Classical.choice` and `Quot.sound`. The full list of checks is in [AGENTS.md](AGENTS.md#checks).
+The [Verify workflow](.github/workflows/verify.yml) runs on every pull request and on `main`. A pull request builds from scratch each topic it changes, or every topic when the checks themselves change; every merge to `main` rebuilds all topics. The build fails on `sorry`. Each edition's main theorem, named in its `edition.json`, and every `#print axioms` report in the sources may use only `propext`, `Classical.choice` and `Quot.sound`. The full list of checks is in [AGENTS.md](AGENTS.md#checks).
 
 The workflow checks mechanics. Whether a Lean statement says what the paper claims is reviewed by people. Each edition README maps the paper's results to Lean declarations; read it before citing a result.
 
