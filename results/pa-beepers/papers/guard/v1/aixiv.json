@@ -1,0 +1,17 @@
+{
+  "title": "A 25-state binary Turing machine whose infinite beeping is independent of Peano arithmetic",
+  "authors": "Nikita Miropolskiy",
+  "abstract": "We give two total binary machines on a single two-way infinite tape. On the blank run of the first, a specified transition occurs infinitely often. On the second, a specified state is entered infinitely often. For each machine we give a closed arithmetical sentence expressing the corresponding property and prove that Peano arithmetic can neither prove nor refute it. Mira Cult's five-symbol Stair-36 already permits unrestricted digits and a linear restart. We implement both on a binary tape. A moving $01$ guard lets copying and restart share a boundary test. A leftward sweep repairs any number of unmatched pairs. This improves the binary Stair26 bounds from 26 and 27 to 25 and 26. We give a Lean formalization from the two literal tables to both independence statements, using Mira Cult's formalized worm and arithmetic results.",
+  "license": "CC BY 4.0",
+  "repo_url": "https://github.com/nikat/ai-math-results",
+  "lean_theorems": "Guard.certificate",
+  "primary_category": "math.LO",
+  "msc_class": "03F30, 03D10",
+  "comments": "10 pages. Guard25 uses a marked transition and Guard26 uses a designated state. Both binary state bounds improve by one over Mira Cult's Stair26 construction. The minimum state counts remain open.",
+  "ai_contribution": "ai-discovered",
+  "ai_models": "OpenAI ChatGPT, OpenAI Codex",
+  "verification_notes": "Use Lean 4.33.1. The certificate connects both literal tables to the two PA independence statements. Lean uses a cubic dispatch bound. The sharper quadratic bound in Section 6 and the comparison with Stair26 in Section 10 are paper calculations. Run `python3 scripts/dispatch.py` separately for the finite test in Section 6. In results/pa-beepers at the cited revision, run `make check` and `make replay`. The main theorem is `Guard.certificate`. Proof and scripts: https://github.com/nikat/ai-math-results/tree/b623f64eb14f7bdeb041f7b612723e38139dc948/results/pa-beepers",
+  "process_summary": "file:research-summary.md",
+  "source": "main.tex",
+  "pdf": "main.pdf"
+}
