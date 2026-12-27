@@ -1,5 +1,7 @@
 # Vector subtraction games
 
+[Papers](papers/README.md) · [Formal verification](VERIFICATION.md)
+
 ## Sharp periodicity in T(2, 4m+1)
 
 For every integer $m\ge 1$, write $b=4m+1$. A move in the nonnegative quadrant subtracts $(2,b)$, $(b,2)$ or $(b+2,b+2)$. Let $G$ be its Sprague–Grundy function and put
