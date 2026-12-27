@@ -16,7 +16,7 @@ On a defined input, the decoder reports the value at exactly one step and the qu
 
 [PDF](results/2-tag/papers/natural-halting/v1/Tag7.pdf) · [TeX](results/2-tag/papers/natural-halting/v1/main.tex) · [Supplement](results/2-tag/papers/natural-halting/v1/Checkpoints.pdf) · [Lean theorem](results/2-tag/lean/Tag7.lean#L27) · [Examples](results/2-tag/experiments/tag7/README.md)
 
-This collection starts with Tag7. The preprint is [Hexagon 2612.08563v4](https://hexagonmath.org/abs/2612.08563v4) and [aiXiv 2612.11085v2](https://aixiv.online/pdf/2612.11085v2). Each archive assigns its own version numbers.
+This collection starts with Tag7. The preprint is [Hexagon 2612.08563v4](https://hexagonmath.org/abs/2612.08563v4) and [aiXiv 2612.11085v2](https://aixiv.online/pdf/2612.11085v2). Each archive assigns its own version numbers. Zenodo archives every collection release; the [collection DOI](https://doi.org/10.5281/zenodo.25691390) always resolves to the latest one.
 
 ## Reproduce
 
