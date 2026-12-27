@@ -24,9 +24,10 @@ Every paper proves its main theorem in Lean. A release is one pull request from 
 
 1. **Proof commit.** Lean, toolchain and Lake files, reproducibility scripts and data. It builds on its own. Record its full SHA.
 2. **Paper commit.** TeX and the PDF built after the proof commit, with a `Code and formal verification` section before the references that links to `https://github.com/nikat/ai-math-results/tree/<SHA>/results/<topic>`. Add `edition.json`, the edition README and regenerated indexes.
-3. **Preprint commit, optional.** After the preprints appear, add their identifiers to `archives` in `edition.json` and run `make indexes`.
 
-Never rebase the release branch or rewrite the proof commit once the paper cites it; merge `main` into the branch if needed. The author merges with **Create a merge commit**, the only merge method enabled. When the code a paper cites is already published, reuse that commit.
+After the merge, a follow-up pull request adds the Zenodo DOI and, once submitted, the preprint identifiers to `archives` in `edition.json` and runs `make indexes`. Released TeX and PDF never change; a text change needs a new edition.
+
+Never rebase the release branch or rewrite the proof commit once the paper cites it; merge `main` into the branch if needed. The release agent merges with **Create a merge commit**, the only merge method enabled, once both checks pass; the author can stop a release at any time. When the code a paper cites is already published, reuse that commit.
 
 After the merge the [Release workflow](.github/workflows/release.yml) tags the merge commit `<topic>/<paper>-vN`, publishes a GitHub release from `edition.json`, which Zenodo archives with a DOI, and asks Software Heritage to archive the repository. Nobody creates tags or releases by hand.
 
