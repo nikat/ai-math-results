@@ -43,7 +43,7 @@ jobs:
 
       - name: Install elan
         run: |
-          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/v4.5.0/elan-init.sh | sh -s -- -y --default-toolchain none
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
 
       - name: Build each topic from scratch and check its claims
@@ -52,6 +52,9 @@ jobs:
           for lakefile in results/*/lakefile.toml; do
             topic=$(dirname "$lakefile")
             echo "::group::$topic"
+            if grep -q '"name": "mathlib"' "$topic/lake-manifest.json" 2>/dev/null; then
+              (cd "$topic" && lake exe cache get)  # prebuilt Mathlib; the topic itself still builds from scratch
+            fi
             (cd "$topic" && lake build 2>&1) | tee "$RUNNER_TEMP/build.log"
             echo "::endgroup::"
             python3 .github/scripts/check_axioms.py "$topic" "$RUNNER_TEMP/build.log"

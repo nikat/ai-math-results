@@ -71,11 +71,29 @@ def github_slug(heading):
     return re.sub(r"[^\w\- ]", "", heading).replace(" ", "-")
 
 
+def check_topics():
+    for lakefile in sorted(ROOT.glob("results/*/lakefile.*")):
+        topic = lakefile.parent
+        for name in ("README.md", "VERIFICATION.md", "Makefile", "lean-toolchain"):
+            if not (topic / name).is_file():
+                error(topic.relative_to(ROOT), f"every topic needs {name}")
+
+
+def slugs(markdown):
+    seen, out = {}, set()
+    for heading in re.findall(r"^#+ (.*)$", markdown, re.M):
+        slug = github_slug(heading)
+        n = seen.get(slug, 0)
+        seen[slug] = n + 1
+        out.add(f"{slug}-{n}" if n else slug)
+    return out
+
+
 def check_links(files):
     link = re.compile(r"(?<!!)\[[^\]]*\]\(([^)\s]+)\)|!\[[^\]]*\]\(([^)\s]+)\)")
     for path in (p for p in files if p.suffix == ".md"):
         rel = path.relative_to(ROOT)
-        text = re.sub(r"```.*?```", "", path.read_text(), flags=re.S)
+        text = re.sub(r"```.*?```", lambda m: "\n" * m.group().count("\n"), path.read_text(), flags=re.S)
         for n, line in enumerate(text.splitlines(), 1):
             for m in link.finditer(line):
                 target = m.group(1) or m.group(2)
@@ -94,8 +112,7 @@ def check_links(files):
                     if last > len(dest.read_text(errors="replace").splitlines()):
                         error(rel, f"{target} points past the end of the file", n)
                 elif dest.suffix == ".md":
-                    slugs = {github_slug(h) for h in re.findall(r"^#+ (.*)$", dest.read_text(), re.M)}
-                    if anchor.lower() not in slugs:
+                    if anchor.lower() not in slugs(dest.read_text()):
                         error(rel, f"{target} has no matching heading", n)
 
 
@@ -151,7 +168,7 @@ def check_editions(changed):
             error(rel, f"{manuscript.get('tex')} does not cite proof commit {sha[:12]}")
         if pdf.is_file() and sha not in pdf_links(pdf):
             error(rel, f"{manuscript.get('pdf')} does not cite proof commit {sha[:12]}; rebuild the PDF from the TeX")
-        if REPO in proof.get("repository", ""):
+        if changed is not None and REPO in proof.get("repository", ""):
             check_proof_commit(rel, folder, sha)
 
 
@@ -206,6 +223,7 @@ def main(base=None):
     files = tracked()
     changed = check_diff(base) if base else None
     check_text(files)
+    check_topics()
     check_links(files)
     check_editions(changed)
     check_indexes()
