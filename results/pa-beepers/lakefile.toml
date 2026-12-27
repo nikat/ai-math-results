@@ -1,0 +1,11 @@
+name = "guard_pa"
+version = "1.0.0"
+defaultTargets = ["Guard"]
+
+[[lean_lib]]
+name = "BeeperPA"
+srcDir = "lean"
+
+[[lean_lib]]
+name = "Guard"
+srcDir = "lean"
