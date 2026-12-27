@@ -5,10 +5,12 @@ The tag is <topic>/<paper>-vN on the given commit. The release notes come
 from edition.json; Zenodo uses them as the description of the archive.
 Writes .release-created when at least one release was published.
 """
-import json
 import subprocess
 import sys
 from pathlib import Path
+
+from check_axioms import ALLOWED
+from indexes import ROOT, editions
 
 REPO = "https://github.com/nikat/ai-math-results"
 
@@ -21,7 +23,7 @@ def notes(e, folder, tag):
     for s in e.get("supplements", []):
         lines.append(f"- Supplement: [{s['title']}]({blob}/{s['pdf']})")
     lines.append(f"- Main theorem in Lean: `{e['lean']['main_theorem']}`, checked to use only "
-                 "`propext`, `Classical.choice` and `Quot.sound`")
+                 + ", ".join(f"`{a}`" for a in sorted(ALLOWED)))
     lines.append(f"- Proof revision cited by the paper: {e['proof_commit']['repository']}"
                  f"/tree/{e['proof_commit']['sha']}")
     archives = [f"[{a['name']} {a['id']}]({a['url']})" for a in e.get("archives", [])]
@@ -36,15 +38,13 @@ def notes(e, folder, tag):
 def main(sha):
     tags = set(subprocess.run(["git", "tag", "--list"], capture_output=True, text=True).stdout.split())
     created = 0
-    for path in sorted(Path("results").glob("*/papers/*/v*/edition.json")):
-        topic, paper, version = path.parts[1], path.parts[3], path.parts[4]
-        tag = f"{topic}/{paper}-{version}"
+    for e in editions():
+        tag = f"{e['topic']}/{e['paper']}-{e['version']}"
         if tag in tags:
             continue
-        e = json.loads(path.read_text())
-        title = f"{e['title']} ({e.get('label', version)}, collection {version})"
+        title = f"{e['title']} ({e.get('label', e['version'])}, collection {e['version']})"
         body = Path("release-notes.md")
-        body.write_text(notes(e, path.parent.as_posix(), tag))
+        body.write_text(notes(e, e["dir"].relative_to(ROOT).as_posix(), tag))
         subprocess.run(["gh", "release", "create", tag, "--target", sha, "--title", title,
                         "--notes-file", str(body)], check=True)
         print(f"released {tag}")

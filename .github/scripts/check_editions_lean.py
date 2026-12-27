@@ -12,7 +12,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-ALLOWED = {"propext", "Classical.choice", "Quot.sound"}
+from check_axioms import ALLOWED
 
 
 def main(topic: str) -> int:
@@ -32,15 +32,16 @@ def main(topic: str) -> int:
         finally:
             probe.unlink()
         out = run.stdout + run.stderr
-        problems = [l for l in out.splitlines() if "error" in l]
+        problems = [l for l in out.splitlines() if re.search(r":\d+:\d+: error", l)]
+        if run.returncode and not problems:
+            problems = [out.strip()[-500:]]
         m = re.search(rf"'{re.escape(main_theorem)}' depends on axioms: \[([^\]]*)\]", out, re.S)
-        axioms = {a.strip() for a in m.group(1).split(",")} if m else set()
-        if run.returncode or problems:
-            problems = problems or [out.strip()[-500:]]
-        if not m and f"'{main_theorem}' does not depend on any axioms" not in out:
+        if m:
+            extra = {a.strip() for a in m.group(1).split(",")} - ALLOWED
+            if extra:
+                problems.append(f"{main_theorem} depends on {', '.join(sorted(extra))}")
+        elif f"'{main_theorem}' does not depend on any axioms" not in out:
             problems.append(f"no axiom report for {main_theorem}")
-        if axioms - ALLOWED:
-            problems.append(f"{main_theorem} depends on {', '.join(sorted(axioms - ALLOWED))}")
         for p in problems:
             print(f"::error file={path}::{p}")
         if problems:

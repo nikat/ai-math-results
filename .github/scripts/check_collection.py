@@ -75,7 +75,7 @@ def check_links(files):
     link = re.compile(r"(?<!!)\[[^\]]*\]\(([^)\s]+)\)|!\[[^\]]*\]\(([^)\s]+)\)")
     for path in (p for p in files if p.suffix == ".md"):
         rel = path.relative_to(ROOT)
-        text = re.sub(r"```.*?```", "", path.read_text(), flags=re.S)
+        text = re.sub(r"```.*?```", lambda m: "\n" * m.group().count("\n"), path.read_text(), flags=re.S)
         for n, line in enumerate(text.splitlines(), 1):
             for m in link.finditer(line):
                 target = m.group(1) or m.group(2)
@@ -151,7 +151,7 @@ def check_editions(changed):
             error(rel, f"{manuscript.get('tex')} does not cite proof commit {sha[:12]}")
         if pdf.is_file() and sha not in pdf_links(pdf):
             error(rel, f"{manuscript.get('pdf')} does not cite proof commit {sha[:12]}; rebuild the PDF from the TeX")
-        if REPO in proof.get("repository", ""):
+        if changed is not None and REPO in proof.get("repository", ""):
             check_proof_commit(rel, folder, sha)
 
 
