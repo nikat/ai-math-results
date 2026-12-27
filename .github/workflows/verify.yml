@@ -27,6 +27,8 @@ jobs:
         run: python3 -m pip install --quiet pypdf
 
       - name: Check text, links, editions and indexes
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
         run: |
           if [ "${{ github.event_name }}" = pull_request ]; then
             python3 .github/scripts/check_collection.py "origin/${{ github.base_ref }}"
