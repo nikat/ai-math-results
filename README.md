@@ -3,7 +3,7 @@
 [![Verify](https://github.com/nikat/ai-math-results/actions/workflows/verify.yml/badge.svg)](https://github.com/nikat/ai-math-results/actions/workflows/verify.yml)
 [![Axioms: standard only](https://img.shields.io/badge/axioms-standard%20only-brightgreen)](VERIFICATION.md)
 [![Lean 4](https://img.shields.io/badge/Lean-4-blue)](VERIFICATION.md)
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25691390.svg)](https://doi.org/10.5281/zenodo.25691390)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25698419.svg)](https://doi.org/10.5281/zenodo.25698419)
 [![ORCID](https://img.shields.io/badge/ORCID-0009--0002--7493--5514-a6ce39?logo=orcid&logoColor=white)](https://orcid.org/0009-0002-7493-5514)
 [![License: Apache 2.0 and CC BY 4.0](https://img.shields.io/badge/license-Apache%202.0%20%7C%20CC%20BY%204.0-lightgrey)](#license)
 
@@ -15,7 +15,7 @@ Published mathematical research by [Nikita Miropolskiy](https://github.com/nikat
 | Topic | Paper | Edition in this collection | Archives |
 | --- | --- | --- | --- |
 | [Universal 2-tag systems](results/2-tag/README.md) | [Seven symbols suffice for universal 2-tag evaluation with natural halting](results/2-tag/papers/natural-halting/README.md) | [v1 · Tag7](results/2-tag/papers/natural-halting/v1/README.md) | [Hexagon 2612.08563v4](https://hexagonmath.org/abs/2612.08563v4) · [aiXiv 2612.11085v2](https://aixiv.online/pdf/2612.11085v2) · [Zenodo](https://doi.org/10.5281/zenodo.25691391) |
-| [PA-independent beepers](results/pa-beepers/README.md) | [A 25-state binary Turing machine whose infinite beeping is independent of Peano arithmetic](results/pa-beepers/papers/guard/README.md) | [v1 · Guard25 and Guard26](results/pa-beepers/papers/guard/v1/README.md) | — |
+| [PA-independent beepers](results/pa-beepers/README.md) | [A 25-state binary Turing machine whose infinite beeping is independent of Peano arithmetic](results/pa-beepers/papers/guard/README.md) | [v1 · Guard25 and Guard26](results/pa-beepers/papers/guard/v1/README.md) | [Zenodo](https://doi.org/10.5281/zenodo.25698420) |
 <!-- editions:end -->
 
 ## Reproduce

@@ -14,6 +14,10 @@ The [main theorem](../../../lean/Guard/Results.lean) is `Guard.certificate`. A c
 
 OpenAI ChatGPT and Codex did most of the research work, including the construction, proof development, Lean adaptation, finite checks and manuscript, under the direction of Nikita Miropolskiy. The manuscript has received automated review.
 
+| Archive | Revision of this work | Files |
+| --- | --- | --- |
+| [Zenodo](https://doi.org/10.5281/zenodo.25698420) | [10.5281/zenodo.25698420](https://doi.org/10.5281/zenodo.25698420) | Tagged collection snapshot with the paper and Lean proofs |
+
 ## Licenses
 
 The manuscript is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). New Lean code and scripts are licensed under [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0). The 19 imported modules and material adapted from Mira Cult retain the [MIT notice](../../../Mira-Cult-MIT.txt).

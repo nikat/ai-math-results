@@ -5,7 +5,7 @@
 <!-- editions:start -->
 | Collection | Date | Manuscript | Archives |
 | --- | --- | --- | --- |
-| [v1 · Guard25 and Guard26](v1/README.md) | 27 December 2026 | [PDF](v1/main.pdf) · [LaTeX](v1/main.tex) | — |
+| [v1 · Guard25 and Guard26](v1/README.md) | 27 December 2026 | [PDF](v1/main.pdf) · [LaTeX](v1/main.tex) | [Zenodo](https://doi.org/10.5281/zenodo.25698420) |
 <!-- editions:end -->
 
 The binary state bounds improve on Stair26 by one state each. The five-symbol [Stair-36](https://github.com/Mira-Cult/math/blob/85b63806bb4c38a7615f8bb7b33cc95835236d92/turing-machines/pa-independent-beepers/extensions/stair36/PROOF.md) already implements the positive update without padding and a linear restart. Guard25 realizes the update on a binary tape and changes the restart seed.
