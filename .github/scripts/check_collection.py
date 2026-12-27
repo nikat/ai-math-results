@@ -185,6 +185,15 @@ def check_proof_commit(rel, folder, sha):
         return
     moved = git("diff", "--name-only", sha, "HEAD", "--", f"results/{topic}",
                 f":(exclude)results/{topic}/papers", f":(exclude,glob)results/{topic}/**/*.md").stdout.split()
+    # The standalone replay driver is outside the Lake proof modules. For a
+    # tagged edition, its original version must still match the cited commit.
+    # Keep checking every proof file against HEAD, including on metadata PRs.
+    driver = "results/vector-subtraction/Replay.lean"
+    if moved == [driver]:
+        tag = f"refs/tags/{topic}/{folder.parent.name}-{folder.name}"
+        if (git("merge-base", "--is-ancestor", tag, "HEAD").returncode == 0
+                and git("diff", "--quiet", sha, tag, "--", driver).returncode == 0):
+            return
     if moved:
         error(rel, f"proofs changed after the cited commit {sha[:12]}: {', '.join(moved[:5])}")
 

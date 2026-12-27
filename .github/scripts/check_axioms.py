@@ -15,13 +15,18 @@ ALLOWED = {"propext", "Classical.choice", "Quot.sound"}
 
 
 def library_sources(topic: Path):
-    """The .lean files of every lean_lib in lakefile.toml: <srcDir>/<Name>.lean and <srcDir>/<Name>/**."""
+    """Count each module once, including descendants of dotted or overlapping roots."""
     config = tomllib.loads((topic / "lakefile.toml").read_text())
+    sources = set()
     for lib in config.get("lean_lib", []):
         root = topic / lib.get("srcDir", ".")
-        name = lib["name"]
-        yield from filter(Path.is_file, [root / f"{name}.lean"])
-        yield from (root / name).rglob("*.lean")
+        for name in lib.get("roots", [lib["name"]]):
+            module = root.joinpath(*name.split("."))
+            source = module.with_suffix(".lean")
+            if source.is_file():
+                sources.add(source)
+            sources.update(module.rglob("*.lean"))
+    return sorted(sources)
 
 
 def main(topic: str, log_path: str) -> int:
