@@ -1,14 +1,27 @@
 #!/usr/bin/env python3
 """Check a Lake build log for sorry and for axioms beyond Lean's standard three.
 
-Every `#print axioms` command in the topic's Lean sources must appear in the
-log, so a missing or skipped report fails the check as well.
+Every `#print axioms` command in the modules of the topic's Lean libraries
+must appear in the log, so a missing or skipped report fails the check as
+well. Files outside the libraries, such as an audit script run separately
+with `lake env lean`, are not part of the build and are not counted.
 """
 import re
 import sys
+import tomllib
 from pathlib import Path
 
 ALLOWED = {"propext", "Classical.choice", "Quot.sound"}
+
+
+def library_sources(topic: Path):
+    """The .lean files of every lean_lib in lakefile.toml: <srcDir>/<Name>.lean and <srcDir>/<Name>/**."""
+    config = tomllib.loads((topic / "lakefile.toml").read_text())
+    for lib in config.get("lean_lib", []):
+        root = topic / lib.get("srcDir", ".")
+        name = lib["name"]
+        yield from filter(Path.is_file, [root / f"{name}.lean"])
+        yield from (root / name).rglob("*.lean")
 
 
 def main(topic: str, log_path: str) -> int:
@@ -22,7 +35,7 @@ def main(topic: str, log_path: str) -> int:
         extra = {a.strip() for a in axioms.split(",") if a.strip()} - ALLOWED
         if extra:
             errors.append(f"{name} depends on {', '.join(sorted(extra))}")
-    sources = Path(topic, "lean").rglob("*.lean")
+    sources = library_sources(Path(topic))
     expected = sum(len(re.findall(r"^#print axioms ", p.read_text(), re.M)) for p in sources)
     found = len(reports) + len(clean)
     if found < expected:
