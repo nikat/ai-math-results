@@ -44,7 +44,13 @@
     "repository": "https://github.com/nikat/ai-math-results",
     "sha": "eea776dff007a28483fd26908f7313b64b4907a3"
   },
-  "archives": [],
+  "archives": [
+    {
+      "name": "Zenodo",
+      "id": "10.5281/zenodo.25699105",
+      "url": "https://doi.org/10.5281/zenodo.25699105"
+    }
+  ],
   "ai_contribution": "OpenAI ChatGPT and Codex did most of the research work, including developing the insertion argument, formalizing the proof in Lean, constructing the finite certificates and drafting the manuscript. Nikita Miropolskiy selected the family, checked initial instances and directed the work.",
   "contributions": "research-summary.md",
   "license": "CC-BY-4.0"

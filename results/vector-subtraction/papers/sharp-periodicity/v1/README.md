@@ -26,3 +26,8 @@ make replay
 OpenAI ChatGPT and Codex did most of the research work, including developing the insertion argument, formalizing the proof in Lean, constructing the finite certificates and drafting the manuscript. Nikita Miropolskiy selected the family, checked initial instances and directed the work.
 
 [Research contributions](research-summary.md) · [Manuscript license CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+
+| Archive | Revision of this work | Files |
+| --- | --- | --- |
+| [Zenodo](https://doi.org/10.5281/zenodo.25699105) | [10.5281/zenodo.25699105](https://doi.org/10.5281/zenodo.25699105) | Tagged collection snapshot with the paper and Lean proofs |
+
