@@ -1,0 +1,32 @@
+cff-version: 1.2.0
+title: "AI math results: formally verified mathematical research"
+message: "If you use this collection, cite the specific paper and, for the Lean proofs, this repository."
+type: software
+authors:
+  - family-names: Miropolskiy
+    given-names: Nikita
+    orcid: "https://orcid.org/0009-0002-7493-5514"
+repository-code: "https://github.com/nikat/ai-math-results"
+doi: 10.5281/zenodo.25691390
+license: Apache-2.0
+keywords:
+  - Lean 4
+  - formal verification
+  - computability
+  - mathematical logic
+  - AI-assisted research
+abstract: >-
+  Mathematical papers with Lean 4 proofs of their main theorems and
+  reproducible examples. OpenAI ChatGPT and Codex did most of the research
+  work under the direction of Nikita Miropolskiy.
+preferred-citation:
+  type: article
+  title: "Seven symbols suffice for universal 2-tag evaluation with natural halting"
+  authors:
+    - family-names: Miropolskiy
+      given-names: Nikita
+      orcid: "https://orcid.org/0009-0002-7493-5514"
+  year: 2026
+  month: 12
+  doi: 10.5281/zenodo.25691391
+  url: "https://github.com/nikat/ai-math-results/tree/main/results/2-tag/papers/natural-halting/v1"

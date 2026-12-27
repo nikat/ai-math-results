@@ -7,20 +7,35 @@
 ## Publication structure
 
 - Use `results/<topic>/papers/<paper>/vN/`. Keep a stable directory for each paper and start local numbering at `v1`. Record the archive identifiers separately.
-- Store the TeX, PDF, supplements and publication metadata together. Preserve released manuscripts and add a new directory for each subsequent edition.
-- Keep the Lean project, its pinned toolchain and reusable code in the topic directory. Cite the exact proof commit for each edition. Include the examples required to reproduce the paper.
+- Store the TeX, PDF, supplements and `edition.json` together. Preserve released manuscripts and add a new directory for each subsequent edition.
+- Keep the Lean project, its pinned toolchain and reusable code in the topic directory. Include the examples required to reproduce the paper.
 - Accept only approved publication files. Keep private work, internal URLs and unrelated research history out of this repository.
 
-## Review
+## edition.json
 
-Check the paper, proof references and relative links in both directions. Run the relevant commands in [VERIFICATION.md](VERIFICATION.md). Verify the main declarations and their axiom dependencies. Distinguish formal theorems from finite checks, external results and open questions.
+Each edition has an `edition.json`; [Tag7](results/2-tag/papers/natural-halting/v1/edition.json) is the reference. It records the title, short label, date, authors with ORCID, a one-paragraph summary, the manuscript and supplements, the Lean imports, the main theorem and the declarations named in the paper, the proof commit the paper cites, the archives, the AI contribution statement and the license.
 
-For a new release, use one pull request with a self-contained proof commit followed by the manuscript and index updates. Preserve the cited proof commit with a merge commit. A published manuscript that already cites a stable source revision retains that citation.
+The edition tables in the root, topic and paper READMEs are generated from these files. Run `make indexes` after changing an `edition.json`; do not edit the tables between the `editions` markers by hand.
 
-## Continuous verification
+## Release
 
-The [Verify workflow](.github/workflows/verify.yml) runs on every pull request and on `main`. It builds each topic from scratch, fails on `sorry` or any axiom beyond `propext`, `Classical.choice` and `Quot.sound`, requires a report for every `#print axioms` command in the sources, runs `make check` and `make replay`, and confirms that each manuscript changed by the pull request cites a proof commit from the branch whose Lean code has not changed since. Add a `#print axioms` command for the main theorem of each paper. Extend the root Makefile when a topic is added.
+Every paper proves its main theorem in Lean. A release is one pull request from a branch `publish/<topic>/<paper>-vN`:
 
-## Archiving
+1. **Proof commit.** Lean, toolchain and Lake files, reproducibility scripts and data. It builds on its own. Record its full SHA.
+2. **Paper commit.** TeX and the PDF built after the proof commit, with a `Code and formal verification` section before the references that links to `https://github.com/nikat/ai-math-results/tree/<SHA>/results/<topic>`. Add `edition.json`, the edition README and regenerated indexes.
+3. **Preprint commit, optional.** After the preprints appear, add their identifiers to `archives` in `edition.json` and run `make indexes`.
 
-Zenodo archives each GitHub release and assigns a DOI using [.zenodo.json](.zenodo.json). Publish a release only from the proof tag of an approved edition.
+Never rebase the release branch or rewrite the proof commit once the paper cites it; merge `main` into the branch if needed. The author merges with **Create a merge commit**, the only merge method enabled. When the code a paper cites is already published, reuse that commit.
+
+After the merge the [Release workflow](.github/workflows/release.yml) tags the merge commit `<topic>/<paper>-vN`, publishes a GitHub release from `edition.json`, which Zenodo archives with a DOI, and asks Software Heritage to archive the repository. Nobody creates tags or releases by hand.
+
+## Checks
+
+The [Verify workflow](.github/workflows/verify.yml) runs on every pull request; `main` accepts only pull requests that pass both jobs.
+
+| Job | Checks |
+| --- | --- |
+| Collection checks | English only; no private repository links, conversation links, local paths or credentials; valid `edition.json`; relative links and anchors resolve; generated tables are current; TeX and PDF cite the recorded proof commit; a new edition stays within its topic; released TeX and PDF are unchanged; the cited proof commit is in the branch and its proofs are unchanged since |
+| Lean proofs and checks | Each topic builds from scratch; no `sorry`; every `#print axioms` report and every main theorem uses only `propext`, `Classical.choice` and `Quot.sound`; every declaration in `edition.json` exists; `make check` and `make replay` pass |
+
+Run `make collection` locally for the first job. These checks cover mechanics. The author and the release agent still confirm that each Lean statement says what the paper claims.

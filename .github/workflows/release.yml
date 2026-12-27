@@ -1,0 +1,37 @@
+name: Release
+
+# After a merge, publish a GitHub release for every edition that has no tag
+# yet. Zenodo archives each release and assigns a DOI; Software Heritage is
+# asked to archive the repository.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Publish new editions
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - name: Create releases for untagged editions
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 .github/scripts/release.py "${{ github.sha }}"
+
+      - name: Ask Software Heritage to archive the repository
+        if: hashFiles('.release-created') != ''
+        continue-on-error: true
+        run: |
+          curl -sS -X POST "https://archive.softwareheritage.org/api/1/origin/save/git/url/https://github.com/${{ github.repository }}/" | head -c 400
