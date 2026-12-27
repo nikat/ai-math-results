@@ -1,0 +1,15 @@
+PA-independent beepers
+
+The following terms apply by file and by origin.
+
+The manuscript, including its TeX source and PDF, is licensed under
+Creative Commons Attribution 4.0 International (CC BY 4.0). The license
+text is in ../../LICENSE-CC-BY-4.0.
+
+New Lean code and scripts are licensed under the Apache License,
+Version 2.0 (Apache-2.0). The license text is in ../../LICENSE.
+
+The 19 Lean modules under lean/BeeperPA and the portions of the Guard
+development adapted from Mira Cult retain the MIT license. See
+Mira-Cult-MIT.txt in this directory for the original copyright notice,
+permission grant and disclaimer.

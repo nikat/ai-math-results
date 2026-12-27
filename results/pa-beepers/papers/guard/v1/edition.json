@@ -1,0 +1,85 @@
+{
+  "title": "A 25-state binary Turing machine whose infinite beeping is independent of Peano arithmetic",
+  "label": "Guard25 and Guard26",
+  "date": "2026-12-27",
+  "authors": [
+    {
+      "name": "Nikita Miropolskiy",
+      "orcid": "0009-0002-7493-5514"
+    }
+  ],
+  "summary": "On a blank binary tape, Guard25 takes a specified transition infinitely often and Guard26 enters a specified state infinitely often. Both arithmetic sentences are true and independent of Peano arithmetic. A moving two-bit guard implements unrestricted comparison and linear restart on a binary tape, improving each of Mira Cult's binary Stair26 bounds by one state.",
+  "manuscript": {
+    "pdf": "main.pdf",
+    "tex": "main.tex",
+    "pages": 10
+  },
+  "supplements": [],
+  "lean": {
+    "imports": [
+      "Guard"
+    ],
+    "main_theorem": "Guard.certificate",
+    "declarations": [
+      "Guard.M25",
+      "Guard.M26",
+      "Guard.parse_machine25",
+      "Guard.parse_machine26",
+      "Guard.total25",
+      "Guard.total26",
+      "Guard.m25_numStates",
+      "Guard.m26_numStates",
+      "Guard.m25_cold_boot",
+      "Guard.m25_restart",
+      "Guard.round_fail_setup",
+      "Guard.copy_rev",
+      "Guard.m25_positive",
+      "Guard.m25_trajectory",
+      "Guard.project_run",
+      "Guard.beepAt_iff_marked",
+      "Guard.sim25",
+      "Guard.sim26",
+      "Guard.guard25_closed",
+      "Guard.guard26_closed",
+      "Guard.guard25_infinite",
+      "Guard.guard26_infinite",
+      "Guard.guard25_true",
+      "Guard.guard26_true",
+      "Guard.guard25_independent",
+      "Guard.guard26_independent",
+      "Guard.Compatible",
+      "Guard.noMerge25",
+      "Guard.noMerge26",
+      "BeeperPA.Spec.PA.Derives",
+      "BeeperPA.markedBeepAtForm",
+      "BeeperPA.Spec.TraceEncoding.beepAtForm",
+      "BeeperPA.markedBeepsInfinitelyOftenForm",
+      "BeeperPA.Spec.TraceEncoding.beepsInfinitelyOftenForm",
+      "BeeperPA.Worm.OrdinalExtra.F_mono",
+      "BeeperPA.Worm.paddedBattle_dominates_F",
+      "BeeperPA.CutElim.Sigma1Form",
+      "BeeperPA.CutElim.sigma1_beepAtForm",
+      "BeeperPA.markedBeepsInfinitelyOftenBody_is_sigma1",
+      "BeeperPA.pa_derives_pi02_bounded_pos",
+      "BeeperPA.pa_sound_inf",
+      "BeeperPA.markedBeepAtForm_exact",
+      "BeeperPA.beepAtForm_exact"
+    ]
+  },
+  "proof_commit": {
+    "repository": "https://github.com/nikat/ai-math-results",
+    "sha": "b623f64eb14f7bdeb041f7b612723e38139dc948"
+  },
+  "archives": [],
+  "ai_contribution": "OpenAI ChatGPT and Codex did most of the research work, including the construction, proof development, Lean adaptation, finite checks and manuscript, under the direction of Nikita Miropolskiy.",
+  "contributions": "research-summary.md",
+  "license": "CC-BY-4.0",
+  "code_license": "Apache-2.0",
+  "third_party_licenses": [
+    {
+      "source": "Mira Cult",
+      "license": "MIT",
+      "notice": "../../../Mira-Cult-MIT.txt"
+    }
+  ]
+}

@@ -1,0 +1,677 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=25mm,top=24mm,bottom=24mm,headheight=15pt,headsep=8mm,footskip=12mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,fancyhdr,xcolor,hyperref}
+\definecolor{ink}{HTML}{18334A}
+\definecolor{teal}{HTML}{00665E}
+\hypersetup{colorlinks=true,linkcolor=teal,citecolor=teal,urlcolor=teal,
+  pdftitle={A 25-state binary Turing machine whose infinite beeping is independent of Peano arithmetic},
+  pdfauthor={Nikita Miropolskiy}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\small\color{ink}GUARD25 AND GUARD26}
+\fancyhead[R]{\sffamily\small\color{teal}Computability and proof theory}
+\fancyfoot[L]{\sffamily\small\color{ink}Nikita Miropolskiy \quad / \quad 27 December 2026}
+\fancyfoot[R]{\sffamily\small\color{ink}\thepage}
+\renewcommand{\headrulewidth}{.3pt}
+\raggedbottom
+\linespread{1.066}
+\setlength{\emergencystretch}{2em}
+\setlength{\parindent}{1.1em}
+\setlength{\parskip}{3pt}
+\newtheorem{thm}{Theorem}
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{prop}[thm]{Proposition}
+\newcommand{\head}[1]{\par\medskip\noindent{\large\bfseries\color{teal}#1}\par\nobreak}
+\newcommand{\pa}{\mathsf{PA}}
+\newcommand{\NN}{\mathbb{N}}
+\newcommand{\rev}{\operatorname{rev}}
+\newcommand{\pref}{\operatorname{pref}}
+\newcommand{\rep}{^{\infty}}
+\newcommand{\ttn}[1]{\texttt{\small\detokenize{#1}}}
+\newcommand{\Gm}{M_{25}}
+\newcommand{\Gs}{M_{26}}
+\newcommand{\pathq}[1]{\ensuremath{\langle #1\rangle}}
+\newcommand{\ep}{\varepsilon_0}
+\newcommand{\markx}{\mathsf{E}}
+\newcommand{\mira}{85b63806bb4c38a7615f8bb7b33cc95835236d92}
+\begin{document}
+\noindent{\LARGE\bfseries\color{ink}A 25-state binary Turing machine whose infinite\\[2pt]
+beeping is independent of Peano arithmetic\par}
+\smallskip
+\noindent{\large\color{teal}A 26-state companion with a designated beep state}\par
+\medskip
+\noindent\textbf{Nikita Miropolskiy}\quad
+\href{https://orcid.org/0009-0002-7493-5514}{\small 0009-0002-7493-5514}\par
+\medskip
+\noindent\textbf{Abstract.}
+We give two total binary machines on a single two-way infinite tape.
+On the blank run of the first, a specified transition occurs infinitely often.
+On the second, a specified state is entered infinitely often. For each machine
+we give a closed arithmetical sentence expressing the corresponding property
+and prove that Peano arithmetic can neither prove nor refute it.
+Mira Cult's five-symbol Stair-36 already permits unrestricted digits
+and a linear restart. We implement both on a binary tape. A moving
+$01$ guard lets copying and restart share a boundary test. A leftward
+sweep repairs any number of unmatched pairs. This improves the binary
+Stair26 bounds from 26 and 27 to 25 and 26. We give a Lean formalization from the two
+literal tables to both independence statements, using Mira Cult's formalized
+worm and arithmetic results.
+
+\head{1 \quad Statement and scope}
+\noindent Number transitions from zero. Write $q_t$, $h_t$, $T_t$ for the state,
+head position and tape after $t$ moves of the machine in question. Define
+\[
+ \markx_{25}(t)\ \equiv\ (q_t=22\ \land\ T_t(h_t)=0),\qquad
+ \markx_{26}(t)\ \equiv\ (q_{t+1}=25).
+\]
+The two observers inspect different ends of the same indexed move.
+Let $A_i(t)$ be the particular arithmetic trace formula of Section~8 and put
+\[
+ \Phi_i=\forall N\,\exists t\,\bigl(N\le t\land A_i(t)\bigr).
+\]
+\begin{thm}\label{main}
+The machines in Table~\ref{machines} have respectively 25 and 26 working states.
+On their blank runs $\markx_{25}(t)\leftrightarrow\markx_{26}(t)$ for every $t$.
+For each $i\in\{25,26\}$ there are arbitrarily late events, and
+\[
+ \NN\models\Phi_i,\qquad \pa\nvdash\Phi_i,\qquad \pa\nvdash\neg\Phi_i .
+\]
+\end{thm}
+\noindent The proof separates the simulation (Sections 2--6) from the
+growth and witness arguments (Sections 7--9). We use the arithmetic formula
+of each observer separately. We make no claim of minimality or absolute priority.
+
+\head{Relation to earlier machines}
+\noindent Kapila's analysis~\cite{kapila} of the 51-state machine credited to Racheline in~\cite{mira} uses ordinal
+descent and long battles. Mira Cult~\cite{mira} formalized the general
+proof machinery and gave smaller examples. Binary Stair26 bounds each rise
+by one, including the first rise from a virtual zero. The first smaller
+digit found when comparing with $c$ is therefore $c-1$. Stair26 restarts
+at a staircase. M27 and M28 allow unrestricted digits with padding~\cite{archive}.
+
+Mira Cult's Stair-36~\cite{stair36} uses five symbols, 11 working states
+and 36 defined arms. It already implements the positive update
+$Y0^z\mapsto C_{z+1}(Y)$ of Section~3 without padding. For $z\ge1$ it
+sends $0^z$ to $[z+1]$ in $2z+5$ moves. Our contribution is a 25-state
+binary implementation of that positive update. The moving guard also
+supports a different restart, $0^z\mapsto[z+2]$ in $12z+42$ moves.
+We inherit the state-duplication method for the companion and the
+proof-theoretic bounds.
+\newpage
+\head{2 \quad The two programs}
+\noindent The tape is indexed by $\mathbb Z$ and initially zero everywhere.
+The head starts at 0 in state 22 in both programs. In a table entry $wDq'$
+the machine writes $w$, moves one cell in direction $D$, and enters $q'$.
+All states are working states. No auxiliary initialization or halt rule is used.
+
+\begin{table}[h]
+\centering\small
+\caption{Guard25. For Guard26 replace $1R23$ in row 22 by $1R25$
+and append row $25=(0R24,1L6)$. Bold marks the unique signaling arm of Guard25.}
+\label{machines}
+\medskip
+\begin{tabular*}{.95\linewidth}{@{\extracolsep{\fill}}rccrccrcc@{}}
+\toprule
+$q$ & 0 & 1 & $q$ & 0 & 1 & $q$ & 0 & 1\\
+\midrule
+0 & \texttt{0L1} & \texttt{1L2} & 9 & \texttt{1L8} & \texttt{1L8} & 18 & \texttt{0R17} & \texttt{1R17}\\
+1 & \texttt{1L0} & \texttt{1L15} & 10 & \texttt{1R11} & \texttt{1R22} & 19 & \texttt{1R22} & \texttt{0L6}\\
+2 & \texttt{1L19} & \texttt{0L8} & 11 & \texttt{1R3} & \texttt{0R12} & 20 & \texttt{0R15} & \texttt{1R20}\\
+3 & \texttt{0R4} & \texttt{1R4} & 12 & \texttt{0R11} & \texttt{1L16} & 21 & \texttt{0L7} & \texttt{1L8}\\
+4 & \texttt{1L5} & \texttt{1R3} & 13 & \texttt{0R13} & \texttt{0R14} & 22 & \textbf{1R23} & \texttt{0R10}\\
+5 & \texttt{0L19} & \texttt{1L2} & 14 & \texttt{0L14} & \texttt{1L1} & 23 & \texttt{0R24} & \texttt{1L6}\\
+6 & \texttt{0L23} & \texttt{1L23} & 15 & \texttt{0L16} & \texttt{1R20} & 24 & \texttt{1R4} & \texttt{0L21}\\
+7 & \texttt{0R23} & \texttt{1R11} & 16 & \texttt{1R17} & \texttt{1L15} &  &  & \\
+8 & \texttt{0L9} & \texttt{1L21} & 17 & \texttt{0R18} & \texttt{1R13} &  &  & \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\begin{lem}[Projection]\label{projection}
+Replace state 25 by 23 in a configuration of $\Gs$ and leave every other
+component fixed. This map sends the configuration at time $t$ to that of
+$\Gm$ at time $t$ and preserves the event index.
+\end{lem}
+\begin{proof}
+The two initial configurations coincide. Row 25 has the same actions and
+successors as row 23. The only change to the old rows is the new target of
+the arm $(22,0)$, and that target projects to 23. Thus one step commutes
+with projection. Induction gives the configuration claim. Exactly one arm
+of $\Gs$ enters 25, and the projection has only one preimage of 22.
+\end{proof}
+
+\head{A limitation of direct state merging}
+\noindent A row quotient identifies states by a fixed map. Identified states must
+have identical writes and moves on both inputs, and their respective
+successors must again be identified. In the state-observed model require also
+that the beep state be distinguished. We allow the transition mark to be
+ignored when testing the 25-state machine.
+\begin{prop}\label{quot}
+Neither table has a proper row quotient under these conventions.
+\end{prop}
+\begin{proof}
+Let $\ell(q)$ consist of the observation bit and the two write--direction
+pairs, with observation bit constantly zero for $\Gm$ and $[q=25]$ for $\Gs$.
+Let $d(q,x)$ be the successor. Identified states must agree on
+\[
+ \bigl(\ell(q),\ell(d(q,0)),\ell(d(q,1))\bigr).
+\]
+These triples are pairwise distinct within each table. To reproduce the
+check, attach each row's label to its index and look up the labels of both
+targets in Table~\ref{machines}. Lean checks injectivity on the two finite domains
+in \ttn{Guard.noMerge25} and \ttn{Guard.noMerge26}.
+\end{proof}
+\noindent Dropping the state observer permits the quotient of Lemma~\ref{projection}.
+Proposition~\ref{quot} leaves open reductions by changing the encoding or intermediate moves.
+\newpage
+
+\head{3 \quad The word update and its tape representation}
+\noindent A word is a finite list of natural numbers, including zero.
+Juxtaposition denotes concatenation, $[a]$ denotes a singleton, and
+$s(W)=\sum_{a\text{ in }W}(a+1)$ counts occurrences with multiplicity.
+For a nonempty word containing a positive digit, write $W=Y0^z$ with
+$Y$ ending in $c>0$. Let $Y^-$ lower this final $c$ by one. In $Y$, find
+the rightmost earlier digit $b<c$, using a virtual 0 before the entire word
+if necessary. The donor $B$ is the suffix of $Y^-$ strictly after this
+position. Thus if the intervening digits in chronological order form $H$,
+then $B=H[c-1]$ and every digit in $H$ is at least $c$.
+
+For $p\ge1$ define $L_p(B)$ by reading the infinite repetition of $B$.
+With remaining budget $r>0$, for the next offered digit $a$ emit
+$\min(a,r-1)$ and deduct the cost of the emitted digit. Stop at zero.
+Every iteration costs at least one, so this costs exactly $p$. Write
+\[
+ C_n(Y)=Y^- L_{n+1}(B).
+\]
+This is the candidate operation of the worm process in~\cite{mira}.
+The particular dispatch map implemented here is
+\begin{equation}\label{update}
+ f(W)=
+ \begin{cases}
+   C_{z+1}(Y)&W=Y0^z,\quad Y\text{ ends positively},\\
+   [z+2]&W=0^z,\quad z\ge1 .
+ \end{cases}
+\end{equation}
+The size increases by 1 in the first branch and by 3 in the second.
+
+\head{Pairs and orientation}
+\noindent Read a pair in increasing tape order, calling the first bit the tag
+and the second its value. Our alphabet of pairs is
+\[
+ X=10,\qquad U=11,\qquad O=01,\qquad G=00.
+\]
+For $W=[w_1,\ldots,w_d]$ put $J(W)=UX^{w_1}\cdots UX^{w_d}$.
+Reversal below acts on pairs, never on the bits of a pair. A dispatch
+$D(W,h)$ has head $h$ in state 2. Starting at $h$, the tape contains
+\begin{equation}\label{tape}
+ O\,\rev J(W)\,U
+   = O\,X^{w_d}U\,X^{w_{d-1}}U\cdots X^{w_1}U\,U
+\end{equation}
+and is zero elsewhere. The final extra $U$ closes the virtual digit.
+The leftmost $O$ is the guard. It moves two cells left per dispatch.
+Inside a sweep its bits may change temporarily. A dispatch is a specified full configuration.
+Seeing state 2 on a zero alone does not establish a dispatch.
+
+\begin{prop}[Simulation]\label{simulation}
+The blank run of $\Gm$ reaches $D([3],-4)$ at time 66.
+From $D(W,h)$ with $W$ nonempty, it reaches $D(f(W),h-2)$ in a positive
+number of moves at most $400(s(W)+2)^3$. On the half-open interval of this
+dispatch the positive branch has no event. The all-zero branch takes
+$12z+42$ moves and has an event at local index $2z+6$.
+\end{prop}
+\noindent Sections 4--6 prove the proposition. As a check on the budget
+convention, $[3]$ becomes $[2,1]$ since the first two pairs of
+$(UX^2)\rep$ are $UX$. The next update gives $[2,0,1]$.
+
+\head{An example with a large drop}
+\noindent Take $W=[1,3,3,0,0,0]$. Then $c=3$, $z=3$, $b=1$, and the
+intervening digit is 3. Thus $Y^-=[1,3,2]$, $B=[3,2]$. The budget is 5.
+Its first four units pay for 3, and the last unit truncates 2 to 0.
+Consequently $f(W)=[1,3,2,3,0]$. In this comparison one temporary
+pair remains to be repaired. The input and output have sizes 13 and 14.
+\newpage
+\head{4 \quad Guard test and restart}
+\noindent A path $\pathq{q_1,\ldots,q_r}$ lists the states executing the $r$ moves.
+The state reached after the last move is given separately.
+\begin{lem}[Left and right sweeps]\label{sweeps}
+Enter a pair on its value in state 6 or 8, moving left through a word of
+pairs. Each $X$ or $U$ is preserved in two moves. In state 8 a $G$ is
+also crossed in two moves and becomes $X$. On reaching $O$, let $v$ be
+the bit immediately to the left of its tag. The paths below preserve $v$
+and end in state 4 on the tag of the next pair to the right.
+\end{lem}
+\begin{center}\small
+\begin{tabular}{ccccr}
+\toprule
+Entry & $v$ & Result & Executing states & Moves\\
+\midrule
+8&1&$U$&\pathq{8,21,7,11,3}&5\\
+6&1&$X$&\pathq{6,23,24,21,7,11,3}&7\\
+8&0&$O$&\pathq{8,21,7,23,24,21,7,23,24}&9\\
+6&0&$O$&\pathq{6,23,24,21,7,23,24}&7\\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{proof}
+State 6 uses 23 on the tag. State 8 uses 9 on value 0 and 21 on value 1.
+In particular 9 sets the tag of $G$. On $O$, entry 6 first clears the
+value via 24. Both entries put 21 on the zero tag and 7 on $v$.
+For $v=1$, states 11 and 3 set the tag and keep the current value.
+For $v=0$, states 7 and 23 return to 24 on the value. A zero becomes one
+and exits to 4. A one is cleared and the test repeats once.
+\end{proof}
+\noindent On the return, $4,3$ cross each tag-one pair in two moves. On
+the first tag zero, $4/0$ sets it and puts 5 on the preceding value.
+Thus a single cleared tag can mark the return point.
+
+\head{Opening and the all-zero branch}
+\noindent The path $\pathq{2,19,22,10}$ adds an $O$ at $h-2$ and leaves 22
+on the next tag at $h+2$. Each following $U$ becomes $O$ via $22,10$.
+For $0^z$ there are $z+1$ such pairs. At local time $2z+6$ the tape is
+$O^{z+3}$ starting at $h-2$, and 22 reads blank at $g=h+2(z+2)$.
+This is the marked arm. The path $\pathq{22,23,24,4,5,2,19}$ writes $OU$
+from $g$ and puts 6 at $g-1$.
+
+For clarity let $0v$ denote the temporarily cleared pair to the right of
+the last available $O$. Initially $v=1$. While an $O$ remains farther left,
+the leading 1 below is its value. State 6 starts on the value of the
+explicitly displayed $O$. Lemma~\ref{sweeps}, followed by $4,5,19$, gives
+\[
+ 1\,O\,(0v)\ \longmapsto\ 1\,G\,(1v)
+\]
+in ten moves, with 6 on the leading 1. The newly formed $G=00$ is the next
+cleared source, so the same invariant holds two cells to the left with $v=0$. After $z+2$ iterations, only the guard remains. The path for $6,v_{\rm left}=0$
+followed by $4,5$ gives $0\,O\,(0v)\mapsto0\,O\,(1v)$ in nine moves,
+ending in 2 on the guard tag. We have $OX^{z+2}UU$ at $h-2$. The duration is
+$(2z+6)+7+10(z+2)+9=12z+42$.
+
+On blank input the seven-move path from 22 instead starts at 0 with no
+stock of $O$'s. From 6 the path $\pathq{6,23,24,4,5}$ yields $D([0],-2)$.
+One restart gives $D([3],-4)$ at time $12+54=66$.
+\newpage
+
+\head{5 \quad Comparing an unrestricted digit}
+\noindent Let $W=Y0^z$ as in Section~3. After opening and the $z$ conversions
+there are $z+2$ copies of $O$, including the guard. On the first $X$ of
+the block of length $c$, states 22 and 10 make a further $O$, which we
+call the separator. The next $c-1$ copies of $X$ are changed to $G$ by
+11 and 12. On the closing $U$ the path $\pathq{11,12,16,17}$ restores
+its tag and places 13 immediately to its right. Call this $U$ the centre.
+
+\begin{lem}[Comparison invariant]\label{compare}
+When testing a digit $a$, after $i$ matches the local word is
+\begin{equation}\label{invariant}
+ S\,X^eG^{c-1-i}X^{p+i}\ U\ G^iX^{a-i}U,\qquad
+ 0\le i\le\min(a,c-1).
+\end{equation}
+State 13 scans the tag immediately to the right of the centre.
+Initially $(S,e,p)=(O,0,0)$. For every later test $S$ is the previous
+centre, $e=1$, and $p$ is the preceding tested digit minus $c$.
+Farther left, up to the separator, all data pairs are restored. All pairs
+beyond the tested block on the right are untouched.
+\end{lem}
+\begin{proof}
+The setup gives \eqref{invariant} for $i=0$. State 13 skips $2i$ zeros and
+clears the next tag. There are three cases.
+
+\emph{Another match.} If the pair was $X$, state 14 crosses zeros to
+the value of the centre, and 1 crosses its tag. States 15 and 16 go left
+through $p+i$ pairs $X$. For $i<c-1$ they encounter $G$. State 16 sets
+its tag, and 17 and 18 go right through the values and tags until 17
+reads the value of the centre. It returns to 13. The new $G$ on the
+right and the restored $X$ on the left give exactly $i+1$.
+
+\emph{Reject $a$.} If the pair was $X$ and $i=c-1$, then $a\ge c$.
+The left block is now $X^n$ with $n=e+c-1+p$. State 15 reaches the
+value of $S$. States 15 and 20 cross $X^nU$ to the right. At the first
+of the $c$ cleared pairs, $20,15,16$ turn precisely that pair into $X$.
+State 17 now scans the restored value. States 17 and 18 cross the
+remaining $G^{c-1}X^{a-c}$. The last $18,17$ cross the closing $U$ and
+put 13 on the next tag, even for $a=c=1$. This becomes the new centre and the old centre becomes $S$.
+The new left block is $XG^{c-1}X^{a-c}$ as required.
+
+\emph{Accept $a$.} If the pair was $U$, then $a=i<c$. States 14 and 1
+restore its tag. States 0 and 1 change the $i$ pairs $G$ on the right
+back to $X$. The arms $0/1$ and $2/1$ clear the centre's tag and put 8
+on the value just to its left. This ends the comparison. A test must
+succeed at the latest at the virtual zero, even when $Y$ is a singleton.
+\end{proof}
+
+\noindent\textbf{Repair.} At acceptance $a=b$. There may still be $c-1-b$
+pairs $G$ on the left, including all $c-1$ when $b=0$. State 8 restores
+each of them by Lemma~\ref{sweeps} and crosses the intervening $U$'s.
+It changes the separator to $U$ because its preceding bit is 1.
+On returning right, 4 restores the first zero tag, precisely the centre,
+and puts 5 on the value to its left. This is where the argument for
+Stair26 used $b=c-1$. Here the left sweep works for the full range $0\le b<c$.
+
+\head{Boundary cases}
+\noindent If the first test succeeds, $S=O$ and there is no previously
+rejected block to cross. For a singleton $[c]$, the centre and the final
+extra $U$ are adjacent. The latter closes the virtual zero, so acceptance
+occurs with $i=0$ and the sweep repairs all $c-1$ cleared pairs.
+At $c=1$ there are no pairs to repair. A tested positive digit is then
+rejected immediately on its first $X$, while a zero is accepted immediately
+on its $U$. The invariant therefore permits empty runs on either side of the centre.
+\newpage
+\head{6 \quad Copying, decoding and time}
+\noindent Write $B=[b_1,\ldots,b_l]$ and $m=s(B)\ge1$. Put
+$P=X^{b_1}U\cdots X^{b_l}U$. Thus $J(B)=UD$ and $P=DU$
+for a pair string $D$, possibly empty. The portion of tape to the right
+of the $z+2$ remaining $O$'s now reads
+\begin{equation}\label{after}
+ U\,\rev J(Y^-)\,U.
+\end{equation}
+Indeed, the leading $U$ was the separator made from the first $X$ of $c$.
+All other pairs have been restored. The centre is the last pair of the
+prefix $U\,\rev J(B)$ in \eqref{after}. State 5 scans the value immediately
+before it. Reading from this value toward the left gives exactly $P$,
+since $U\,\rev J(B)=U\,\rev(D)\,U$. The extra $U$ at the far left
+already starts the continuation in chronological order.
+
+\begin{lem}[Queue]\label{queue}
+The machine writes the first $z+1$ pairs of $P\rep$ in chronological
+order, then returns to a dispatch without another addition.
+\end{lem}
+\begin{proof}
+Keep the queue in right-to-left order, starting under 5. It contains
+precisely the pairs from that position back to the stock of $O$'s.
+For a front $X$, states 5 and 19 clear its tag and select 6. For a front
+$U$, states 5 and 2 clear its tag and select 8. Both leave the value
+unchanged. The sweep crosses the rest of the queue to the nearest $O$.
+With another $O$ behind it, Lemma~\ref{sweeps} writes the selected pair
+there. The return finds the cleared tag, restores it, and puts 5 on the
+value immediately to its left. The old front has left the queue and an
+identical pair has joined its tail. This works also for $m=1$.
+
+Exactly $z+1$ rotations leave a single $O$. Its preceding bit is zero,
+so subsequent sweeps preserve that $O$ and append nothing. After exactly
+$m$ deletions, 5 is on the value of the guard. Its arm on 1 leaves 2 on
+the tag at $h-2$. The exterior is still blank.
+\end{proof}
+\noindent The chronological continuation equals
+$U\pref_{z+1}(P\rep)=\pref_{z+2}(J(B)\rep)=J(L_{z+2}(B))$.
+For the last equality, whole blocks $UX^a$ cost $a+1$.
+A cut after $r$ pairs of the next block gives $UX^{r-1}$, exactly the
+truncated digit, including zero when $r=1$. This proves the positive branch of~\eqref{update}.
+Only the opening and initial scan use 22, always on 1 in this branch.
+
+\head{A time bound}
+\noindent Put $s=s(W)$. Opening and setup take $8+2z+2c$ moves.
+In~\eqref{invariant} each additional match takes $8i+4p+10$ moves
+and rejection takes $4c+4n+2a+8$. To see the counts, the outward scan
+and return to 15 cost $4i+5$. The paths back to 13 cost $4(p+i)+5$
+and $4n+2a+7$ respectively, with $i=c-1$ on rejection.
+Each such operation clears a fresh tested $X$, so together there are at
+most $s$, each costing at most $12s+10$. Acceptance and repair cost
+$4b+5$ and $4(m-1)+6$. A queue step spends two moves selecting,
+at most $4(m-1)$ crossing the other pairs in both directions, at most
+nine on the guard test and one restoring the tag. Since
+$m=s(B)\le s(Y)-1=s-z-1$, there are $z+1+m\le s$ steps and one
+final move. All parameters $i,p,n,a,b,c$ are at most $s$. Thus the total is at most
+\[
+ 8+2s+s(12s+10)+(4s+5)+(4s+6)+s(4s+12)+1
+ \le 64(s+1)^2,
+\]
+which also bounds restart.
+This proves Proposition~\ref{simulation}. Lean uses the weaker cubic bound
+there, sufficient for the rest of the proof.
+
+\noindent\textbf{Finite check.} For each machine, \ttn{scripts/dispatch.py} tests one
+dispatch on every nonempty word of weight at most 18. The $262\,143$
+tests take $47\,384\,968$ moves per machine. They check the full target
+configuration and the signals independently of the Lean proof.
+\newpage
+
+\head{7 \quad Descent and long intervals without events}
+\noindent We state the imported results explicitly to fix their normalization.
+All are theorems in the accompanying Mira Cult library~\cite{mira}.
+The proof below uses the special case with no padding. For background
+on the worm principle and growth hierarchies see~\cite{bek,bw}.
+
+\head{Rank and hierarchy}
+\noindent For $W=A_0[0]A_1\cdots[0]A_r$, with each $A_j$ a possibly
+empty block of positive digits, define $o(W)$ by ordinal addition in
+the indicated order of the terms $\omega^{o(A_j-1)}$, omitting the term
+$j=0$ if $A_0$ is empty. Here $A_j-1$ subtracts one from each letter.
+In particular $o(\varnothing)=0$, empty later blocks contribute 1,
+and recursion on the largest digit gives values below $\ep$.
+This is the library's $o$. Its other rank, $\operatorname{ord}(W)=o([0]W)$,
+retains the first summand even when $A_0$ is empty.
+The descent and suffix lemmas in \ttn{Worm/Rank.lean} give
+\[
+ o(C_n(Y))<o(Y)\quad(Y\text{ ends positively}),\qquad
+ o(Y0^z)=o(Y)+z .
+\]
+Thus successive positive dispatches terminate at an all-zero word.
+Call the segment from a seed $[k]$ to its first all-zero word a
+\emph{battle}, and write its terminal word as $0^{Z(k)}$.
+Since $s$ increases on every positive step, $Z(k)\ge k+1$.
+The next seed is $[Z(k)+2]$. Starting with $[3]$ at time 66, we get
+infinitely many battles with strictly increasing, unbounded seeds.
+Each restart supplies an event, proving the semantic infinitude assertions
+by Lemma~\ref{projection}.
+
+For $\alpha<\ep$, let $F_0(x)=x+1$,
+$F_{\alpha+1}(x)=F_\alpha^{\,x+1}(x)$ (iteration),
+and $F_\lambda(x)=F_{\lambda[x]}(x)$ for nonzero limits. Split the
+last copy of the final power in Cantor normal form. With the preceding
+sum denoted by $\gamma$, the fundamental sequences are
+\[
+ (\gamma+\omega^{\delta+1})[x]=\gamma+\omega^\delta(x+1),\quad
+ (\gamma+\omega^\lambda)[x]=\gamma+\omega^{\lambda[x]}
+ \quad(\lambda\text{ a nonzero limit}).
+\]
+We use monotonicity in the numerical argument for each fixed index
+(\ttn{F_mono}). No monotonicity in the ordinal index is required.
+
+\begin{lem}[Mira Cult, \ttn{paddedBattle_dominates_F}]\label{growth}
+Fix $\alpha<\ep$ and $C,d\in\NN$. For all sufficiently large $k$, any
+finite battle starting at $[k]0^{p_0}$ and ending at an all-zero word
+of length $Z$ satisfies
+\[
+ F_\alpha\bigl(C(k+10)^d+C\bigr)<Z
+\]
+provided every step before the end sends $Y0^z$ to $C_m(Y)0^p$,
+where $Y$ ends positively, $m\ge z+1$, and $p\ge0$.
+\end{lem}
+\noindent This is the theorem of \ttn{Worm/Plays.lean}, specialized only in
+notation. A finite sequence may be extended constantly after its endpoint
+in the library's definition. In our battles $p_0=p=0$ and $m=z+1$,
+so the lemma bounds exactly $Z(k)$.
+
+\head{Why the terminal length matters}
+\noindent The rank argument alone gives termination, with no quantitative
+comparison to functions provably total in PA. Lemma~\ref{growth} supplies
+the stronger estimate on the number of zeros actually written.
+This particular output measure connects the abstract battle to elapsed
+machine time even if some individual dispatches are very fast.
+In the opposite direction we only need a polynomial upper bound on
+the time already spent when a battle begins.
+\newpage
+\head{8 \quad Which arithmetic sentences?}
+\noindent We use the classical first-order Hilbert calculus
+\ttn{BeeperPA.Spec.PA.Derives} over $0,S,+,\times,=,<$, with equality,
+the Peano axioms and full induction with parameters. Its rules are modus
+ponens and generalization, and substitution is subject to the library's
+capture-avoidance conditions. Quantifiers range over natural numbers.
+The following describes the actual formulas defined in \ttn{Spec.lean}
+and \ttn{MarkedPA.lean}. Choosing an arbitrary extensionally correct
+predicate instead could affect provability.
+
+\head{Trace columns}
+\noindent Use three columns $(s,\ell,r)$, with $s=q+1$ for a working
+state and 0 reserved for a halt. The low bits of $\ell$ and $r$ are
+respectively the bit just left of the head and the scanned bit. Higher
+bits extend outwards. The initial triple is $(23,0,0)$. Write
+$\ell=2u+a$, $r=2v+b$, with $a,b<2$, $u\le\ell$, $v\le r$.
+For a row $q$ reading $b$ and executing $wDq'$, the successor satisfies
+\[
+ s'=q'+1,\qquad
+ (\ell',r')=\begin{cases}
+ (2\ell+w,v)& D=R,\\
+ (u,4v+2w+a)& D=L .
+ \end{cases}
+\]
+The step predicate is the bounded existence of these decompositions
+and a disjunction over all arms, each testing $s=q+1$ and $b$.
+The additional sink cases for $s=0$ and $s$ above the number of rows set
+$s'=0$ and leave the tape columns unchanged. Totality excludes both cases
+on these runs.
+
+For each column use two existential parameters $B,C$ and define
+\[
+ \beta(B,C,j,y)\ \equiv\
+ y<d_j\ \land\ \exists u<B+1\ (B=u d_j+y),\quad d_j=1+(j+1)C .
+\]
+For a trace through $d$, the formula checks the initial triple at 0
+and, for each $j<d$, decodes adjacent triples and checks the step.
+With $n$ rows and column parameters $C_s,C_\ell,C_r$, decoded variables
+are bounded strictly by
+\[
+ n+2 + 1 + (d+1)(1+C_s+C_\ell+C_r).
+\]
+Thus only the six column parameters need unbounded existential quantifiers.
+
+\head{Two final tests}
+\noindent For $A_{25}(t)$ use $d=t$ and require the decoded last triple to
+satisfy $s=23$ and $\exists v<r+1\ (r=2v)$. For $A_{26}(t)$ use $d=t+1$
+and impose $\beta(B_s,C_s,d,26)$ directly. The precise definitions are
+\ttn{markedBeepAtForm} and \ttn{beepAtForm} applied to variable 1.
+The matrices $N\le t\land A_i(t)$ are $\Sigma_1$, with free variables
+among 0 and 1. Both $\Phi_i$ are closed.
+
+Every finite column admits a code. Choose $C$ larger than its entries
+and divisible by $(d+1)!$. Two moduli are coprime since a common divisor
+is coprime to $C$ and divides the difference of the indices. Apply the
+Chinese remainder theorem. Conversely remainders are unique, and induction
+on the decoded steps forces the actual triples. This proves
+$\NN\models A_i(t)$ iff $\markx_i(t)$, as formalized in \ttn{markedBeepAtForm_exact}
+and \ttn{beepAtForm_exact}. This proves both truth assertions in Theorem~\ref{main}.
+\newpage
+
+\head{9 \quad From long battles to independence}
+\noindent We need a bound in physical moves. A count of word updates alone
+would not give the required bound on the starting time of a quiet interval.
+
+\begin{lem}[Quiet intervals]\label{quiet}
+For every $\alpha<\ep$ there exists $N\ge1$ such that neither machine
+has an event at any $t$ with $N\le t\le F_\alpha(N)$.
+\end{lem}
+\begin{proof}
+Let $N$ be the time of a seed $[k]$ in our sequence starting at time 66,
+and let $T$ be the time of its terminal all-zero dispatch.
+Since $s([3])=4$ and $s([k])=k+1$, at most $k-3$ dispatches precede
+this seed after time 66. By Proposition~\ref{simulation},
+\[
+ N\le 66+400(k-3)(k+3)^3\le 400(k+10)^4+400.
+\]
+The entire interval $[N,T)$ consists of positive dispatches.
+At $T$ there are $2Z(k)+3$ ones on the tape by~\eqref{tape}.
+Starting from blank, one move can increase this count by at most one.
+Hence $Z(k)\le T$. This uses the absolute time from blank.
+
+Fix $\alpha$ first. The seeds are unbounded, so choose one large enough for
+Lemma~\ref{growth} with $C=400$, $d=4$. Monotonicity in the argument gives
+\[
+ F_\alpha(N)\le F_\alpha\bigl(400(k+10)^4+400\bigr)<Z(k)\le T .
+\]
+The strict inequality puts the inclusive witness range inside the
+half-open quiet interval. Use Lemma~\ref{projection} for the second machine.
+\end{proof}
+
+\begin{lem}[PA witness bound, Mira Cult~\cite{mira}]\label{bound}
+Suppose $\psi$ is in \ttn{CutElim.Sigma1Form},
+its only possible free variables are $N$ and $t$, and
+$\pa\vdash\forall N\,\exists t\,\psi(N,t)$. Then for some fixed
+$\alpha<\ep$ and every $N\ge1$ there exists $t\le F_\alpha(N)$ with
+$\NN\models\psi(N,t)$.
+\end{lem}
+\noindent This is \ttn{pa_derives_pi02_bounded_pos} in
+\ttn{PAOrdinalAnalysis.lean}. It uses the same $F$ as Lemma~\ref{growth}.
+The library proves the bound by embedding PA proofs into infinitary
+proofs, eliminating cuts and bounding witnesses. The positive lower
+limit on $N$ avoids any change of convention at zero.
+
+For the marked formula use
+\ttn{markedBeepsInfinitelyOftenBody_is_sigma1}. For the state formula
+use \ttn{CutElim.sigma1_beepAtForm} with time variable 1, and conjoin the
+bounded comparison $N\le t$. In each case variables 0 and 1 stand for
+$N$ and $t$. All trace variables are bound internally. This verifies the
+syntactic hypotheses independently for the two observers.
+
+\begin{proof}[Completion of the proof of Theorem~\ref{main}]
+Fix either $i$. If $\pa\vdash\Phi_i$, apply Lemma~\ref{bound} to
+$\psi(N,t)=(N\le t\land A_i(t))$. For the resulting $\alpha$ choose $N$
+by Lemma~\ref{quiet}. The witness $t$ would be an actual event by
+Section~8, a contradiction. If $\pa\vdash\neg\Phi_i$, soundness for the
+specified calculus (\ttn{pa_sound_inf}) gives $\NN\models\neg\Phi_i$,
+contradicting truth. Soundness is proved in the Lean metatheory.
+No internal PA proof of its own soundness is assumed.
+\end{proof}
+\noindent In particular the argument never transfers a PA derivation between
+the two formulas on the strength of agreement in the standard model.
+\newpage
+\head{10 \quad Code and formal verification}
+\noindent The accompanying Lean 4.33.1 project has no external Lake dependency.
+The 19 \ttn{BeeperPA} modules are unchanged from~\cite{mira}. The \ttn{Guard}
+modules adapt the zipper, comparison, copy, trajectory and projection proofs.
+Undo the Stair26 swap of 0 and 19 in both rows and targets, then remove
+row 25. Of the 50 remaining arms, 36 agree with Guard25. The changes are
+\[
+ 2/0,\ 6/*,\ 7/*,\ 9/0,\ 11/0,\ 19/0,\ 21/0,\ 22/0,\ 23/*,\ 24/*,
+\]
+where $*$ denotes both inputs. The initial state changes from 19 to 22
+and the marked arm from $11/0$ to $22/0$.
+
+\begin{center}\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}ll@{}}
+\toprule
+Claim & Declarations in namespace \ttn{Guard}\\
+\midrule
+File parsing and totality & \ttn{parse_machine25}, \ttn{parse_machine26}, \ttn{total25}, \ttn{total26}\\
+Blank start and restart & \ttn{m25_cold_boot}, \ttn{m25_restart}\\
+General comparison and copying & \ttn{round_fail_setup}, \ttn{copy_rev}, \ttn{m25_positive}\\
+Dispatch times and projection & \ttn{m25_trajectory}, \ttn{project_run}, \ttn{beepAt_iff_marked}\\
+Simulation witnesses & \ttn{sim25}, \ttn{sim26}\\
+Two independence statements & \ttn{guard25_independent}, \ttn{guard26_independent}\\
+Combined Theorem~\ref{main} & \ttn{certificate} in \ttn{Guard/Results.lean}\\
+\bottomrule
+\end{tabular*}
+\end{center}
+\noindent Lean applies the two simulation theorems separately, using the cubic
+dispatch bound and the library's polynomial estimate for seed times. The
+quadratic bound in Section~6 and the table comparison above are paper
+calculations. The certificate includes both literal tables. From the topic
+directory, run \ttn{make check} and \ttn{make replay}.
+The combined theorem depends only on \ttn{propext}, \ttn{Classical.choice}
+and \ttn{Quot.sound}. The quotient results use no axioms.
+
+\noindent\href{https://github.com/nikat/ai-math-results/tree/b623f64eb14f7bdeb041f7b612723e38139dc948/results/pa-beepers}{Lean sources, machine tables and verification scripts.}
+
+\noindent\textbf{Contributions.} Nikita Miropolskiy set the targets and directed
+the search and verification. OpenAI ChatGPT and Codex did most of the
+research work, including the construction, proof development, Lean
+adaptation and drafting. Automated review does not constitute peer review.
+
+\noindent\textbf{Licensing.} The article is under CC BY 4.0 and new code under
+Apache 2.0. Mira Cult material retains its MIT license.
+
+\begingroup\small\raggedright
+\begin{thebibliography}{9}\setlength{\itemsep}{2pt}
+\bibitem{bek} L.~D. Beklemishev. The worm principle. In \emph{Logic Colloquium '02},
+75--95. \href{https://doi.org/10.1017/9781316755723.005}{doi:10.1017/9781316755723.005}.
+\bibitem{bw} W. Buchholz and S. Wainer. Provably computable functions and the fast
+growing hierarchy. \emph{Contemporary Mathematics} 65 (1987), 179--198.
+\href{https://epub.ub.uni-muenchen.de/3843/}{Author copy}.
+\bibitem{kapila} A. Kapila. The 51-state beeper $M_{51}$: every battle ends, and
+what Peano Arithmetic can prove about it. \href{https://hexagonmath.org/2611.00281v1}{Hexagon 2611.00281v1}, 2026.
+\bibitem{mira} Mira Cult. \emph{Turing machines independent of PA}.
+\href{https://github.com/Mira-Cult/math/tree/\mira/turing-machines/pa-independent-beepers}{Stair26, written proof and Lean sources},
+revision \texttt{\mira}.
+\bibitem{archive} Mira Cult. \href{https://github.com/Mira-Cult/math/blob/\mira/turing-machines/pa-independent-beepers/ARCHIVE.md}{Earlier PA-independent beepers}.
+M27 and M28, same revision.
+\bibitem{stair36} Mira Cult. \href{https://github.com/Mira-Cult/math/blob/\mira/turing-machines/pa-independent-beepers/extensions/stair36/PROOF.md}{Shared-restoration singleton Stair: 36 defined arms}.
+Five-symbol construction, same revision as~\cite{mira}.
+\end{thebibliography}
+\endgroup
+\end{document}
