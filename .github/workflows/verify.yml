@@ -42,17 +42,40 @@ jobs:
     timeout-minutes: 240
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      # A pull request builds only the topics it changes. Changes to the checks
+      # themselves (anything outside results/ that is not documentation) rebuild
+      # every topic, and so does every push to main.
+      - name: Choose the topics to build
+        id: topics
+        run: |
+          all=$(for f in results/*/lakefile.toml; do dirname "$f"; done)
+          if [ "${{ github.event_name }}" = pull_request ]; then
+            changed=$(git diff --name-only "origin/${{ github.base_ref }}...HEAD")
+            if echo "$changed" | grep -vE '^results/|\.md$|^CITATION\.cff$|^\.zenodo\.json$|^LICENSE' | grep -q .; then
+              topics=$all
+            else
+              topics=$(echo "$changed" | sed -n 's#^\(results/[^/]*\)/.*#\1#p' | sort -u | while read t; do if [ -f "$t/lakefile.toml" ]; then echo "$t"; fi; done)
+            fi
+          else
+            topics=$all
+          fi
+          echo "Topics to build: ${topics:-none}"
+          echo "list=$(echo $topics)" >> "$GITHUB_OUTPUT"
 
       - name: Install elan
+        if: steps.topics.outputs.list != ''
         run: |
           curl -sSfL https://raw.githubusercontent.com/leanprover/elan/v4.5.0/elan-init.sh | sh -s -- -y --default-toolchain none
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
 
       - name: Build each topic from scratch and check its claims
+        if: steps.topics.outputs.list != ''
         run: |
           set -o pipefail
-          for lakefile in results/*/lakefile.toml; do
-            topic=$(dirname "$lakefile")
+          for topic in ${{ steps.topics.outputs.list }}; do
             echo "::group::$topic"
             if grep -q '"name": "mathlib"' "$topic/lake-manifest.json" 2>/dev/null; then
               (cd "$topic" && lake exe cache get)  # prebuilt Mathlib; the topic itself still builds from scratch
@@ -61,10 +84,6 @@ jobs:
             echo "::endgroup::"
             python3 .github/scripts/check_axioms.py "$topic" "$RUNNER_TEMP/build.log"
             python3 .github/scripts/check_editions_lean.py "$topic"
+            make -C "$topic" check
+            make -C "$topic" replay
           done
-
-      - name: Run the collection checks
-        run: make check
-
-      - name: Replay the proofs with leanchecker
-        run: make replay
