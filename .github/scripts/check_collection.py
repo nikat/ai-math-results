@@ -9,15 +9,18 @@ edition.json files, relative Markdown links and anchors, edition tables in
 sync with edition.json, and PDFs that cite the recorded proof commit.
 
 Pull request diff: at most one new edition, confined to its topic, released manuscripts unchanged,
-and a cited proof commit from this repository that is in the branch with its
-proofs unchanged since.
+and a cited proof commit that is in this branch with its proofs unchanged
+since, or else publicly visible in its own GitHub repository.
 """
 import json
+import os
 import re
 import subprocess
 import sys
 from pathlib import Path
+from urllib.error import HTTPError, URLError
 from urllib.parse import unquote
+from urllib.request import Request, urlopen
 
 ROOT = Path(__file__).resolve().parents[2]
 SELF = Path(__file__).resolve()
@@ -168,8 +171,11 @@ def check_editions(changed):
             error(rel, f"{manuscript.get('tex')} does not cite proof commit {sha[:12]}")
         if pdf.is_file() and sha not in pdf_links(pdf):
             error(rel, f"{manuscript.get('pdf')} does not cite proof commit {sha[:12]}; rebuild the PDF from the TeX")
-        if changed is not None and REPO in proof.get("repository", ""):
-            check_proof_commit(rel, folder, sha)
+        if changed is not None:
+            if REPO in proof.get("repository", ""):
+                check_proof_commit(rel, folder, sha)
+            else:
+                check_public_commit(rel, proof.get("repository", ""), sha)
 
 
 def check_proof_commit(rel, folder, sha):
@@ -181,6 +187,24 @@ def check_proof_commit(rel, folder, sha):
                 f":(exclude)results/{topic}/papers", f":(exclude,glob)results/{topic}/**/*.md").stdout.split()
     if moved:
         error(rel, f"proofs changed after the cited commit {sha[:12]}: {', '.join(moved[:5])}")
+
+
+def check_public_commit(rel, repository, sha):
+    """A proof commit outside this repository must be readable by anyone."""
+    m = re.fullmatch(r"https://github\.com/([\w.-]+/[\w.-]+?)(\.git)?/?", repository)
+    if not m:
+        error(rel, f"proof_commit.repository must be a public GitHub repository URL, not {repository!r}")
+        return
+    headers = {"Accept": "application/vnd.github+json"}
+    if os.environ.get("GITHUB_TOKEN"):  # the workflow token reads only this repository
+        headers["Authorization"] = f"Bearer {os.environ['GITHUB_TOKEN']}"
+    try:
+        urlopen(Request(f"https://api.github.com/repos/{m.group(1)}/commits/{sha}", headers=headers),
+                timeout=30).close()
+    except HTTPError as e:
+        error(rel, f"proof commit {sha[:12]} is not publicly visible in {repository} (HTTP {e.code})")
+    except URLError as e:
+        error(rel, f"could not reach GitHub to check proof commit {sha[:12]}: {e.reason}")
 
 
 def check_diff(base):
