@@ -12,6 +12,23 @@ def roots : List Name :=
    `Grundy.gap_six, `Grundy.insertion, `Grundy.mex_spec,
    `Grundy.sg_isSG, `Grundy.sg_unique]
 
+private inductive ReplayAction where
+  | reject | skip | replay
+  deriving BEq
+
+-- A forbidden dependency can already be in Init or Std.
+private def replayAction (n : Name) (known : Bool) : ReplayAction :=
+  if [`Grundy.Pack.guess, `Grundy.Pack.asExpr, `Lean.ofReduceBool, `sorryAx].contains n then
+    .reject
+  else if known then .skip else .replay
+
+#guard replayAction `sorryAx true == .reject
+#guard replayAction `Lean.ofReduceBool true == .reject
+#guard replayAction `Grundy.Pack.guess false == .reject
+#guard replayAction `Grundy.Pack.asExpr false == .reject
+#guard replayAction `Nat true == .skip
+#guard replayAction `Grundy.periodicity_nat false == .replay
+
 def main : IO Unit := do
   initSearchPath (← findSysroot)
   let clean ← importModules #[{module := `Init}, {module := `Std}] {}
@@ -22,7 +39,10 @@ def main : IO Unit := do
   while !frontier.isEmpty do
     let n := frontier.head!
     frontier := frontier.tail!
-    if clean.contains n || added.contains n then continue
+    match replayAction n (clean.contains n || added.contains n) with
+    | .reject => throw (IO.userError s!"Unexpected dependency: {n}")
+    | .skip => continue
+    | .replay => pure ()
     let some ci := project.find? n | throw (IO.userError s!"Not found: {n}")
     if ci.isUnsafe || ci.isPartial then throw (IO.userError s!"Unsafe/partial: {n}")
     if let .axiomInfo _ := ci then throw (IO.userError s!"Unexpected project axiom: {n}")
@@ -31,8 +51,6 @@ def main : IO Unit := do
     for dep in ci.getUsedConstantsAsSet do frontier := dep :: frontier
     if let .inductInfo iv := ci then
       frontier := iv.all ++ iv.ctors ++ frontier
-  for extra in [`Grundy.Pack.guess, `Grundy.Pack.asExpr, `Lean.ofReduceBool, `sorryAx] do
-    if added.contains extra then throw (IO.userError s!"Unexpected dependency: {extra}")
   IO.println s!"Replaying {added.size} declarations ({thms} theorems) over Init and Std."
   (← IO.getStdout).flush
   let verified ← Lean.Environment.replay added clean
