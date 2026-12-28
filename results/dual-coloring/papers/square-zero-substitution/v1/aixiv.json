@@ -1,0 +1,17 @@
+{
+  "title": "Dual Coloring by square-zero substitution",
+  "authors": "Nikita Miropolskiy",
+  "abstract": "A coloring with $n-k$ colors must save at least $k$ colors relative to the singleton partition. We give a classical randomized $O^*(2^k)$ decision algorithm for arbitrary simple graphs. In each color class the largest vertex is free. Every other vertex contributes one linear form to a commutative square-zero algebra. An involution cancels the recursive contribution of a selected vertex. A local change of coordinates then evaluates all choices at a root by one simultaneous substitution. We prove a one-sided error bound below $1/128$. A Lean formalization gives a single finite program and a bound on its number of transitions in an explicit random-access machine model.",
+  "primary_category": "math.CO",
+  "msc_class": "68Q27, 05C15",
+  "license": "CC BY 4.0",
+  "repo_url": "https://github.com/nikat/ai-math-results",
+  "lean_theorems": "DualColoring.Uniform.Machine.uniform_ram",
+  "comments": "7 pages. Lean 4 verifies the uniform transition bound and one-sided error guarantee for an exact-natural unit-cost RAM. The bounded-word implementation is discussed separately in the paper. Archived release https://doi.org/10.5281/zenodo.25720309",
+  "ai_contribution": "ai-discovered",
+  "ai_models": "OpenAI ChatGPT, OpenAI Codex, Lean 4.26.0, Python",
+  "process_summary": "file:research-summary.md",
+  "verification_notes": "Lean 4.26.0 checks the main theorem `DualColoring.Uniform.Machine.uniform_ram`. In `results/dual-coloring` at the cited revision, run `make check` and `make replay`. These build the proof, report its axioms, and run independent tests. One program and one exponent work for all graph orders and all targets k from 0 to n. The transition bound uses a unit-cost RAM with exact natural numbers, a stack and indexed arrays. The bounded-word implementation and physical memory layout are arguments in the paper. No part of the work has been checked and understood by a human. Proof and scripts available at https://github.com/nikat/ai-math-results/tree/7c42b2206ead6ed31e07b8ad710de2ff294d090d/results/dual-coloring",
+  "source": "main.tex",
+  "pdf": "DualColoring.pdf"
+}

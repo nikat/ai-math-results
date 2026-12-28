@@ -37,6 +37,16 @@
       "name": "Zenodo",
       "id": "10.5281/zenodo.25720309",
       "url": "https://doi.org/10.5281/zenodo.25720309"
+    },
+    {
+      "name": "Hexagon",
+      "id": "2612.10410v1",
+      "url": "https://hexagonmath.org/2612.10410v1"
+    },
+    {
+      "name": "aiXiv",
+      "id": "2612.11781v1",
+      "url": "https://aixiv.online/abs/2612.11781v1"
     }
   ],
   "ai_contribution": "OpenAI ChatGPT and Codex did most of the research work, including the algebraic construction, proof development, Lean formalization, testing and writing, under the direction of Nikita Miropolskiy.",
