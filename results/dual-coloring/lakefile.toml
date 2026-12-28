@@ -1,0 +1,6 @@
+name = "DualColoring"
+version = "0.1.0"
+defaultTargets = ["DualColoring"]
+
+[[lean_lib]]
+name = "DualColoring"

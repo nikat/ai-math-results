@@ -22,6 +22,7 @@ The workflow checks mechanics. Whether a Lean statement says what the paper clai
 | Topic | Scope and provenance |
 | --- | --- |
 | [Universal 2-tag systems](results/2-tag/README.md) | [results/2-tag/VERIFICATION.md](results/2-tag/VERIFICATION.md) |
+| [Dual Coloring](results/dual-coloring/README.md) | [results/dual-coloring/VERIFICATION.md](results/dual-coloring/VERIFICATION.md) |
 | [First-order logic](results/first-order-logic/README.md) | [results/first-order-logic/VERIFICATION.md](results/first-order-logic/VERIFICATION.md) |
 | [PA-independent beepers](results/pa-beepers/README.md) | [results/pa-beepers/VERIFICATION.md](results/pa-beepers/VERIFICATION.md) |
 | [Vector subtraction games](results/vector-subtraction/README.md) | [results/vector-subtraction/VERIFICATION.md](results/vector-subtraction/VERIFICATION.md) |
