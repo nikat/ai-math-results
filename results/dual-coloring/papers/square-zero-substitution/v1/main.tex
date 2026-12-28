@@ -1,0 +1,249 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm}
+\usepackage[margin=27mm,headheight=14pt,headsep=7mm,footskip=12mm]{geometry}
+\usepackage{xcolor,booktabs,fancyhdr,microtype}
+\definecolor{ink}{HTML}{163D57}
+\definecolor{accent}{HTML}{00675D}
+\usepackage[colorlinks=true,urlcolor=accent,citecolor=accent,linkcolor=ink,
+  pdfauthor={Nikita Miropolskiy},pdftitle={Dual Coloring by square-zero substitution}]{hyperref}
+\usepackage{enumitem}
+\setlist{itemsep=3pt,topsep=4pt,parsep=0pt}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{ink}Nikita Miropolskiy}
+\fancyhead[R]{\small\color{ink}Dual Coloring by square-zero substitution}
+\fancyfoot[R]{\small\thepage}
+\fancyfoot[L]{\small\color{ink}28 December 2026\quad\textbullet\quad First edition}
+\renewcommand{\headrulewidth}{0.3pt}
+\fancypagestyle{first}{\fancyhead{}\renewcommand{\headrulewidth}{0pt}}
+\newcommand{\field}{\mathbb F}
+\newcommand{\mask}{[t]}
+\newcommand{\smashO}{O^*(2^k)}
+\newcommand{\lean}[1]{\texttt{\small #1}}
+\newcommand{\heading}[1]{\par\medskip\noindent\textbf{\color{ink}#1}\quad}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\setlength{\parindent}{1.2em}
+\setlength{\parskip}{2pt}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\begin{document}
+\thispagestyle{first}
+{\noindent\large\color{accent}\textsc{Parameterized algorithms}\par}
+\vspace{5mm}
+{\noindent\LARGE\bfseries\color{ink}Dual Coloring by square-zero substitution\par}
+\vspace{4mm}
+{\noindent\large Nikita Miropolskiy\quad
+\href{https://orcid.org/0009-0002-7493-5514}{\small 0009-0002-7493-5514}\par}
+\vspace{5mm}
+\begin{abstract}
+A coloring with $n-k$ colors must save at least $k$ colors relative to the singleton partition.
+We give a classical randomized $\smashO$ decision algorithm for arbitrary simple graphs.
+In each color class the largest vertex is free. Every other vertex contributes one linear form to a commutative square-zero algebra. An involution cancels the recursive contribution of a selected vertex. A local change of coordinates then evaluates all choices at a root by one simultaneous substitution. We prove a one-sided error bound below $1/128$. A Lean formalization gives a single finite program and a bound on its number of transitions in an explicit random-access machine model.
+\end{abstract}
+
+\section{The decision problem}
+For a simple graph $G$ on $n$ vertices and $0\le k\le n$, \emph{Dual Coloring} asks whether $\chi(G)\le n-k$. We use $\chi(\varnothing)=0$ and suppress polynomial factors in $n+2$ in $O^*(\cdot)$. Akmal and Koana~\cite{ak} obtained a randomized $O^*(2^{3k/2})$ algorithm via co-triangle packing. Tonyal{\i}~\cite{ton} gives a randomized $O^*(2.2469^k)$ bound using partial modulators. Our approach uses a different measure of a partition. The degree of a monomial records the total saving.
+
+\begin{theorem}\label{thm:main}
+There exist a single finite program and a constant $d\in\mathbb N$ with the following property. For every $n$ and $0\le k\le n$, starting with the adjacency matrix and a tape of $n^2$ words, the program halts within
+\[
+                     (n+2)^d\,2^k
+\]
+transitions of the unit-cost RAM in Section~\ref{sec:machine}. It rejects every no-instance on every tape. For each $n$ the algorithm constructs a field of order $q=2^b$ with $128(n+1)\le q\le (128(n+1))^2$. For a yes-instance it rejects with probability less than $1/128$ under independent uniform $b$-bit tape words.
+\end{theorem}
+
+The program and the exponent are chosen before both input dimensions. In particular, no tables or schedules depending on $n$ or $k$ are supplied as advice. We prove the theorem in Sections~2--6 and describe its formal scope in Section~7.
+
+\heading{Why a direct recurrence needs care.}
+For each vertex we will sum over earlier vertices sharing its color. With one exponential table per vertex, spending another exponential pass separately for each such choice would lose the target bound. The key step is to store the scalar weights of \emph{all} choices first and then apply a common substitution to this table.
+
+\newpage
+\section{Cliques and the partition identity}
+Set $r=n-k$. In the original graph repeatedly delete a vertex of degree less than $r$. Any $r$-coloring of the remainder extends by reinsertion in reverse order. The same holds for synchronous rounds since each deleted vertex had fewer than $r$ neighbors at the beginning of its round. At most $n$ rounds suffice. Write $N$ for the remaining order. If $N\le r$ the answer is yes. For $r=0$ this includes only the empty input. Otherwise let $t=N-r$ and take the complement $H$ of the residual graph. Then
+\[
+                 1\le t\le k,\qquad \Delta(H)\le N-1-r=t-1.
+\]
+The classes of an $r$-coloring are cliques in $H$. The gain of a clique partition $\Pi$ is $\sum_{C\in\Pi}(|C|-1)=N-|\Pi|$. We may require gain exactly $t$, since splitting off a singleton from a nonsingleton decreases the gain by one. If $r=0<N$, no partition can attain gain $N$.
+
+\heading{Algebra and tags.}
+Work over a field $\field$ of characteristic two as in Theorem~\ref{thm:main}. Put
+\[
+ B=\field[e_1,\ldots,e_t]/(e_1^2,\ldots,e_t^2),
+ \qquad L_u=\sum_{j=1}^t a_u^{j-1}e_j
+\]
+for distinct $a_u\in\field$. Write $e_S=\prod_{i\in S}e_i$ for $S\subseteq\mask$. Every element of $B$ with zero constant term squares to zero. Indeed, the square of a sum is the sum of the squares, and each nonempty square-free monomial squares to zero.
+
+Fix the vertex order. For each earlier neighbor $u$ of $v$ in $H$ use a distinct indeterminate $y_{vu}$. Write $S_v$ for the set of those neighbors. Compute in increasing order
+\begin{equation}\label{eq:h}
+ h_v=\sum_{\substack{Q\subseteq S_v\\ Q\text{ a clique}}}
+                \prod_{u\in Q} y_{vu}L_u h_u,\qquad P=\prod_v h_v .
+\end{equation}
+The empty clique contributes $1$. Hence $h_v^2=1$ in $B[y]$.
+
+\begin{lemma}\label{lem:part}
+For a clique $C$ let $v=\max C$ and set $w(C)=\prod_{u\in C\setminus\{v\}} y_{vu}L_u$.
+Then $P$ equals the sum of $\prod_{C\in\Pi} w(C)$ over the clique partitions of $V(H)$.
+\end{lemma}
+\begin{proof}
+Denote the partition sum on a set $S$ by $Z(S)$, with $Z(\varnothing)=1$.
+Let $D$ be disjoint from $S$ and suppose $S_u\subseteq S\cup D$ for $u\in S$.
+Writing $L_D=\prod_{u\in D}L_u$, we prove by induction on $|S|$ that
+\[
+                       L_D\prod_{u\in S}h_u=L_D Z(S).
+\]
+The empty case is immediate. Expand $h_v$ at $v=\max S$. A choice $Q$ meeting $D$ vanishes by a repeated linear form. For any surviving choice, each $u\in Q$ contributes another copy of $h_u$, and $h_u^2=1$ cancels both copies. Put $C=Q\cup\{v\}$, $S'=S\setminus C$, and $D'=D\cup Q$. The hypothesis persists because $v$ is later than every vertex in $S'$. Applying induction yields $L_Dw(C)Z(S')$. Summing according to the part containing $v$ proves the identity. We never divide by $L_D$. Take $D=\varnothing$ and $S=V(H)$.
+\end{proof}
+
+\newpage
+\section{Reading the top coefficient}
+We accept when the coefficient of $e_{\mask}$ in $P$ is nonzero after sampling the tags. The following argument explains both the choice of linear forms and the need for separate tags.
+
+\begin{lemma}\label{lem:detect}
+The top coefficient, regarded as a polynomial in the tags, is nonzero if and only if a clique partition of gain $t$ exists. In that case a uniform independent evaluation is zero with probability at most $t/q$.
+\end{lemma}
+\begin{proof}
+Each part contributes one linear form per vertex other than its maximum. Thus only gain $t$ can contribute in degree $t$. For such a partition let $R$ consist of its $t$ nonmaximum vertices. In the expansion of $\prod_{u\in R} L_u$, terms surviving in degree $t$ correspond to bijections from $R$ to the generators. Their sum is the permanent of the matrix with columns $(1,a_u,\ldots,a_u^{t-1})^\top$. In characteristic two it equals the determinant, which is
+\[
+                      \prod_{\substack{u,v\in R\\ u<v}}(a_v-a_u)\ne 0.
+\]
+Different partitions may have the same $R$. Their tag supports, however, are distinct. Interpret each tag $y_{vu}$ as the edge $vu$. The resulting stars, together with all isolated vertices, have the parts as their connected components. Hence different partitions give different square-free monomials, so their coefficients cannot cancel as formal polynomials.
+
+Fix one witness monomial. Give every variable outside its support an arbitrary value. Its coefficient remains nonzero since every original monomial has degree exactly $t$. In the remaining $t$ variables at least $(q-1)^t$ assignments give nonzero output. For $t=0$ the assertion concerns a nonzero constant. Otherwise write the polynomial as $yA+B$ in one of the remaining variables. The highest multilinear coefficient of $A$ is nonzero. Induction yields at least $(q-1)^{t-1}$ good choices for $A$, each excluding at most one value of $y$. The failure probability is therefore at most
+\[
+                1-(1-1/q)^t\le t/q<1/128 .
+\]
+The zero polynomial always evaluates to zero.
+\end{proof}
+
+\heading{An example of cancellation.}
+Take $n=7$, $k=4$ and let $H$ be the disjoint union of a four-cycle with bipartition $\{0,1\},\{2,3\}$ and a triangle on $\{4,5,6\}$. Every original degree is four, so deletion at $r=3$ preserves the graph. Gain four requires the triangle and a perfect matching of the cycle. The two possible partitions have the same nonmaximum vertices $\{0,1,4,5\}$. Setting every tag to one makes their top coefficients cancel. Setting $y_{20}=0$ and leaving the other tags at one kills just one term. The resulting evaluation accepts.
+
+\heading{Sampling and indexing.}
+The program numbers the surviving vertices from zero, retains their order, and for $u<v$ reads word $v(v-1)/2+u$. These triangular row intervals are disjoint and lie in the first $n^2$ positions. Each such word is therefore uniform in the field and independent of the others. Unused words contribute the same multiplicity to successful and unsuccessful assignments. In the rank-zero case the empty product has top coefficient one. The program can use this convention even after every vertex disappears.
+
+\newpage
+\section{One simultaneous substitution per vertex}
+Let $S_v=\{u_1,\ldots,u_m\}$ with $m<t$. Complete this list to $t$ distinct vertices of $H$. The $t$ corresponding Vandermonde columns form a basis. Let $P_v$ be the linear change sending these columns to $e_1,\ldots,e_t$ in order. It extends to an automorphism of $B$, since all linear forms square to zero and the inverse change has the same property.
+
+Apply $P_v$ to copies of the stored elements $h_{u_i}$ and call the results $b_i$. For $i>m$ put $b_i=1$. The scalar weights of all allowed choices form a single array of $2^t$ entries,
+\[
+ f_v=\sum_{\substack{Q\subseteq[m]\\\{u_i:i\in Q\}\text{ a clique}}}
+             \left(\prod_{i\in Q}y_{vu_i}\right)e_Q .
+\]
+Each entry is determined by one subset. A subset using an inactive slot has weight zero. The simultaneous endomorphism $\phi(e_i)=e_i b_i$ is well-defined since every image squares to zero. Equation~\eqref{eq:h} gives $P_v(h_v)=\phi(f_v)$.
+
+\begin{lemma}\label{lem:factor}
+Suppose $b_i^2=1$ for all $i$. The simultaneous substitution $\phi$ factors into $t$ involutions, each changing one generator. The factors can be computed with at most $t(t-1)/2$ updates of the pending multipliers.
+\end{lemma}
+\begin{proof}
+Set $D_0=\mathrm{id}$. In increasing order of $i$, put
+\[
+ c_i=D_{i-1}(b_i)|_{e_i=0},\quad
+ A_i(e_j)=
+ \begin{cases}
+    e_i c_i & j=i,\\
+    e_j & j\ne i,
+ \end{cases}
+ \qquad D_i=A_i\circ D_{i-1}.
+\]
+All maps are algebra homomorphisms. The element $c_i$ is fixed by $A_i$ and $c_i^2=1$, so $A_i^2=\mathrm{id}$. Earlier steps fix $e_i$. Multiplication by $e_i$ discards all terms already containing $e_i$. Hence
+\[
+ D_i\phi(e_i)=A_i\bigl(e_iD_{i-1}(b_i)\bigr)=A_i(e_ic_i)=e_i .
+\]
+Each previously restored generator stays fixed. Thus $D_t\phi=\mathrm{id}$ and
+$\phi=A_1\circ\cdots\circ A_t$. The current $D_{i-1}(b_i)$ is available by applying each earlier factor to every still pending multiplier.
+\end{proof}
+
+\heading{Evaluation order.}
+The constant term of $h_{u_i}$ is one, so the hypothesis holds. Save the current multiplier at each elimination. Update all later entries before processing the next one. Apply the saved factors to $f_v$ in \emph{decreasing} order of $i$, then apply $P_v^{-1}$ to the resulting array. For $f=f_0+e_i f_1$ with both slices independent of $e_i$, the update is $f_0+e_i c_i f_1$. One dense product suffices. Using the full current multiplier in this product gives the same result once the terms containing $e_i$ are discarded. This is the version used by the formal program.
+
+\newpage
+\section{Computing the arrays}
+\heading{Multiplication.}
+The coefficient of $e_S$ in a product is the subset convolution $\sum_{U\subseteq S}f_Ug_{S\setminus U}$. We use the ranked transform of Bj\"orklund, Husfeldt, Kaski and Koivisto~\cite{bhkk}. For each $S$ form
+\[
+                 F_S(z)=\sum_{U\subseteq S}f_Uz^{|U|}
+\]
+by the subset zeta transform, and analogously form $G_S(z)$. Multiply at each $S$ through degree $t$, apply the inverse subset transform coefficientwise, and read degree $|S|$. Inversion leaves only pairs with union $S$. The degree requirement then forces disjointness. Each transform is a sweep through $t$ bits for each of $t+1$ ranks. Pointwise products use ordinary polynomial multiplication. The total arithmetic count is $O((t+1)^2 2^t)$. The formal implementation materializes the columns as arrays and shares their handles across ranks.
+
+\heading{Changes of coordinates.}
+The matrix with the chosen $t$ columns is invertible. Gaussian elimination gives $O(t^2)$ elementary row operations. A shear sending $e_j$ to $e_j+\lambda e_i$ adds a single correction per mask containing $j$ and missing $i$, with $j$ replaced by $i$. Scaling and swapping require one pass as well. The Lean construction uses an explicit interpolation and evaluation schedule at the distinct labels. Both directions use polynomially many row passes. In particular a change does not enumerate permutations of the generators.
+
+\heading{Uniform field construction.}
+Start with $\field_2$ and $d=1$ outside the image of $x\mapsto x^2+x$. For a current field $K$ and such a $d$, the polynomial $X^2+X+d$ has no root and hence is irreducible. With $\theta$ a root, the next field consists of pairs $a+b\theta$. The coefficient of $\theta$ in $(a+b\theta)^2+(a+b\theta)$ is $b^2+b$, so $d\theta$ lies outside the new image. The field order squares at each step. Stop at the first order at least $128(n+1)$. This proves both inequalities on $q$ in Theorem~\ref{thm:main}. Represent pairs by mixed-radix indices and build two operation tables from the preceding ones. Even the largest tables have polynomial size. Scalar inverses of nonzero elements follow by powering to $q-2$.
+
+\heading{Accounting for the exponential factor.}
+A root uses polynomially many changes, products, scalar tests and array passes. The program retains the completed roots, always accessing a previous root by its number. It also updates a running product and finally reads its top coefficient. Thus all work is bounded by a polynomial in $n+2$ times $2^t$. The count includes the field, the residual graph, the slot lists and the row schedules.
+
+The direct algorithm also admits a bounded-word implementation by this argument. A mask uses $t$ bits, field indices use $O(\log(n+2))$ bits, and an address in even a fresh allocation for each operation needs $O(k+\log(n+2))$ bits. Array indices, shifts and field-table offsets use only these ranges. This observation concerns a direct implementation of the mathematical algorithm. The formal machine theorem below uses exact natural arithmetic.
+
+\newpage
+\section{The uniform machine bound}\label{sec:machine}
+We give the machine model explicitly because correctness of an input-dependent circuit would leave its construction time unaccounted for.
+
+\heading{State and instructions.}
+We use a unit-cost RAM with exact nonnegative integer registers, indexed arrays and a stack. The scalar instructions include comparisons, Boolean operations, addition, truncated subtraction, multiplication, quotient, remainder, binary logarithm rounded down and a shift of one by an indicated number of positions. Arithmetic in the formal model uses the total natural-number conventions of Lean. A register can also hold a handle to a pair or to a vector with a stored length. A read uses a numerical index and a default value. Code pointers and fixed-size continuation frames specify the remaining operations.
+
+A transition dispatches a node, returns a value to a frame, updates a loop counter, or processes a single bit of a mask. The precise transition is \lean{next}. A final state holds a value with an empty stack and stays fixed. One transition uses a bounded number of these register, handle and stack operations. New vectors reserve consecutive space by advancing a free pointer. The writer processes indices in descending order, so a new entry occupies the next unused slot before the completed suffix. A decoded mask has a private buffer of capacity $t$. The formal semantics represent these segments by their contents. This describes a random-access model even though the Lean functions specifying a sequence of contents may use lists.
+
+\heading{Programs.}
+There are two syntactic grades. Both allow scalar expressions and loops of length at most $(n+2)^a$ for a literal exponent $a$ in the code. The machine computes this cap using $a$ multiplications. There are instructions to build or map a vector and to process it by a right fold. A body receives an index or an element and, in the fold, the accumulator. Code of the second grade may additionally run a dense pass with $2^{\min(t,k)}$ iterations. Its body must have the first grade. A saved result is passed by handle. The body can read a previously computed exponential array without running its producer again.
+
+\heading{Simulation.}
+Let $R(c,n,k)$ denote a structural envelope on transitions. For a scalar operation on three operands the envelope is four plus the sum of the operand envelopes. For a map with source $a$, exponent $j$ and body $f$ it is
+\[
+          5+j+R(a,n,k)+(n+2)^j(5+R(f,n,k)).
+\]
+For a dense pass with rank expression $a$ and body $f$ it is
+\[
+          5+R(a,n,k)+2^k(5+2k+R(f,n,k)).
+\]
+The extra $2k$ allows a descent over bit positions and the writes on return. In fact the mask decoder takes at most $1+2t$ transitions for a rank clipped to $t$. The remaining constructors use addition, constant overheads and polynomial loop factors.
+
+Induction on the code, with the initial register and continuation arbitrary, proves that the machine reaches the denotational result within $R$. The loop case is an induction on the number of unprocessed cells. At each step the machine reads one source position, runs the body with a return frame and resumes at the next lower address. The order of the decoder agrees with the coefficient table because its high half prepends the high bit to the corresponding mask of the low half.
+
+\newpage
+\heading{Polynomial envelope and uniformity.}
+A second induction bounds $R$ by $(n+2)^d$ at the first grade and by $(n+2)^d2^k$ at the second. Sums and polynomial repetitions preserve each bound for some new constant $d$. In the dense case the first-grade body supplies the polynomial factor. This is where the grade restriction matters.
+
+To connect the algorithm to this language, we prove existence of code for functions on families of instances. A variable of a loop body is supplied through the current frame. The proof constructs a single body for all elements and all instances, using subcontexts to retain access to the outer data. Field construction and degree deletion need only polynomial loops. Products, coordinate changes, and elimination use dense passes with polynomial bodies, separated by saves. Two folds implement elimination and reverse replay. One scan caches roots and accumulates the final product.
+
+Instantiating this construction with the family of all quadruples $(n,k,A,X)$ with $k\le n$ yields one program $c$. Its value is the result of the numeric algorithm on each matrix $A$ and tape $X$. Simulation and the polynomial envelope give the required halting bound. Lemmas~\ref{lem:part} and~\ref{lem:detect} give the decision and error guarantee. This proves Theorem~\ref{thm:main}.
+
+\section{Code and formal verification}
+The main theorem is \lean{DualColoring.Uniform.Machine.uniform\_ram}.
+The following names are relative to \lean{DualColoring.Uniform.Machine}.
+\begin{center}\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Declaration & Verified statement\\
+\midrule
+\lean{fixed} & One program agrees with the solver on every input.\\
+\lean{simulate} & The transition count is bounded by the structural envelope.\\
+\lean{Code.polynomial} & The envelope has the bound determined by the grade.\\
+\lean{uniform\_ram} & Halting and the one-sided count hold for the same program.\\
+\bottomrule
+\end{tabular}
+\end{center}
+For a yes-instance with $H$ accepting tapes out of $M=q^{n^2}$, the checked inequality is $128(M-H)<M$. The formal time bound counts iterations of the transition function. The interpretation of handles by a flat heap and the separate bounded-word implementation in Section~5 are paper arguments. The proof makes no claim about the run time of Lean, physical randomness or practical crossover sizes.
+
+The project uses Lean 4.26.0 and its standard library. Run \lean{make check} in the topic directory. The following link identifies the public proof revision for this edition.
+\par\smallskip\noindent{\footnotesize\href{https://github.com/nikat/ai-math-results/tree/7c42b2206ead6ed31e07b8ad710de2ff294d090d/results/dual-coloring}{\texttt{Proof revision 7c42b2206ead6ed31e07b8ad710de2ff294d090d}}}
+
+\heading{Contributions.}
+OpenAI ChatGPT and Codex did most of the research, proof development, experiments and writing under the direction of Nikita Miropolskiy.
+
+\begingroup\small
+\begin{thebibliography}{9}
+\bibitem{ak} S.~Akmal and T.~Koana. Graph Coloring Below Guarantees via Co-Triangle Packing.
+\emph{ISAAC 2025}, LIPIcs 359, article 5. \href{https://doi.org/10.4230/LIPIcs.ISAAC.2025.5}{doi 10.4230/LIPIcs.ISAAC.2025.5}.
+\bibitem{ton} O.~Tonyal{\i}. Faster Dual Coloring via Random Partial Modulators.
+\emph{Hexagon}, \href{https://hexagonmath.org/2612.00935v1}{2612.00935v1}, 2026.
+\bibitem{bhkk} A.~Bj\"orklund, T.~Husfeldt, P.~Kaski and M.~Koivisto. Fourier meets M\"obius.
+Fast subset convolution. \emph{STOC 2007}, pp.~67--74.
+\href{https://doi.org/10.1145/1250790.1250801}{doi 10.1145/1250790.1250801}.
+\end{thebibliography}
+\endgroup
+\end{document}

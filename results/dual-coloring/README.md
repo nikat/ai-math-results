@@ -2,6 +2,8 @@
 
 Can a simple graph on $n$ vertices be colored with at most $n-k$ colors? We give a classical randomized algorithm for all $0\le k\le n$.
 
+[Papers and editions](papers/README.md) · [Verification scope](VERIFICATION.md)
+
 ## Main result
 
 The theorem [DualColoring.Uniform.Machine.uniform_ram](DualColoring/MachineTheorem.lean) proves the existence of **one finite program and one constant $d$**. For all $n,k$ with $k\le n$ the machine reaches its terminal answer within
