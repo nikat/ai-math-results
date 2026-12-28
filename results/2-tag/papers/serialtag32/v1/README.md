@@ -49,3 +49,8 @@ To rebuild the manuscript, run `pdflatex -halt-on-error -jobname=SerialTag32 mai
 ## Contributions
 
 OpenAI ChatGPT and Codex did most of the research work, including the construction, mathematical arguments, Lean proofs, implementation, tests and preparation of the manuscript, under the direction of Nikita Miropolskiy.
+
+| Archive | Revision of this work | Files |
+| --- | --- | --- |
+| [Zenodo](https://doi.org/10.5281/zenodo.25712192) | [10.5281/zenodo.25712192](https://doi.org/10.5281/zenodo.25712192) | Tagged collection snapshot with the paper and Lean proofs |
+

@@ -13,5 +13,5 @@ The bound concerns exact recovery of both stacks. Alphabet minimization and a sm
 <!-- editions:start -->
 | Collection | Date | Manuscript | Archives |
 | --- | --- | --- | --- |
-| [v1 · SerialTag-32](v1/README.md) | 27 December 2026 | [PDF](v1/SerialTag32.pdf) · [LaTeX](v1/main.tex) | — |
+| [v1 · SerialTag-32](v1/README.md) | 27 December 2026 | [PDF](v1/SerialTag32.pdf) · [LaTeX](v1/main.tex) | [Zenodo](https://doi.org/10.5281/zenodo.25712192) |
 <!-- editions:end -->
