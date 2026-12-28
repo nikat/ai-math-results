@@ -11,3 +11,8 @@ The [proof revision](https://github.com/nikat/ai-math-results/tree/dba4d097fe0f2
 From the [topic directory](../../../README.md), run `make check`, `make replay` and `make single-paper`. See the [verification guide](../../../VERIFICATION.md) for details.
 
 OpenAI ChatGPT and Codex did most of the research work, including the construction, proofs, formalization and drafting. Nikita Miropolskiy proposed the optimization problem and the hexagon test and directed the work.
+
+| Archive | Revision of this work | Files |
+| --- | --- | --- |
+| [Zenodo](https://doi.org/10.5281/zenodo.25718184) | [10.5281/zenodo.25718184](https://doi.org/10.5281/zenodo.25718184) | Tagged collection snapshot with the paper and Lean proofs |
+

@@ -5,5 +5,5 @@
 <!-- editions:start -->
 | Publication | Latest edition | Archives |
 | --- | --- | --- |
-| [One law of minimum size for first-order logic with equality](single-law/README.md) | [v1 · SingleLaw](single-law/v1/README.md) | — |
+| [One law of minimum size for first-order logic with equality](single-law/README.md) | [v1 · SingleLaw](single-law/v1/README.md) | [Zenodo](https://doi.org/10.5281/zenodo.25718184) |
 <!-- editions:end -->
