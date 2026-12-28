@@ -48,27 +48,18 @@ jobs:
         with:
           fetch-depth: 0
 
-      # A pull request builds only the topics whose code it changes; changes under
-      # results/<topic>/papers/ (manuscripts, READMEs, archive identifiers) do not
-      # count. Changes to the checks themselves (anything outside results/ that is
-      # not documentation, dependabot.yml or the approval and release workflows)
-      # rebuild every topic, and so does every push to main.
+      # The rules are in choose_topics.py: a pull request builds the topics whose
+      # code or Lean claims it changes, and a push to main builds every topic.
       - name: Choose the topics to build
         id: topics
         run: |
-          all=$(for f in results/*/lakefile.toml; do dirname "$f"; done)
           if [ "${{ github.event_name }}" = pull_request ]; then
-            changed=$(git diff --name-only "origin/${{ github.base_ref }}...HEAD")
-            if echo "$changed" | grep -vE '^results/|\.md$|^CITATION\.cff$|^\.zenodo\.json$|^LICENSE|^\.github/workflows/(approval|release)\.yml$|^\.github/dependabot\.yml$' | grep -q .; then
-              topics=$all
-            else
-              topics=$(echo "$changed" | grep -vE '^results/[^/]+/papers/' | sed -n 's#^\(results/[^/]*\)/.*#\1#p' | sort -u | while read t; do if [ -f "$t/lakefile.toml" ]; then echo "$t"; fi; done)
-            fi
+            list=$(python3 .github/scripts/choose_topics.py "origin/${{ github.base_ref }}")
           else
-            topics=$all
+            list=$(python3 .github/scripts/choose_topics.py)
           fi
-          echo "Topics to build: ${topics:-none}"
-          echo "list=$(echo $topics)" >> "$GITHUB_OUTPUT"
+          echo "Topics to build: ${list:-none}"
+          echo "list=$list" >> "$GITHUB_OUTPUT"
 
       - name: Install elan
         if: steps.topics.outputs.list != ''
