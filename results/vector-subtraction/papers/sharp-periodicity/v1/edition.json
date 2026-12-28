@@ -49,6 +49,16 @@
       "name": "Zenodo",
       "id": "10.5281/zenodo.25699105",
       "url": "https://doi.org/10.5281/zenodo.25699105"
+    },
+    {
+      "name": "Hexagon",
+      "id": "2612.10173v1",
+      "url": "https://hexagonmath.org/abs/2612.10173v1"
+    },
+    {
+      "name": "aiXiv",
+      "id": "2612.11503v1",
+      "url": "https://aixiv.online/abs/2612.11503v1"
     }
   ],
   "ai_contribution": "OpenAI ChatGPT and Codex did most of the research work, including developing the insertion argument, formalizing the proof in Lean, constructing the finite certificates and drafting the manuscript. Nikita Miropolskiy selected the family, checked initial instances and directed the work.",
