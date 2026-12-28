@@ -1,0 +1,7 @@
+name = "mssc"
+version = "0.1.0"
+defaultTargets = ["MSSC"]
+
+[[lean_lib]]
+name = "MSSC"
+srcDir = "lean"
