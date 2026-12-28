@@ -15,4 +15,6 @@ OpenAI ChatGPT and Codex did most of the research work, including the constructi
 | Archive | Revision of this work | Files |
 | --- | --- | --- |
 | [Zenodo](https://doi.org/10.5281/zenodo.25718184) | [10.5281/zenodo.25718184](https://doi.org/10.5281/zenodo.25718184) | Tagged collection snapshot with the paper and Lean proofs |
+| [Hexagon](https://hexagonmath.org/abs/2612.10366v1) | [2612.10366v1](https://hexagonmath.org/abs/2612.10366v1) | [PDF](https://hexagonmath.org/pdf/2612.10366v1) |
+| [aiXiv](https://aixiv.online/abs/2612.11776v1) | [2612.11776v1](https://aixiv.online/abs/2612.11776v1) | [PDF](https://aixiv.online/pdf/2612.11776v1) |
 
