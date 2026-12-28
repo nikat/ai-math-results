@@ -1,6 +1,6 @@
 name = "SevenSymbols"
 version = "1.0.0"
-defaultTargets = ["Tag7", "Examples"]
+defaultTargets = ["Tag7", "Examples", "SerialTag32"]
 
 [[lean_lib]]
 name = "Tag9"
@@ -16,4 +16,8 @@ srcDir = "lean"
 
 [[lean_lib]]
 name = "Examples"
+srcDir = "lean"
+
+[[lean_lib]]
+name = "SerialTag32"
 srcDir = "lean"

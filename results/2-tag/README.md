@@ -16,6 +16,12 @@ Each step removes the first two letters and appends the production of the first.
 
 The [decoder](lean/Tag7/Statement.lean#L88) reads the current queue. On a defined input exactly one step reports the value, and the computation later halts at `b`. An undefined input runs forever in silence. The exact minimum number of letters is open.
 
+## SerialTag-32 and live space
+
+The [32 productions](experiments/serialtag32/rotor/SerialTag32.tsv) evaluate a binary two-stack program. The decoder reports the two final stacks exactly once before the queue shrinks to one letter. A divergent computation never reports. For M rows and n input bits, the worst-case initial length is Θ(M log₂(M + 1) + n). During each instruction, the space bound uses the stack lengths at its start, even if the stacks were larger in the past.
+
+[Lean proof guide](lean/SerialTag32/README.md) · [Upper theorem](lean/SerialTag32/CompactTheorem.lean) · [Lower bound](lean/SerialTag32/LowerBound.lean) · [Experiments](experiments/serialtag32/rotor/README.md)
+
 ## Reproduce
 
 Run these commands in `results/2-tag/`. Use Python 3.10+ for the first command and [Lean 4.37.1](lean-toolchain) for the others.
@@ -24,7 +30,7 @@ Run these commands in `results/2-tag/`. Use Python 3.10+ for the first command a
 python3 scripts/check_tag7.py
 lake build
 python3 scripts/check_tag7.py --lean
-LEAN_NUM_THREADS=2 lake env leanchecker --verbose Tag7 Examples Shared Tag9
+LEAN_NUM_THREADS=2 lake env leanchecker --verbose Tag7 Examples Shared Tag9 SerialTag32
 ```
 
-[Verification and sources](VERIFICATION.md) · [Original proof revision](https://github.com/nikat/minimal-universal-computing-system/tree/1eb0ce66c696d3f5f51b13a72a957394ff1ceb58) · [Contribution record](papers/natural-halting/v1/research-summary.md) · [CC BY 4.0](LICENSE)
+[Verification and sources](VERIFICATION.md) · [Tag7 proof revision](https://github.com/nikat/minimal-universal-computing-system/tree/1eb0ce66c696d3f5f51b13a72a957394ff1ceb58) · [Tag7 contribution record](papers/natural-halting/v1/research-summary.md) · [CC BY 4.0](LICENSE)

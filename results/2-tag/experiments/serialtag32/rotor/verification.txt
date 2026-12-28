@@ -1,0 +1,70 @@
+literal passes 7568 rules 32
+size cases 1008
+27 legal masks OK
+pitch 33 addresses (2048, 1088, 1040, 1025, 544, 520, 320, 257, 80, 20, 5) signed offsets [-2048, -1088, -1040, -1025, -1024, -544, -520, -512, -320, -257, -256, -80, -64, -32, -20, -16, -8, -5, -4, -1, 0, 1, 4, 5, 8, 16, 20, 32, 64, 80, 256, 257, 320, 512, 520, 544, 1024, 1025, 1040, 1088, 2048]
+128 truth-table cases plus 0f, 019, broadcast, write, size, guard and halt OK
+2700 source steps checked against one full instruction cycle or an earlier TEST
+reference rows OK 8 ops 31 bits before restricting phases and addresses
+reference rows OK 15 ops 28 bits before restricting phases and addresses
+reference rows OK 5 ops 27 bits before restricting phases and addresses
+reference rows OK 1 ops 25 bits before restricting phases and addresses
+reference rows OK 1 ops 25 bits before restricting phases and addresses
+reference rows OK 8 ops 32 bits before restricting phases and addresses
+lower bound family 1 address bits 14 rows 32 distinct outputs
+lower bound family 2 address bits 32 rows 2048 distinct outputs
+counter restoration and output checks through width 8 OK
+uniform BDD OK on valid addresses 1 rows H 256 masks 758833
+uniform BDD OK on valid addresses 5 rows H 512 masks 1621867
+uniform BDD OK on valid addresses 15 rows H 512 masks 1744704
+lookup shifts 1 rows 1 address bits H 256 shifts 854
+lookup shifts 2 rows 1 address bits H 256 shifts 1878
+lookup shifts 4 rows 2 address bits H 512 shifts 7768
+lookup shifts 8 rows 3 address bits H 512 shifts 15962
+lookup shifts 16 rows 4 address bits H 512 shifts 32348
+lookup shifts 32 rows 5 address bits H 512 shifts 65118
+lookup shifts 64 rows 6 address bits H 512 shifts 130656
+lookup shifts 128 rows 7 address bits H 512 shifts 261730
+lookup shifts 256 rows 8 address bits H 512 shifts 523876
+lookup shifts 512 rows 9 address bits H 512 shifts 1048166
+BDD 8 instructions 34 input bits 17179869184 assignments 262721 nodes OK
+BDD 15 instructions 31 input bits 2147483648 assignments 201390 nodes OK
+BDD 5 instructions 30 input bits 1073741824 assignments 157858 nodes OK
+BDD 1 instructions 28 input bits 268435456 assignments 64079 nodes OK
+BDD 1 instructions 28 input bits 268435456 assignments 80842 nodes OK
+stress 61 program runs 45620 [11264, 796, 1740, 27112, 1740, 1740, 220, 220, 20, 20, 24, 376, 24, 24, 176, 24, 100]
+(([], []), 8, 199, [4, 8, 4])
+stripes 3817 width 16 required 2080400
+cases/expand input 4194642 K 2097152 ones 167288 H 128 commands 55581 test 2039174
+stripes 3790 width 16 required 2066144
+cases/add23 input 4194706 K 2097152 ones 166346 H 128 commands 55004 test 2025440
+stripes 3280 width 16 required 1796864
+cases/both input 4194642 K 2097152 ones 143059 H 128 commands 47261 test 1756167
+cases/expand K=2097152 pulses=167288 nonempty=55581 periods=199 ticks=417275272 grow=2 filter=2 frame=4194644 Z=00000000000000000010100000000010
+cases/add23 K=2097152 pulses=166346 nonempty=55004 periods=395 ticks=828303330 grow=0 filter=0 frame=4194708 Z=0000000000000000000000000000101000001000000010101010100000000010
+cases/both K=2097152 pulses=143059 nonempty=47261 periods=139 ticks=291163145 grow=2 filter=2 frame=4194644 Z=00000000000000000010100000000010
+cases/expand K=2097152 pulses=167288 nonempty=55581 periods=199 ticks=417275272 grow=2 filter=2 frame=4194644 Z=00000000000000000010100000000010
+cases/add23 K=2097152 pulses=166346 nonempty=55004 periods=395 ticks=828303330 grow=0 filter=0 frame=4194708 Z=0000000000000000000000000000101000001000000010101010100000000010
+cases/both K=2097152 pulses=143059 nonempty=47261 periods=139 ticks=291163145 grow=2 filter=2 frame=4194644 Z=00000000000000000010100000000010
+cases/expand.bin: OK
+cases/expand.frame: OK
+cases/add23.bin: OK
+cases/add23.frame: OK
+cases/both.bin: OK
+cases/both.frame: OK
+cases/expand.bin: OK
+cases/expand.frame: OK
+cases/add23.bin: OK
+cases/add23.frame: OK
+cases/both.bin: OK
+cases/both.frame: OK
+expand slots [0, 0, 6, 1] stacks [] [] value 0
+both slots [0, 0, 6, 1] stacks [] [] value 0
+add23 slots [0, 0, 0, 3, 2, 3, 14, 1] stacks [1, 0, 1] [] value 5
+cases/expand.frame literal steps=4194644 final=_
+cases/add23.frame literal steps=4194708 final=_
+cases/both.frame literal steps=4194644 final=_
+unchanged program bytes 4194304 SHA256 da59b1bd19c28a5cbe3d4ae70ec1c828b6a563313807a4371647b00360d0be8f
+add 0 0 input 4194642 result 0
+add 1 1 input 4194706 result 2
+add 3 3 input 4194706 result 6
+add 7 8 input 4194834 result 15
