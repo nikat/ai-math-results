@@ -1,0 +1,51 @@
+name: Approval
+
+# A pull request that adds an edition waits until the author approves it on
+# GitHub. A new commit starts a new run and needs a new approval. Changes to
+# this workflow wait too. For any other pull request the job is skipped, which
+# GitHub counts as a passed required check.
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: approval-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  scope:
+    name: Find new editions
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      approval: ${{ steps.scope.outputs.approval }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - id: scope
+        env:
+          BASE: origin/${{ github.base_ref }}
+        run: |
+          set -euo pipefail
+          added=$(git diff --no-renames --diff-filter=A --name-only "$BASE...HEAD" -- ':(glob)results/*/papers/*/v*/edition.json')
+          gate=$(git diff --no-renames --name-only "$BASE...HEAD" -- .github/workflows/approval.yml)
+          echo "New editions: ${added:-none}"
+          if [ -n "$added$gate" ]; then approval=required; else approval=none; fi
+          echo "approval=$approval" >> "$GITHUB_OUTPUT"
+
+  approval:
+    name: Author approval
+    needs: scope
+    # Runs, and so waits, unless the first job established that no approval is needed.
+    if: ${{ !cancelled() && needs.scope.outputs.approval != 'none' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment: release-approval
+    steps:
+      - env:
+          SHA: ${{ github.event.pull_request.head.sha }}
+        run: echo "The author approved $SHA"

@@ -27,7 +27,7 @@ Every paper proves its main theorem in Lean. A release is one pull request from 
 
 After the merge, a follow-up pull request adds the Zenodo DOI and, once submitted, the preprint identifiers to `archives` in `edition.json` and runs `make indexes`. Released TeX and PDF never change; a text change needs a new edition.
 
-Never rebase the release branch or rewrite the proof commit once the paper cites it; merge `main` into the branch if needed. The release agent merges with **Create a merge commit**, the only merge method enabled, once both checks pass; the author can stop a release at any time. When the code a paper cites is already published, reuse that commit.
+Never rebase the release branch or rewrite the proof commit once the paper cites it; merge `main` into the branch if needed. The release agent merges with **Create a merge commit**, the only merge method enabled, once both Verify jobs pass, the author has decided whether to run a deep review, any such review is finished without serious findings, and the author has approved the pull request on GitHub. The author can stop a release at any time. When the code a paper cites is already published, reuse that commit.
 
 The merge commit keeps the cited proof commit in the history of `main` under the same SHA, so a release branch may be deleted after the merge. Before deleting any branch, check that every commit cited from it is reachable from `main` or a tag.
 
@@ -36,6 +36,8 @@ After the merge the [Release workflow](.github/workflows/release.yml) tags the m
 ## Checks
 
 The [Verify workflow](.github/workflows/verify.yml) runs on every pull request; `main` accepts only pull requests that pass both jobs.
+
+The [Approval workflow](.github/workflows/approval.yml) adds a third required check, `Author approval`. A pull request that adds an `edition.json` or changes this workflow waits until the author opens the run, chooses **Review deployments** and approves it. Every new commit needs a new approval. Other pull requests skip this check. Only the author approves: an agent never approves a run through the API or the browser, and never changes the `release-approval` environment or the branch protection to get past it.
 
 | Job | Checks |
 | --- | --- |
