@@ -5,5 +5,5 @@
 <!-- editions:start -->
 | Publication | Latest edition | Archives |
 | --- | --- | --- |
-| [Shared inputs across splits in min-sum subset convolution](mixed-blocks/README.md) | [v1 · MSSC](mixed-blocks/v1/README.md) | — |
+| [Shared inputs across splits in min-sum subset convolution](mixed-blocks/README.md) | [v1 · MSSC](mixed-blocks/v1/README.md) | [Zenodo](https://doi.org/10.5281/zenodo.25720511) |
 <!-- editions:end -->

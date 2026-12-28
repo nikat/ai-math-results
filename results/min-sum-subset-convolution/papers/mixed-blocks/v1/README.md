@@ -27,3 +27,8 @@ The executable list implementation in `MSSC.Greedy.compute_correct` is verified 
 OpenAI ChatGPT and Codex did most of the research work, including the construction, the partial Lean formalization and the manuscript, under the direction of Nikita Miropolskiy.
 
 The manuscript is licensed under CC BY 4.0.
+
+| Archive | Revision of this work | Files |
+| --- | --- | --- |
+| [Zenodo](https://doi.org/10.5281/zenodo.25720511) | [10.5281/zenodo.25720511](https://doi.org/10.5281/zenodo.25720511) | Tagged collection snapshot with the paper and Lean proofs |
+
