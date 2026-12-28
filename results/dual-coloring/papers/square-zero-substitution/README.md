@@ -5,7 +5,7 @@ This paper studies the decision problem $\chi(G)\le n-k$ on arbitrary simple gra
 The formal model has exact natural arithmetic, a stack and indexed arrays. See [verification scope](../../VERIFICATION.md) and [the first edition](v1/README.md).
 
 <!-- editions:start -->
-| Collection | Date | Manuscript | Archives |
-| --- | --- | --- | --- |
-| [v1 · DualColoring](v1/README.md) | 28 December 2026 | [PDF](v1/DualColoring.pdf) · [LaTeX](v1/main.tex) | [Zenodo](https://doi.org/10.5281/zenodo.25720309) |
+| Collection | Date | Manuscript | Main theorem in Lean | Archives |
+| --- | --- | --- | --- | --- |
+| [v1 · DualColoring](v1/README.md) | 28 December 2026 | [PDF](v1/DualColoring.pdf) · [LaTeX](v1/main.tex) | Proved | [Zenodo](https://doi.org/10.5281/zenodo.25720309) |
 <!-- editions:end -->

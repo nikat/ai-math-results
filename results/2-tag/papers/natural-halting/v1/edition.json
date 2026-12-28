@@ -29,6 +29,7 @@
       "Tag7.Compact.Checkpoints.data_only"
     ]
   },
+  "formalization": "full",
   "proof_commit": {
     "repository": "https://github.com/nikat/minimal-universal-computing-system",
     "sha": "1eb0ce66c696d3f5f51b13a72a957394ff1ceb58"

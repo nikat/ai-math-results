@@ -22,7 +22,10 @@ def notes(e, folder, tag):
                  f"([TeX]({blob}/{e['manuscript']['tex']}))")
     for s in e.get("supplements", []):
         lines.append(f"- Supplement: [{s['title']}]({blob}/{s['pdf']})")
-    lines.append(f"- Main theorem in Lean: `{e['lean']['main_theorem']}`, checked to use only "
+    if e["formalization"] == "partial":
+        lines.append(f"- **Partial formalization.** Not proved in Lean: {e['unformalized']}")
+    kind = "Main theorem" if e["formalization"] == "full" else "Principal theorem"
+    lines.append(f"- {kind} in Lean: `{e['lean']['main_theorem']}`, checked to use only "
                  + ", ".join(f"`{a}`" for a in sorted(ALLOWED)))
     lines.append(f"- Proof revision cited by the paper: {e['proof_commit']['repository']}"
                  f"/tree/{e['proof_commit']['sha']}")

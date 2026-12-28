@@ -40,6 +40,7 @@
       "Grundy.Cert.checked"
     ]
   },
+  "formalization": "full",
   "proof_commit": {
     "repository": "https://github.com/nikat/ai-math-results",
     "sha": "eea776dff007a28483fd26908f7313b64b4907a3"

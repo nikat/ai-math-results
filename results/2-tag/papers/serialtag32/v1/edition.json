@@ -35,6 +35,7 @@
       "SerialTag32.Refinement.Correct"
     ]
   },
+  "formalization": "full",
   "proof_commit": {
     "repository": "https://github.com/nikat/ai-math-results",
     "sha": "565adda01a020638b0099c8e2f10af8432be14a4"
