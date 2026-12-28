@@ -11,3 +11,7 @@ A single finite program decides whether an n-vertex graph admits a coloring with
 The main declaration is `DualColoring.Uniform.Machine.uniform_ram`. This edition cites [proof revision 7c42b2206ead6ed31e07b8ad710de2ff294d090d](https://github.com/nikat/ai-math-results/tree/7c42b2206ead6ed31e07b8ad710de2ff294d090d/results/dual-coloring).
 
 OpenAI ChatGPT and Codex did most of the research work, including the algebraic construction, proof development, Lean formalization, testing and writing, under the direction of Nikita Miropolskiy.
+
+| Archive | Revision of this work | Files |
+| --- | --- | --- |
+| [Zenodo](https://doi.org/10.5281/zenodo.25720309) | [10.5281/zenodo.25720309](https://doi.org/10.5281/zenodo.25720309) | Tagged collection snapshot with the paper and Lean proofs |
