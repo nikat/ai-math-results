@@ -29,6 +29,8 @@ After the merge, a follow-up pull request adds the Zenodo DOI and, once submitte
 
 Never rebase the release branch or rewrite the proof commit once the paper cites it; merge `main` into the branch if needed. The release agent merges with **Create a merge commit**, the only merge method enabled, once both checks pass; the author can stop a release at any time. When the code a paper cites is already published, reuse that commit.
 
+The merge commit keeps the cited proof commit in the history of `main` under the same SHA, so a release branch may be deleted after the merge. Before deleting any branch, check that every commit cited from it is reachable from `main` or a tag.
+
 After the merge the [Release workflow](.github/workflows/release.yml) tags the merge commit `<topic>/<paper>-vN`, publishes a GitHub release from `edition.json`, which Zenodo archives with a DOI, and asks Software Heritage to archive the repository. Nobody creates tags or releases by hand.
 
 ## Checks
