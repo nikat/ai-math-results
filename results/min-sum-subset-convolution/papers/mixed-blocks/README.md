@@ -7,5 +7,5 @@ This paper studies exact min-sum subset convolution on explicit tables of signed
 <!-- editions:start -->
 | Collection | Date | Manuscript | Archives |
 | --- | --- | --- | --- |
-| [v1 · MSSC](v1/README.md) | 28 December 2026 | [PDF](v1/MSSC.pdf) · [LaTeX](v1/main.tex) | — |
+| [v1 · MSSC](v1/README.md) | 28 December 2026 | [PDF](v1/MSSC.pdf) · [LaTeX](v1/main.tex) | [Zenodo](https://doi.org/10.5281/zenodo.25720511) |
 <!-- editions:end -->

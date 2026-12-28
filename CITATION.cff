@@ -18,8 +18,9 @@ keywords:
   - mathematical logic
   - AI-assisted research
 abstract: >-
-  Mathematical papers with Lean 4 proofs of their main theorems and
-  reproducible examples. OpenAI ChatGPT and Codex did most of the research
+  Mathematical papers with Lean 4 proofs and reproducible examples.
+  The formalization in MSSC v1 is partial. The full complexity bound
+  remains open in Lean. OpenAI ChatGPT and Codex did most of the research
   work under the direction of Nikita Miropolskiy.
 preferred-citation:
   type: article
