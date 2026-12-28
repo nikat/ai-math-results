@@ -1,6 +1,6 @@
 # Min-sum subset convolution
 
-This review draft studies deterministic algorithms for exact min-sum subset convolution on signed binary inputs. Lean verifies a filter that enumerates occurrences and a RAM program for the final output loop. The proposed uniform time and space bounds depend on an efficient record producer, which remains open in Lean.
+[MSSC v1](papers/mixed-blocks/v1/README.md) studies deterministic algorithms for exact min-sum subset convolution on signed binary inputs. Lean verifies a filter that enumerates occurrences and a RAM program for the final output loop. The proposed uniform time and space bounds depend on an efficient record producer, which remains open in Lean.
 
 [Verification scope](VERIFICATION.md)
 

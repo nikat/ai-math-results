@@ -1,6 +1,6 @@
 # Shared inputs across splits in min-sum subset convolution
 
-**Working edition v1 · 28 December 2026 · Partial formalization**
+**Edition v1 · 28 December 2026 · Partial formalization**
 
 Nikita Miropolskiy · [ORCID 0009-0002-7493-5514](https://orcid.org/0009-0002-7493-5514)
 
@@ -20,10 +20,10 @@ xelatex -interaction=nonstopmode -halt-on-error -jobname=MSSC main.tex
 
 ## Status
 
-The executable list implementation in `MSSC.Greedy.compute_correct` is verified on all bounded signed inputs. The theorem `MSSC.RAM.filtered_output` checks the full output loop for the records prepared by that algorithm. Its RAM accounting begins at the packed state. The principal conditional theorem `MSSC.RAM.main_of_producer` proves that an efficient implementation of record preparation would imply the headline bound. The producer, `MSSC.MixedBackend` and `MSSC.MainClaim` are still open. This edition is for review. A release requires a proof of the end-to-end proposition and independent statement review.
+The executable list implementation in `MSSC.Greedy.compute_correct` is verified on all bounded signed inputs. The theorem `MSSC.RAM.filtered_output` checks the full output loop for the records prepared by that algorithm. Its RAM accounting begins at the packed state. The principal conditional theorem `MSSC.RAM.main_of_producer` proves that an efficient implementation of record preparation would imply the headline bound. The producer, `MSSC.MixedBackend` and `MSSC.MainClaim` are still open. Version 1 includes this partial formalization. A complete Lean proof of Claim 1.1 is planned for version 2.
 
 ## Contributions
 
 OpenAI ChatGPT and Codex did most of the research work, including the construction, the partial Lean formalization and the manuscript, under the direction of Nikita Miropolskiy.
 
-The manuscript is intended for CC BY 4.0.
+The manuscript is licensed under CC BY 4.0.

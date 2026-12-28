@@ -1,6 +1,6 @@
 # Verification scope
 
-This topic is a research draft. Run commands from this directory. The formal and numerical checks have separate scopes.
+The Lean formalization of [MSSC v1](papers/mixed-blocks/v1/README.md) is partial. Run commands from this directory. The formal and numerical checks have separate scopes.
 
 ## Lean 4.37.1
 

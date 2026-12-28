@@ -1,6 +1,8 @@
 # Verification
 
-Every paper in this collection proves its main theorem in Lean 4. Each topic under `results/` is its own Lake project with a pinned toolchain, a `VERIFICATION.md` that describes its scope and a `Makefile` with three targets:
+[MSSC v1](results/min-sum-subset-convolution/VERIFICATION.md) has a partial formalization. Lean proves that an efficient record producer would imply Claim 1.1. The existence of such a producer remains open in Lean. The other papers have Lean 4 proofs of their main theorems.
+
+Each topic under `results/` is its own Lake project with a pinned toolchain, a `VERIFICATION.md` that describes its scope and a `Makefile` with three targets:
 
 | Command | Coverage |
 | --- | --- |
@@ -12,7 +14,7 @@ Run a target from the collection root to run it in every topic. Python 3.10+ and
 
 ## What is checked automatically
 
-The [Verify workflow](.github/workflows/verify.yml) runs on every pull request and on `main`. A pull request builds from scratch each topic whose code it changes (changes only under `papers/` do not count), or every topic when the checks themselves change; every merge to `main` rebuilds all topics. The build fails on `sorry`. Each edition's main theorem, named in its `edition.json`, and every `#print axioms` report in the sources may use only `propext`, `Classical.choice` and `Quot.sound`. The full list of checks is in [AGENTS.md](AGENTS.md#checks).
+The [Verify workflow](.github/workflows/verify.yml) runs on every pull request and on `main`. A pull request builds from scratch each topic whose code it changes (changes only under `papers/` do not count), or every topic when the checks themselves change; every merge to `main` rebuilds all topics. The build fails on `sorry`. The theorem named in each `edition.json`, and every `#print axioms` report in the sources may use only `propext`, `Classical.choice` and `Quot.sound`. The full list of checks is in [AGENTS.md](AGENTS.md#checks).
 
 The workflow checks mechanics. Whether a Lean statement says what the paper claims is reviewed by people. Each edition README maps the paper's results to Lean declarations; read it before citing a result.
 

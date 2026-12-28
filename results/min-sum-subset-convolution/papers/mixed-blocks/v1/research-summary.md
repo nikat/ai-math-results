@@ -20,13 +20,13 @@ The prime generator and the two-stage collision estimate are checked in Lean. Mi
 
 The RAM suffix reads three values per output and writes the decoded table. It first halts after $18\cdot 2^n+1$ instructions and does not grow the allocated space. The proof that an efficient producer suffices includes the time spent in the suffix. No instruction bound of the proposed size has been proved for the earlier stages.
 
-## Review priorities
+## Review priorities and plans for version 2
 
 1. Check coverage, including rounding and the number of permutations.
 2. Review the correction lists, the use of all cells in a filter trial, and the transpose when the original output is an input role.
 3. Verify the tensor format, the linear-system generator and the uniform cost of its factored maps. Independently review the use of the external rank theorem.
 4. Check the rate certificate and sublinear overheads against the machine model.
-5. Implement and verify the efficient record producer in `MSSC.RAM.Producer`, or give a direct proof of `MSSC.MainClaim`. Audit the statement against the manuscript before release.
+5. Implement and verify the efficient record producer in `MSSC.RAM.Producer`, or give a direct proof of `MSSC.MainClaim`. Audit the statement against the manuscript before releasing version 2.
 
 ## Contributions
 

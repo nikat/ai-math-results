@@ -7,7 +7,7 @@
 [![ORCID](https://img.shields.io/badge/ORCID-0009--0002--7493--5514-a6ce39?logo=orcid&logoColor=white)](https://orcid.org/0009-0002-7493-5514)
 [![License: Apache 2.0 and CC BY 4.0](https://img.shields.io/badge/license-Apache%202.0%20%7C%20CC%20BY%204.0-lightgrey)](#license)
 
-Published mathematical research by [Nikita Miropolskiy](https://github.com/nikat). Every paper proves its main theorem in Lean 4 and comes with its TeX source and reproducible examples. OpenAI ChatGPT and Codex did most of the research work. The [Verify workflow](.github/workflows/verify.yml) rebuilds every proof from scratch and rejects `sorry` and nonstandard axioms.
+Published mathematical research by [Nikita Miropolskiy](https://github.com/nikat). Each paper includes TeX source, Lean 4 code and reproducible examples. [MSSC v1](results/min-sum-subset-convolution/papers/mixed-blocks/v1/README.md) has a partial formalization. The other papers have Lean proofs of their main theorems. OpenAI ChatGPT and Codex did most of the research work. The [Verify workflow](.github/workflows/verify.yml) rebuilds every proof from scratch and rejects `sorry` and nonstandard axioms.
 
 [Verification](VERIFICATION.md) · [Cite this collection](CITATION.cff)
 

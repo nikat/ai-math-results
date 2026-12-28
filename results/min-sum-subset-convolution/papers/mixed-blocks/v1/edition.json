@@ -8,7 +8,7 @@
       "orcid": "0009-0002-7493-5514"
     }
   ],
-  "summary": "The draft proposes deterministic time and space bases of 2.79823 and 2.588 for signed min-sum subset convolution. A tensor shares inputs across splits and uses an external integer rank estimate. Lean verifies a deterministic filter on explicit occurrence lists, an actual RAM output loop and a conditional reduction to efficient preparation of its records. The end-to-end complexity bound remains open in Lean.",
+  "summary": "Version 1 proposes deterministic time and space bases of 2.79823 and 2.588 for signed min-sum subset convolution. A tensor shares inputs across splits and uses an external integer rank estimate. Lean verifies a deterministic filter on explicit occurrence lists, an actual RAM output loop and a conditional reduction to efficient preparation of its records. The end-to-end complexity bound in Claim 1.1 remains open in Lean. A complete formalization is planned for version 2.",
   "manuscript": {
     "pdf": "MSSC.pdf",
     "tex": "main.tex",
