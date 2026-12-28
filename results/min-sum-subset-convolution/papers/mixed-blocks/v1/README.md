@@ -31,4 +31,7 @@ The manuscript is licensed under CC BY 4.0.
 | Archive | Revision of this work | Files |
 | --- | --- | --- |
 | [Zenodo](https://doi.org/10.5281/zenodo.25720511) | [10.5281/zenodo.25720511](https://doi.org/10.5281/zenodo.25720511) | Tagged collection snapshot with the paper and Lean proofs |
+| [Hexagon](https://hexagonmath.org/abs/2612.10424v1) | [2612.10424v1](https://hexagonmath.org/abs/2612.10424v1) | [PDF](https://hexagonmath.org/pdf/2612.10424v1) |
+| [aiXiv](https://aixiv.online/abs/2612.11782v1) | [2612.11782v1](https://aixiv.online/abs/2612.11782v1) | [PDF](https://aixiv.online/pdf/2612.11782v1) |
 
+Hexagon compiles a pdfLaTeX copy with different fonts. The document body is byte-for-byte identical to the tagged TeX. aiXiv hosts the tagged XeLaTeX source and PDF.

@@ -1,0 +1,17 @@
+{
+  "title": "Shared inputs across splits in min-sum subset convolution",
+  "authors": "Nikita Miropolskiy",
+  "abstract": "We study exact min-sum subset convolution for integer tables given in binary. Several ways to split a local block into a prefix and a suffix can use the same two input axes of a single tensor. Only the output axis records the split. Combining this construction with an integer asymptotic rank bound gives a proposed deterministic time bound of $O^*(2.79823^n)$ and space bound of $O^*(2.588^n)$. We describe an algorithm for generating integer factors at every power by solving linear systems on histogram classes. Its efficiency proof gives no usable threshold for the power. Lean verifies a deterministic filter on explicit lists, its termination, exact tensor contractions conditional on decompositions and the RAM program for writing all outputs. The fast computation of the input to this program remains to be formalized.",
+  "license": "CC BY 4.0",
+  "repo_url": "https://github.com/nikat/ai-math-results",
+  "lean_theorems": "MSSC.RAM.main_of_producer",
+  "primary_category": "math.CO",
+  "msc_class": "68W40",
+  "comments": "19 pages. Research draft. The proposed deterministic time and space bases are 2.79823 and 2.588. Claim 1.1 remains open in Lean.",
+  "ai_contribution": "ai-discovered",
+  "ai_models": "OpenAI ChatGPT, OpenAI Codex",
+  "verification_notes": "Lean 4.37.1 verifies the filter on explicit lists, tensor evaluation given decompositions, and the RAM output loop from prepared records. The formal proof of Claim 1.1 is conditional on MSSC.RAM.Producer. Efficient preparation of the records is unproved in Lean. The rank estimate relies on external work by Yan and Gan. Python scripts check numerical bounds and finite examples. No part was checked and understood by a human. In results/min-sum-subset-convolution at the cited revision, run `make check` and `make replay`. The main theorem is `MSSC.RAM.main_of_producer`. Proof and scripts: https://github.com/nikat/ai-math-results/tree/ee223cf9783e9043825caed1903a233b373e904f/results/min-sum-subset-convolution",
+  "process_summary": "file:research-summary.md",
+  "source": "main.tex",
+  "pdf": "MSSC.pdf"
+}
