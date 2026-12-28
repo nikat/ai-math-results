@@ -43,7 +43,13 @@
     "repository": "https://github.com/nikat/ai-math-results",
     "sha": "dba4d097fe0f2e8f34f882c5f166908571807919"
   },
-  "archives": [],
+  "archives": [
+    {
+      "name": "Zenodo",
+      "id": "10.5281/zenodo.25718184",
+      "url": "https://doi.org/10.5281/zenodo.25718184"
+    }
+  ],
   "ai_contribution": "OpenAI ChatGPT and Codex did most of the research work, including the construction, proofs, formalization and drafting. Nikita Miropolskiy proposed the optimization problem and the hexagon test and directed the work.",
   "contributions": "research-summary.md",
   "license": "CC-BY-4.0"

@@ -16,7 +16,7 @@ The law costs **11** under Hart's §5.2 count. It contains five predicate occurr
 <!-- editions:start -->
 | Collection | Date | Manuscript | Archives |
 | --- | --- | --- | --- |
-| [v1 · SingleLaw](v1/README.md) | 28 December 2026 | [PDF](v1/main.pdf) · [LaTeX](v1/main.tex) | — |
+| [v1 · SingleLaw](v1/README.md) | 28 December 2026 | [PDF](v1/main.pdf) · [LaTeX](v1/main.tex) | [Zenodo](https://doi.org/10.5281/zenodo.25718184) |
 <!-- editions:end -->
 
 ## Verification
