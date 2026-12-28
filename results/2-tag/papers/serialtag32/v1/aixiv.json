@@ -1,0 +1,17 @@
+{
+  "title": "A universal 32-symbol 2-tag system with optimal initial word length",
+  "authors": "Nikita Miropolskiy",
+  "abstract": "We give 32 fixed productions of length at most four for an ordinary deterministic 2-tag system. A program of $m$ numbered instructions acting on two binary stacks with $n$ input bits compiles to a word of length $O(m\\log_2(m+1)+n)$. During an instruction starting with $s$ live bits, even the intermediate words have length $O(m\\log_2(m+1)+s)$. The main difficulty is to reclaim space. Two physical blocks encode a common stream, so that one block can be shortened while the other retains all the data. On termination a fixed decoder reads both stacks at exactly one step. The word then shrinks to a single letter. Divergent runs are silent. A family of programs with many distinct outputs gives a matching worst-case lower bound on initial length for any fixed finite alphabet under this output convention.",
+  "license": "CC BY 4.0",
+  "repo_url": "https://github.com/nikat/ai-math-results",
+  "lean_theorems": "SerialTag32.Compact.upper",
+  "primary_category": "math.LO",
+  "msc_class": "68Q04",
+  "comments": "19 pages. The lower bound concerns exact recovery of the two final stacks. Lean formalizes a tabulated lookup. The rotating XOR schedule and timings are separate experiments.",
+  "ai_contribution": "ai-discovered",
+  "ai_models": "OpenAI ChatGPT, OpenAI Codex",
+  "verification_notes": "At https://github.com/nikat/ai-math-results/tree/565adda01a020638b0099c8e2f10af8432be14a4/results/2-tag use Lean 4.37.1 and run make check and make replay. The main theorem is SerialTag32.Compact.upper. Lower.witness gives the general lower bound. The source language is a two-stack machine. The experimental schedules and timings are outside the proof. No part was checked and understood by a human.",
+  "process_summary": "file:research-summary.md",
+  "source": "main.tex",
+  "pdf": "SerialTag32.pdf"
+}
