@@ -7,5 +7,5 @@ For every integer m ≥ 1, the Sprague–Grundy function of T(2, 4m+1) satisfies
 <!-- editions:start -->
 | Collection | Date | Manuscript | Archives |
 | --- | --- | --- | --- |
-| [v1 · Grundy2](v1/README.md) | 27 December 2026 | [PDF](v1/main.pdf) · [LaTeX](v1/main.tex) | [Zenodo](https://doi.org/10.5281/zenodo.25699105) |
+| [v1 · Grundy2](v1/README.md) | 27 December 2026 | [PDF](v1/main.pdf) · [LaTeX](v1/main.tex) | [Zenodo](https://doi.org/10.5281/zenodo.25699105) · [Hexagon 2612.10173v1](https://hexagonmath.org/abs/2612.10173v1) · [aiXiv 2612.11503v1](https://aixiv.online/abs/2612.11503v1) |
 <!-- editions:end -->

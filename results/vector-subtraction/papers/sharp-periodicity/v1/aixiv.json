@@ -1,0 +1,17 @@
+{
+  "title": "Sharp periodicity in the vector subtraction games T(2, 4m+1)",
+  "authors": "Nikita Miropolskiy",
+  "abstract": "For every $m\\ge1$ we prove two translation identities for the full Sprague–Grundy function of $T(2,4m+1)$. This settles the case $a=2$ of Chakrawar's Conjecture 3. The diagonal identity starts one whole period earlier than conjectured. We give uniform counterexamples to lowering either threshold any further. The proof compares different games by inserting two places into a gap between four marks. Induction reduces the infinite family to 24 finite windows and one comparison between sizes 49 and 51. Lean checks the proof, including the finite calculations, by kernel reduction.",
+  "license": "CC BY 4.0",
+  "repo_url": "https://github.com/nikat/ai-math-results",
+  "lean_theorems": "Grundy.periodicity_nat",
+  "primary_category": "math.CO",
+  "msc_class": "91A46",
+  "comments": "8 pages. The diagonal translation starts one full period earlier than conjectured. Sharpness concerns the stated translations and fixed band width.",
+  "ai_contribution": "ai-discovered",
+  "ai_models": "OpenAI ChatGPT, OpenAI Codex",
+  "verification_notes": "In results/vector-subtraction at https://github.com/nikat/ai-math-results/tree/eea776dff007a28483fd26908f7313b64b4907a3/results/vector-subtraction, run lake build, make check and make replay with Lean 4.19.0. The main theorem is Grundy.periodicity_nat. The Lean kernel checks the finite certificates. The initial experiments and separate Python counts are outside the proof.",
+  "process_summary": "file:research-summary.md",
+  "source": "main.tex",
+  "pdf": "main.pdf"
+}
