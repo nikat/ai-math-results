@@ -1,0 +1,11 @@
+name = "FirstOrderLogic"
+version = "0.1.0"
+defaultTargets = ["HartBasis", "SingleLaw"]
+
+[[lean_lib]]
+name = "HartBasis"
+srcDir = "lean"
+
+[[lean_lib]]
+name = "SingleLaw"
+srcDir = "lean"
