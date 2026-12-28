@@ -15,3 +15,5 @@ OpenAI ChatGPT and Codex did most of the research work, including the algebraic 
 | Archive | Revision of this work | Files |
 | --- | --- | --- |
 | [Zenodo](https://doi.org/10.5281/zenodo.25720309) | [10.5281/zenodo.25720309](https://doi.org/10.5281/zenodo.25720309) | Tagged collection snapshot with the paper and Lean proofs |
+| [Hexagon](https://hexagonmath.org/2612.10410v1) | [2612.10410v1](https://hexagonmath.org/2612.10410v1) | [PDF](https://hexagonmath.org/pdf/2612.10410v1) |
+| [aiXiv](https://aixiv.online/abs/2612.11781v1) | [2612.11781v1](https://aixiv.online/abs/2612.11781v1) | [PDF](https://aixiv.online/pdf/2612.11781v1) |
