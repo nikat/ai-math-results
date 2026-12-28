@@ -1,0 +1,33 @@
+id	letter	append_names	append_ids
+0	_		
+1	R	R X	1 3
+2	T	L X	5 3
+3	X	_ D _	0 4 0
+4	D	R L	1 5
+5	L	_ T _	0 2 0
+6	sP0	lP0 _	7 0
+7	lP0	wP0 wP1	10 23
+8	sA0	lA0 _	9 0
+9	lA0	a0 b0	13 14
+10	wP0	sP0 xP0	6 11
+11	xP0	dP0 dP0	12 12
+12	dP0	lP0 lP0	7 7
+13	a0	sA0 xA0	8 15
+14	b0	sA0 xB0	8 16
+15	xA0	dA1 dA0	31 18
+16	xB0	dA0 dG0	18 17
+17	dG0	_ lA0 _ lA0	0 9 0 9
+18	dA0	lA0 lA1	9 22
+19	sP1	lP1 _	20 0
+20	lP1	_ wP0 wP1	0 10 23
+21	sA1	lA1 _	22 0
+22	lA1	a1 b1	26 27
+23	wP1	sP1 xP1	19 24
+24	xP1	dP1 dP1	25 25
+25	dP1	lP1 lP1	20 20
+26	a1	sA1 xA1	21 28
+27	b1	sA1 xB1	21 29
+28	xA1	_ dA1 dA0	0 31 18
+29	xB1	dA1 dG1	31 30
+30	dG1	lA1 lA1 _ lA1	22 22 0 22
+31	dA1	lA1 lA0	22 9

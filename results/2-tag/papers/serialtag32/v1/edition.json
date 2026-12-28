@@ -1,0 +1,46 @@
+{
+  "title": "A universal 32-symbol 2-tag system with optimal initial word length",
+  "label": "SerialTag-32",
+  "date": "2026-12-27",
+  "authors": [
+    {
+      "name": "Nikita Miropolskiy",
+      "orcid": "0009-0002-7493-5514"
+    }
+  ],
+  "summary": "One fixed table with 32 letters and append words of length at most four simulates arbitrary binary two-stack programs. The manuscript gives a tight worst-case initial length of order m log(m + 1) + n for exact stack output and a live space upper bound using the current stack size.",
+  "manuscript": {
+    "pdf": "SerialTag32.pdf",
+    "tex": "main.tex",
+    "pages": 19
+  },
+  "supplements": [],
+  "lean": {
+    "imports": [
+      "SerialTag32"
+    ],
+    "main_theorem": "SerialTag32.Compact.upper",
+    "declarations": [
+      "SerialTag32.Compact.input",
+      "SerialTag32.Compact.table_ids",
+      "SerialTag32.Compact.universal",
+      "SerialTag32.Compact.exact_length",
+      "SerialTag32.Compact.encoder_upper",
+      "SerialTag32.Compact.working_space",
+      "SerialTag32.Compact.every_time",
+      "SerialTag32.Compact.optimal",
+      "SerialTag32.Lower.witness",
+      "SerialTag32.Codec.Exact",
+      "SerialTag32.Codec.decode",
+      "SerialTag32.Refinement.Correct"
+    ]
+  },
+  "proof_commit": {
+    "repository": "https://github.com/nikat/ai-math-results",
+    "sha": "565adda01a020638b0099c8e2f10af8432be14a4"
+  },
+  "archives": [],
+  "ai_contribution": "OpenAI ChatGPT and Codex did most of the research work, including the construction, mathematical arguments, Lean proofs, implementation, tests and preparation of the manuscript, under the direction of Nikita Miropolskiy.",
+  "contributions": "research-summary.md",
+  "license": "CC-BY-4.0"
+}
