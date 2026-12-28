@@ -14,13 +14,15 @@
 
 ## edition.json
 
-Each edition has an `edition.json`; [Tag7](results/2-tag/papers/natural-halting/v1/edition.json) is the reference. It records the title, short label, date, authors with ORCID, a one-paragraph summary, the manuscript and supplements, the Lean imports, the main theorem and the declarations named in the paper, the proof commit the paper cites, the archives, the AI contribution statement and the license.
+Each edition has an `edition.json`; [Tag7](results/2-tag/papers/natural-halting/v1/edition.json) is the reference. It records the title, short label, date, authors with ORCID, a one-paragraph summary, the manuscript and supplements, the Lean imports, the main theorem and the declarations named in the paper, the formalization status, the proof commit the paper cites, the archives, the AI contribution statement and the license.
+
+`formalization` is `full` when Lean proves the main claim of the paper with no unproved hypotheses beyond those the paper states. Otherwise it is `partial`, and `unformalized` says what Lean does not prove. A theorem that derives the main claim from an unproved premise is partial. CI checks that the fields are present, but cannot tell whether `full` is true: the statement review decides that. The edition tables and the release notes show the status.
 
 The edition tables in the root, topic and paper READMEs and the topic table in `VERIFICATION.md` are generated from these files. Run `make indexes` after changing an `edition.json`; do not edit the tables between the `editions` markers by hand.
 
 ## Release
 
-Every paper proves its main theorem in Lean. A release is one pull request from a branch `publish/<topic>/<paper>-vN`:
+Every paper proves its main theorem in Lean, unless the author explicitly approves a partial formalization for that edition. The release pull request then states the approval and what is not proved. Every release pull request also has a line `Deep review:` with the author's decision, and the outcome and reviewed SHA if a review was run. A release is one pull request from a branch `publish/<topic>/<paper>-vN`:
 
 1. **Proof commit.** Lean, toolchain and Lake files, reproducibility scripts and data. It builds on its own. Record its full SHA.
 2. **Paper commit.** TeX and the PDF built after the proof commit, with a `Code and formal verification` section before the references that links to `https://github.com/nikat/ai-math-results/tree/<SHA>/results/<topic>`. Add `edition.json`, the edition README and regenerated indexes.

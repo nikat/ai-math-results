@@ -66,6 +66,7 @@
       "BeeperPA.beepAtForm_exact"
     ]
   },
+  "formalization": "full",
   "proof_commit": {
     "repository": "https://github.com/nikat/ai-math-results",
     "sha": "b623f64eb14f7bdeb041f7b612723e38139dc948"

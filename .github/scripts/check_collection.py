@@ -36,8 +36,8 @@ LEAKS = [
     (r"\b(ghp|gho|ghs|github_pat)_[A-Za-z0-9_]{20,}", "GitHub token"),
     (r"\bsk-[A-Za-z0-9_-]{20,}", "API key"),
 ]
-REQUIRED = ["title", "date", "authors", "summary", "manuscript", "lean", "proof_commit",
-            "ai_contribution", "license"]
+REQUIRED = ["title", "date", "authors", "summary", "manuscript", "lean", "formalization",
+            "proof_commit", "ai_contribution", "license"]
 errors = []
 
 
@@ -131,6 +131,18 @@ def pdf_links(pdf):
     return "\n".join(found)
 
 
+def formalization_problem(data):
+    """Say whether Lean proves the main theorem of the paper, and if not, what is missing."""
+    status, missing = data.get("formalization"), data.get("unformalized")
+    if status not in ("full", "partial"):
+        return 'formalization must be "full" or "partial"'
+    if status == "partial" and not (isinstance(missing, str) and missing.strip()):
+        return "a partial formalization must describe in unformalized what Lean does not prove"
+    if status == "full" and missing is not None:
+        return "unformalized is only for a partial formalization"
+    return None
+
+
 def check_editions(changed):
     for path in sorted(ROOT.glob("results/*/papers/*/v*/edition.json")):
         rel, folder = path.relative_to(ROOT), path.parent
@@ -155,6 +167,8 @@ def check_editions(changed):
         lean = data.get("lean", {})
         if not lean.get("main_theorem") or not lean.get("imports"):
             error(rel, "lean.main_theorem and lean.imports are required")
+        if "formalization" in data and formalization_problem(data):
+            error(rel, formalization_problem(data))
         for a in data.get("archives", []):
             if not str(a.get("url", "")).startswith("https://"):
                 error(rel, f"archive {a.get('name')} needs an https URL")

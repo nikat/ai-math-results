@@ -14,9 +14,9 @@ The law costs **11** under Hart's §5.2 count. It contains five predicate occurr
 ## Editions
 
 <!-- editions:start -->
-| Collection | Date | Manuscript | Archives |
-| --- | --- | --- | --- |
-| [v1 · SingleLaw](v1/README.md) | 28 December 2026 | [PDF](v1/main.pdf) · [LaTeX](v1/main.tex) | [Zenodo](https://doi.org/10.5281/zenodo.25718184) · [Hexagon 2612.10366v1](https://hexagonmath.org/abs/2612.10366v1) · [aiXiv 2612.11776v1](https://aixiv.online/abs/2612.11776v1) |
+| Collection | Date | Manuscript | Main theorem in Lean | Archives |
+| --- | --- | --- | --- | --- |
+| [v1 · SingleLaw](v1/README.md) | 28 December 2026 | [PDF](v1/main.pdf) · [LaTeX](v1/main.tex) | Proved | [Zenodo](https://doi.org/10.5281/zenodo.25718184) · [Hexagon 2612.10366v1](https://hexagonmath.org/abs/2612.10366v1) · [aiXiv 2612.11776v1](https://aixiv.online/abs/2612.11776v1) |
 <!-- editions:end -->
 
 ## Verification

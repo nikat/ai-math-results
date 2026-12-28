@@ -50,15 +50,19 @@ def label(e):
     return f"{e['version']} · {e['label']}" if e.get("label") else e["version"]
 
 
+def formalization(e):
+    return {"full": "Proved", "partial": "**Partial**"}.get(e.get("formalization"), "—")
+
+
 def root_table(all_editions):
-    rows = ["| Topic | Paper | Edition in this collection | Archives |",
-            "| --- | --- | --- | --- |"]
+    rows = ["| Topic | Paper | Edition in this collection | Main theorem in Lean | Archives |",
+            "| --- | --- | --- | --- | --- |"]
     for e in all_editions:
         base = f"results/{e['topic']}"
         rows.append(f"| [{topic_title(e['topic'])}]({base}/README.md) "
                     f"| [{e['title']}]({base}/papers/{e['paper']}/README.md) "
                     f"| [{label(e)}]({base}/papers/{e['paper']}/{e['version']}/README.md) "
-                    f"| {preprints(e)} |")
+                    f"| {formalization(e)} | {preprints(e)} |")
     return rows
 
 
@@ -71,24 +75,25 @@ def verification_table(all_editions):
 
 
 def topic_table(items):
-    rows = ["| Publication | Latest edition | Archives |", "| --- | --- | --- |"]
+    rows = ["| Publication | Latest edition | Main theorem in Lean | Archives |", "| --- | --- | --- | --- |"]
     latest = {}
     for e in items:
         latest[e["paper"]] = e
     for paper, e in latest.items():
         rows.append(f"| [{e['title']}]({paper}/README.md) "
-                    f"| [{label(e)}]({paper}/{e['version']}/README.md) | {preprints(e)} |")
+                    f"| [{label(e)}]({paper}/{e['version']}/README.md) "
+                    f"| {formalization(e)} | {preprints(e)} |")
     return rows
 
 
 def paper_table(items):
-    rows = ["| Collection | Date | Manuscript | Archives |", "| --- | --- | --- | --- |"]
+    rows = ["| Collection | Date | Manuscript | Main theorem in Lean | Archives |", "| --- | --- | --- | --- | --- |"]
     for e in items:
         v = e["version"]
         files = [f"[PDF]({v}/{e['manuscript']['pdf']})", f"[LaTeX]({v}/{e['manuscript']['tex']})"]
         files += [f"[Supplement]({v}/{s['pdf']})" for s in e.get("supplements", [])]
         rows.append(f"| [{label(e)}]({v}/README.md) | {date(e['date'])} "
-                    f"| {' · '.join(files)} | {preprints(e)} |")
+                    f"| {' · '.join(files)} | {formalization(e)} | {preprints(e)} |")
     return rows
 
 

@@ -100,6 +100,8 @@
       "MSSC.Schedule.Sublinear"
     ]
   },
+  "formalization": "partial",
+  "unformalized": "Claim 1.1, the end-to-end time and space bounds. Lean derives it from the existence of an efficient record producer (`MSSC.RAM.Producer`), which is not proved in Lean.",
   "proof_commit": {
     "repository": "https://github.com/nikat/ai-math-results",
     "sha": "ee223cf9783e9043825caed1903a233b373e904f"

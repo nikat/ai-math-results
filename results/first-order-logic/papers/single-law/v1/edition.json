@@ -39,6 +39,7 @@
       "HartBasis.Schema.noEmpty"
     ]
   },
+  "formalization": "full",
   "proof_commit": {
     "repository": "https://github.com/nikat/ai-math-results",
     "sha": "dba4d097fe0f2e8f34f882c5f166908571807919"

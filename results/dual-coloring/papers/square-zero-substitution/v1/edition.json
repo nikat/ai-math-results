@@ -28,6 +28,7 @@
       "DualColoring.Uniform.Machine.uniform_ram"
     ]
   },
+  "formalization": "full",
   "proof_commit": {
     "repository": "https://github.com/nikat/ai-math-results",
     "sha": "7c42b2206ead6ed31e07b8ad710de2ff294d090d"
