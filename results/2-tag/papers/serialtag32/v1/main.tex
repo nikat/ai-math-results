@@ -1,0 +1,1203 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,microtype,xcolor,tikz,fancyhdr,titlesec}
+\usepackage[a4paper,top=25mm,bottom=24mm,left=26mm,right=26mm,headheight=15pt,headsep=13pt]{geometry}
+\usepackage{hyperref}
+\ifdefined\pdfinfoomitdate\pdfinfoomitdate=1\pdftrailerid{}\pdfsuppressptexinfo=15\fi
+\definecolor{ink}{HTML}{143C53}
+\definecolor{sea}{HTML}{006B61}
+\definecolor{rust}{HTML}{98411B}
+\definecolor{grayblue}{HTML}{486172}
+\hypersetup{colorlinks=true,linkcolor=sea,urlcolor=sea,citecolor=sea,
+pdfauthor={Nikita Miropolskiy},
+pdftitle={A universal 32-symbol 2-tag system with optimal initial word length},
+pdfsubject={Exact two-stack output, dynamic space and natural halting}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\bfseries\color{ink}SerialTag-32}
+\fancyhead[R]{\small\sffamily\color{grayblue}\nouppercase{\leftmark}}
+\renewcommand{\sectionmark}[1]{\markboth{#1}{}}
+\fancyfoot[L]{\footnotesize\sffamily\color{grayblue}Nikita Miropolskiy\quad $\cdot$\quad Version 1\quad $\cdot$\quad 27 December 2026}
+\fancyfoot[R]{\small\sffamily\bfseries\color{ink}\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\fancypagestyle{start}{\fancyhead{}\renewcommand{\headrulewidth}{0pt}}
+\titleformat{\section}{\Large\sffamily\bfseries\color{ink}}{\color{sea}\thesection}{0.65em}{}
+\titleformat{\subsection}{\large\sffamily\bfseries\color{sea}}{\thesubsection}{0.65em}{}
+\titlespacing*{\section}{0pt}{1.1em}{.6em}
+\titlespacing*{\subsection}{0pt}{.8em}{.32em}
+\linespread{1.155}
+\setlength{\parindent}{1em}
+\setlength{\parskip}{3.1pt plus 0.5pt minus 0.5pt}
+\setlength{\emergencystretch}{1.5em}
+\renewcommand{\arraystretch}{1.13}
+\newtheoremstyle{statement}{6pt}{5pt}{\itshape}{}{\sffamily\bfseries\color{ink}}{.}{.45em}{}
+\theoremstyle{statement}\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\parthead}[1]{\par\smallskip\noindent{\sffamily\bfseries\color{sea}#1.}\enspace}
+\newcommand{\sect}[1]{\clearpage\section{#1}}
+\newcommand{\letter}[1]{\mathtt{#1}}
+\newcommand{\R}{\mathcal R}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\cat}{\mathbin{\Vert}}
+\newcommand{\tx}[1]{\texttt{#1}}
+\newcommand{\caph}[1]{{\sffamily\bfseries\color{ink}#1}}
+\newcommand{\smallnote}[1]{\par\smallskip\noindent{\small\color{grayblue}#1\par}}
+\newcommand{\keep}{\operatorname{KEEP}}
+\newcommand{\drop}{\operatorname{DROP}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\tail}{\operatorname{tail}}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\sz}{m\log_2(m+1)}
+\newcommand{\zeros}{\mathbf 0}
+\raggedbottom
+\begin{document}
+\thispagestyle{start}
+\noindent{\sffamily\bfseries\color{sea} Theory of computation\quad / \quad Tag systems}
+\hfill{\sffamily\small\color{rust}Version 1}\par
+\smallskip\noindent{\color{ink}\rule{\linewidth}{.7pt}}\par
+\vspace{.8em}
+{\noindent\fontsize{22}{26}\selectfont\sffamily\bfseries\color{ink}
+A universal 32-symbol 2-tag system\\
+with optimal initial word length\par}
+\vspace{.65em}
+\noindent{\large Nikita Miropolskiy}\hfill{\small\href{https://orcid.org/0009-0002-7493-5514}{ORCID 0009-0002-7493-5514}}\par
+\vspace{.8em}
+\noindent\caph{Abstract}\quad
+We give 32 fixed productions of length at most four for an ordinary deterministic
+2-tag system. A program of \(m\) numbered instructions acting on two binary
+stacks with \(n\) input bits compiles to a word of length \(O(\sz+n)\).
+During an instruction starting with \(s\) live bits, even the intermediate
+words have length \(O(\sz+s)\). The main difficulty is to reclaim space.
+Two physical blocks encode a common stream, so that one block can be
+shortened while the other retains all the data. On termination a fixed
+decoder reads both stacks at exactly one step. The word then shrinks to a
+single letter. Divergent runs are silent. A family of programs with many
+distinct outputs gives a matching worst-case lower bound on initial length
+for any fixed finite alphabet under this output convention.
+\par\medskip
+\noindent{\small\textbf{Keywords}\quad 2-tag systems, universality, description length, space complexity, natural halting}\par
+\section{Introduction}
+A stack containing one bit can be the residue of a very large computation.
+Can a fixed tag system give back the space occupied by the deleted bits?
+A bound in terms of the largest stack seen so far would permit it to keep
+that space forever. We give a bound in terms of the two stacks at the
+\emph{start of each instruction}. We also charge the initial word for the
+entire source program.
+
+The construction uses one periodic binary word. A change of coordinates
+turns prefix sums into shifts, allowing that word to select several blocks
+at once. Four short blocks implement Boolean operations. The same
+productions implement storage, duplication and a lossy filter. At the
+instant of filtering we arrange for the output length to be independent
+of the payload.
+
+Our second question is how many letters it costs to store a program.
+A row address occupies logarithmically many bits. An explicit procedure
+broadcasts one comparison result to all required fields of a row.
+Conversely, a program can use its branch destinations to print a table
+of arbitrary binary words. Counting those outputs gives the lower bound
+without requiring the compiler to preserve source syntax.
+\smallnote{The optimum concerns worst-case initial word length for exact stack output. The alphabet size and the leading constant are open to improvement.}
+
+\sect{Model and results}\label{sec:model}
+An ordinary 2-tag table is a total function \(p:\Sigma\to\Sigma^*\).
+For letters \(x,y\) and a word \(u\), one step is
+\[
+        xyu\ \longmapsto\ u\,p(x).
+\]
+There is no step at length zero or one. A decoder is a total computable
+function of the current word, with values in
+\(\{\bot\}\cup(\{0,1\}^*)^2\). It has no other input. A non-\(\bot\)
+value is a report. We observe the initial word and every subsequent word.
+
+\parthead{Source}
+A program \(P\) has \(m\ge1\) rows numbered from zero. The initial row is
+zero. The two stacks have their tops on the left. A push specifies a
+stack, a bit and a successor. A pop specifies a stack and three successors
+for empty, zero and one. On empty it leaves the stack unchanged. A jump
+has one successor. A halt has none. All successors are valid row numbers.
+The result is the ordered pair of final words, with lengths and all zeroes
+preserved. Put \(D(m)=m\log_2(m+1)\).
+
+\begin{theorem}[Fixed table and live space]\label{th:upper}
+There exist a 32-symbol 2-tag table of maximum production length four,
+one decoder and an effective encoder of \((P,u,v)\) with the following properties.
+\begin{enumerate}
+\setlength\itemsep{1pt}
+\item The input length is \(O(D(m)+|u|+|v|)\). The clock and controller
+layout depend only on \(P\).
+\item If \(P\) halts, there is exactly one report, equal to its result.
+Strictly later the target halts at the same singleton for all inputs.
+If \(P\) diverges, the target runs forever without a report.
+\item During a simulated instruction starting with \(s\) stack bits, the
+target word has length \(O(D(m)+s)\). The constants are absolute.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Initial length]\label{th:lower}
+Fix any deterministic evaluator on a fixed alphabet of size \(q\ge2\)
+with a fixed decoder recovering the exact stack result. For programs
+with at most \(m\) rows and exactly \(n\) input bits, the worst-case length
+of an encoded starting word is \(\Omega_q(D(m)+n)\) as \(m\) grows,
+uniformly in \(n\ge0\).
+\end{theorem}
+
+\noindent
+The lower bound also permits a joint encoder that inspects the program
+and the data together. It only requires that a given starting word determine
+at most one answer. A reduction to the yes/no question of halting need
+not preserve the many answers used in the proof.
+
+\parthead{Universality}
+Two stacks implement a tape. One holds the cells left of the head,
+nearest first. The other begins at the head. Pop the scanned cell, using
+a blank if absent. To move right, push the written cell onto the left
+stack. To move left, push it onto the right stack and then push the
+popped left cell or a blank there. A stationary move just replaces the
+cell. Fixed-width binary codes and finite control implement any fixed
+tape alphabet. Thus Theorem~\ref{th:upper} gives a universal table.
+
+\sect{Context and structure of the simulation}
+Cocke and Minsky proved universality at deletion number two
+\cite{cm}. Their tape encoding uses two unary quantities, as reviewed
+by Woods and Neary \cite[Section 2]{wn}. Woods and Neary
+subsequently proved polynomial-time simulation via cyclic tag systems.
+They explicitly allow the number of symbols in the simulating system to
+depend on the cyclic program \cite[Section 4]{wn}.
+
+Neary's direct simulation outline \cite[Section 5.3]{neary} represents
+tape cells by pairs, adds a power-of-two counter and carries machine
+state in decorated letters. The outline gives \(O(t^2\log t)\) time and
+discusses \(O(t)\) space for a computation of time \(t\). In particular,
+linear-size representations already occur in that work. One could fix
+a universal source machine in a machine-dependent construction. This
+observation alone supplies neither a count of the resulting letters
+nor a bound on the space reclaimed after a pop.
+
+A separate line of work seeks a small alphabet. The seven-symbol
+construction in \cite{tag7} also uses an observable report before
+natural halting. Here we measure the encoded program and the live
+binary data together. We make no claim of a smallest alphabet, a first
+linear-space simulation or an improved time bound.
+
+\subsection*{What is stored where}
+The physical word contains clock cells interspersed with eleven blocks.
+Every block uses the same data alphabet. The blocks have fixed positions
+relative to the \emph{clock cells}, even when their own lengths change.
+The diagram omits the intervening clock cells.
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small]
+\fill[ink!7] (0,1.05) rectangle (14.35,1.81);
+\node[ink] at (7.175,1.43) {\sffamily\bfseries One repeating sequence of selections};
+\foreach \a/\b/\c/\d/\e in {0/2.40/{$U_0,U_1,U_2$}/{resize}/ink,2.55/6.40/{$A,\ v,\ B$}/{two stacks}/sea,6.55/10.55/{$\mathcal R$}/{finite controller}/ink,10.70/14.35/{$J,\ J_1,\ J',\ I$}/{accumulator}/sea}{
+\pgfmathsetmacro{\midp}{.5*(\a+\b)}
+\draw[->,thick,\e] (\midp,1.05)--(\midp,.66);
+\fill[\e!8] (\a,-.43) rectangle (\b,.6);
+\node[\e] at (\midp,.27) {\c};
+\node[\e,font=\footnotesize\sffamily] at (\midp,-.15) {\d};}
+\end{tikzpicture}
+\end{center}
+\noindent
+\caph{Figure 1.} The order of the blocks matters. A prefix parity reaches
+a block from its left. A second parity is common to the entire selection.
+
+\parthead{Proof route}
+Sections~\ref{sec:rules}--\ref{sec:ring} derive the selection mechanism
+from elementary tag steps. Sections~\ref{sec:acc}--\ref{sec:size}
+construct the finite control, the data interface and the change of
+capacity. Sections~\ref{sec:slots}--\ref{sec:shrink} prove that this gives
+two stacks. The remaining sections compile the program, account for
+space, and prove the lower bound. The examples use a second, optimized
+compiler. No experimental run is needed for either theorem.
+
+\parthead{Conventions}
+Bits lie in \(\F\). The symbol \(\oplus\) denotes XOR, \(\cat\)
+concatenation, and \(\wt(V)\) the ordinary integer number of ones.
+All positions start at zero. A physical bit is a coordinate of a stored
+block. Logical coordinates, defined in Section~\ref{sec:ring}, describe
+what the controller sees.
+
+\sect{The table and the report}\label{sec:rules}
+Write \(\letter E\) for the letter called \tx{\_} in the implementation.
+In the table each token is one letter, including a name such as
+\tx{xA1}. Spaces delimit letters. The empty append word is \(\varepsilon\).
+
+\begin{center}
+\small
+\begin{tabular}{@{}ll@{\hspace{3.7em}}ll@{}}
+\toprule
+\caph{Head}&\caph{Append}&\caph{Head}&\caph{Append}\\
+\midrule
+\tx{E}&\(\varepsilon\)&\tx{R}&\tx{R X}\\
+\tx{T}&\tx{L X}&\tx{X}&\tx{E D E}\\
+\tx{D}&\tx{R L}&\tx{L}&\tx{E T E}\\
+\midrule
+\tx{sP0}&\tx{lP0 E}&\tx{sP1}&\tx{lP1 E}\\
+\tx{lP0}&\tx{wP0 wP1}&\tx{lP1}&\tx{E wP0 wP1}\\
+\tx{wP0}&\tx{sP0 xP0}&\tx{wP1}&\tx{sP1 xP1}\\
+\tx{xP0}&\tx{dP0 dP0}&\tx{xP1}&\tx{dP1 dP1}\\
+\tx{dP0}&\tx{lP0 lP0}&\tx{dP1}&\tx{lP1 lP1}\\
+\midrule
+\tx{sA0}&\tx{lA0 E}&\tx{sA1}&\tx{lA1 E}\\
+\tx{lA0}&\tx{a0 b0}&\tx{lA1}&\tx{a1 b1}\\
+\tx{a0}&\tx{sA0 xA0}&\tx{a1}&\tx{sA1 xA1}\\
+\tx{b0}&\tx{sA0 xB0}&\tx{b1}&\tx{sA1 xB1}\\
+\tx{xA0}&\tx{dA1 dA0}&\tx{xA1}&\tx{E dA1 dA0}\\
+\tx{xB0}&\tx{dA0 dG0}&\tx{xB1}&\tx{dA1 dG1}\\
+\tx{dG0}&\tx{E lA0 E lA0}&\tx{dG1}&\tx{lA1 lA1 E lA1}\\
+\tx{dA0}&\tx{lA0 lA1}&\tx{dA1}&\tx{lA1 lA0}\\
+\bottomrule
+\end{tabular}
+\end{center}
+\noindent\caph{Table 1.} All productions, grouped into six header and erasure
+letters, ten clock letters and sixteen block letters. All 32 append
+words are distinct. Only \tx{E} has an empty production.
+
+\parthead{Passes}
+Starting with a word of length \(r\ge2\) whose first append word is
+nonempty, take \(\lceil r/2\rceil\) steps. The result concatenates the
+append words of positions \(0,2,4,\ldots\) in order. If \(r\) is odd, the
+last deletion also consumes the first appended letter. This proves the
+pass rule, including availability of the final pair. All working passes
+below have a nonempty first production.
+
+\parthead{Input}
+A physical clock has \(K\) bits. Insert the eleven blocks of Figure~1
+in distinct internal gaps of the clock. Represent clock bit \(i\) by
+\(\letter{lP}i\ \letter E\) and block bit \(i\) by \(\letter{lA}i\ \letter E\),
+where the suffix \(i\) is part of the letter name. Prepend \tx{R X}.
+One pass gives the working form \(W\) with header \tx{R X}. A clock
+bit \(i\) is now \(\letter E^i\ \letter{wP0}\ \letter{wP1}\), a block bit
+\(i\) is \(\letter a i\ \letter b i\). The other possible working header
+is \tx{T E}. Denote these header states by \(h=0,1\), respectively.
+
+\parthead{Observation}
+Only a word starting with \tx{L X} can report. We specify the data
+decoder in Section~\ref{sec:join}. A malformed word gives \(\bot\).
+
+\sect{From passes to an operation on blocks}\label{sec:block}
+Write \(F(V)_i=\bigoplus_{j=0}^i V_j\). A \emph{tick} starts at \(W\).
+During its first pass the clock cells give pairs
+\(\letter{sP}j\ \letter{xP}j\), where \(j\) is the inclusive clock prefix
+parity. An extra \(\letter E\) changes alignment and contributes no
+letters when read. A block in \(W\) has even encoded length. If its incoming
+alignment is even we call it \emph{selected}. Its pairs give
+\(\letter{sA}i\ \letter{xA}i\). In odd alignment they give
+\(\letter{sA}i\ \letter{xB}i\). Write \(\beta\) for the whole clock parity.
+
+\parthead{Inactive tick}
+If \(\beta=0\), the header produced is \tx{R X} for \(h=0\) and
+\tx{L X} for \(h=1\). In the first case the next pass reads the
+\tx{s} letters, and one more pass restores \(W\) with clock \(F(V_{\rm clk})\)
+and unchanged blocks. In the second case a report is ready.
+
+\parthead{Active tick}
+If \(\beta=1\), the odd pass consumes the first letter of the new header.
+The remaining \tx{X} produces \tx{E D E}, losing its initial \tx{E}
+in the next odd pass. This pass reads the \tx{x} letters.
+The new word starts with \tx{D E}. Let \(p\) be the parity of the
+prefix already traversed at a block in this D pass, and \(q\) the parity
+of its whole input word. Only the selected \tx{xA1} contributions change
+parity. Hence \(p\) is the XOR of earlier selected bits and \(q\) the XOR
+of all selected bits, both computed before the update.
+
+The D pass has even-length append words. Its output starts with
+\tx{R L}, losing \tx{R} when \(q=1\). The fourth pass reads side \(q\)
+of the pairs and restores \(W\) with \(h=q\). In the odd case
+\tx{L} gives \tx{E T E} with the first letter consumed. The identical
+clock copies on both sides give the updated clock \(F(V_{\rm clk})\).
+
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+\caph{Block action}&\caph{Replacement for physical \(V\)}&\caph{Change to \(p\)}\\
+\midrule
+Selected & \(F(V)\oplus(1\oplus p\oplus q)\one\)& XOR with \(\wt(V)\bmod 2\)\\
+Passive, \(p=0\)& \(V\oplus q\one\)&none\\
+Passive, \(p=q=1\)&repeat each bit twice&none\\
+Passive, \(p=1,q=0\)& \(1^{\wt(V)}\)&none\\
+\bottomrule
+\end{tabular}
+\end{center}
+\noindent\caph{Table 2.} In the first row \tx{dA1 dA0} is read according to
+the inclusive prefix. In the passive case the D pass reads \tx{dA} at
+\(p=0\) and \tx{dG} at \(p=1\). Taking side \(q\) gives the last three
+rows. For example, at \(p=1\), \tx{dG0} contributes two erasure
+letters on side zero and two zero cells on side one. Likewise
+\tx{dG1} contributes a one cell and an erasure letter on side zero,
+and two one cells on side one. Thus side zero retains only the ones.
+In each use of the filter its output has positive length.
+
+\parthead{Unique report}
+\tx{X} is born only as the second letter of \tx{R X} or \tx{L X}.
+The latter pair comes only from \tx{T}, read at the start of \(W\).
+On an active tick its \tx{L} is consumed as the second letter of a
+deletion before it can reach the head. This excludes reports even
+inside a pass. From a report of length \(2r\), the next \(r\) steps give
+length \(2r+1\) with \tx{E} at every even position. The new \tx{T} is
+skipped. Another \(r\) steps leave just \tx{E}.
+
+\sect{Addressing blocks with one clock}\label{sec:ring}
+For \(N\) a power of two, identify \(V\) with the polynomial
+\(\sum_{i=0}^{N-1}V_i z^i\) over \(\F\). The logical word is
+\[
+ (T_NV)_j=\bigoplus_{i\supseteq j} V_i ,
+ \qquad (T_NV)(z)=V(1+z).
+\]
+In the subscript condition every one-bit of \(j\) is a one-bit of \(i\).
+The polynomial formula follows by factoring \((1+z)^i\) into factors
+\(1+z^{2^r}\) for the set bits \(r\) of \(i\). Thus \(T_N^2=1\).
+The head of \(T_NV\) is physical parity. Write \(e_i^{(N)}\) for the unit
+vector at position \(N-1-i\). Then \(T_N\one=e_0^{(N)}\).
+
+\begin{lemma}[Shift]\label{lem:shift}
+\(T_N F(V)\) is the left cyclic shift of \(T_NV\).
+\end{lemma}
+\begin{proof}
+In \(\F[z]/(z^N)\), \(F\) multiplies by \((1+z)^{-1}\).
+Substitution \(z\mapsto1+z\) sends this ring isomorphically to
+\(\F[z]/(1+z^N)\), since \((1+z)^N=1+z^N\). Multiplication by
+\(z^{-1}\) there is the indicated cyclic shift.
+\end{proof}
+A selected logical ring therefore shifts and appends its old head XOR
+\(1\oplus p\oplus q\). A passive ring with \(p=0\) toggles just its
+last logical position by \(q\).
+
+\subsection*{Realizing a prescribed sequence of subsets}
+Initialize the physical clock with \(T_KY\), for a binary word \(Y\) of
+power-of-two length \(K\). At tick \(t\) we have \(\beta=Y_t\), with
+indices modulo \(K\). An address \(d\) is the number of clock cells
+to the right of a block. Its incoming alignment is coordinate \(K-1-d\)
+of the updated physical clock. By the shift lemma the supersets of this
+index are \(K-1-j\) for \(j\subseteq d\), so the alignment is
+\[
+       \bigoplus_{j\subseteq d}Y_{t-j}.
+\]
+On an active tick the block is selected precisely when the sum over
+\emph{nonzero} submasks is one.
+
+\begin{lemma}[Clock]\label{lem:clock}
+Any finite list of \(r\ge1\) prescribed selections can be repeated with
+\(K=O(r)\). Each selection can be followed by a safe reset except for
+one designated test followed by an inactive tick.
+\end{lemma}
+\begin{proof}
+Use the eleven distances \(2\cdot4^i\), \(0\le i<11\), in decreasing order.
+At a command centre \(t\) set \(Y_t=1\) and set \(Y_{t-d}=1\) for
+each requested block. Each distance has only itself as a nonzero
+submask. No positive difference between distances is a distance, so
+preparation pulses select nothing. Put a one at \(t+1\) for a reset,
+or a zero for the test. Even distances make every reset an empty
+selection, setting \(h=0\). Space centres more than twice the largest
+distance plus two apart, including across the wrap. Start with space for
+the first preparation pulses and round up to a power of two. These
+spacings are absolute constants. All unspecified entries are zero.
+\end{proof}
+
+\parthead{A short example}
+For distances 2 and 8 and desired selection of both blocks at \(t\),
+place pulses at \(t-8,t-2,t,t+1\). The gap of six between preparation
+pulses hits neither address. At \(t\) both delayed bits are one.
+At \(t+1\) both are zero. Inactive ticks between these pulses still
+advance the clock, without changing any data.
+
+\sect{Boolean control on a ring}\label{sec:acc}
+Let \(\R\) be a control ring of even power-of-two length \(H\).
+Its four successors form the accumulator
+\(S(a)=(1,1^{1+a},1,1)\), where each entry is a physical word.
+A hex digit \(u\) selects these four blocks with mask \(u\oplus8\),
+least significant bit first. In a control word the first digit also selects
+\(\R\). Unless specified otherwise all six earlier blocks are passive.
+Every digit stands for a selection with the protection of Lemma~\ref{lem:clock}.
+
+Let \(c\) be the logical head of \(\R\) and \(p\) the incoming prefix on
+the first digit. Set \(x=p\oplus c\). Write \(Q\) for the XOR of all
+the \(q\)'s of the word. Exactly one shift occurs. Subsequent digits
+toggle its new last bit, so that bit ends at \(1\oplus x\oplus Q\).
+
+\begin{center}\small
+\begin{tabular}{@{}rll@{\hspace{2em}}rll@{}}
+\toprule
+\(j\)&\caph{KEEP}&\caph{DROP}&\(j\)&\caph{KEEP}&\caph{DROP}\\
+\midrule
+0&\tx{01256f}&\tx{765d}&8&\tx{0d065d}&\tx{13475d}\\
+1&\tx{007c3565d}&\tx{11206055d}&9&\tx{00305c5c}&\tx{1356019}\\
+2&\tx{07c3565d}&\tx{106c3565d}&10&\tx{076025670}&\tx{14c256670}\\
+3&\tx{0130d50b}&\tx{756c5e}&11&\tx{027c20d5c}&\tx{12067055d}\\
+4&\tx{02475d}&\tx{3465d}&12&\tx{010e}&\tx{365d}\\
+5&\tx{0076025670}&\tx{15c25667f}&13&\tx{0077605c}&\tx{135476f}\\
+6&\tx{0305c5c}&\tx{102575d}&14&\tx{077605c}&\tx{102576e}\\
+7&\tx{02077055d}&\tx{137c20d5c}&15&\tx{012b55d}&\tx{76f5c}\\
+\bottomrule
+\end{tabular}
+\end{center}
+\noindent\caph{Table 3.} Both columns leave \(S(f_j(a,x))\), where
+\(f_j(a,x)\) is bit \(2a+x\) of \(j\), counting from the low end.
+KEEP appends \(x\) to \(\R\), DROP appends zero.
+
+\parthead{Finite verification}
+For each row and each \(a,x\in\{0,1\}\), start with \(S(a)\) and \(Q=0\).
+At each digit start the prefix at \(x\) for the first digit and zero
+thereafter. XOR that initial prefix with the parities of the selected
+short words to obtain \(q\). Apply Table~2 to the four words from left
+to right, using the old parities, and add \(q\) to \(Q\) modulo two.
+This gives the states in the caption and \(Q=1\) for KEEP,
+\(Q=1\oplus x\) for DROP. The 128 substitutions are also reproduced by
+the supplied checker directly from Table~1.
+
+\parthead{Two writes}
+On two consecutive blank positions with \(p=0\), \tx{3eb} writes \(a\)
+and leaves \((a,1^{1+a},1,1)\). From there \tx{65d} writes \(a\) and
+returns \(S(0)\), while \tx{07f} writes \(a\) and returns \(S(a)\).
+These four cases follow by the same substitution. The latter pair of
+words makes it possible to copy a predicate an arbitrary number of
+times in one scan.
+
+\parthead{Circuits}
+Store a bit twice. Index 12 passes a position, 10 loads it, 1 performs
+NOR, and 6 performs XOR. Load and combine inputs, write into fresh
+pairs, and clear exhausted pairs with DROP. This realizes any finite
+acyclic Boolean circuit in topological order. Moving to a prescribed
+position takes fewer than \(H\) passes of index 12.
+
+\sect{The data stream and its interface}\label{sec:exchange}
+The six blocks preceding \(\R\) have physical words
+\[
+              (t),\ (t),\ (t),\ A=k\cat U,\ (v),\ B .
+\]
+At a byte boundary \(k,t\) are known to the controller.
+Use logical rings
+\(A_*=T(U\cat v)\) and \(B_*=T(B)\) of power-of-two lengths.
+When the lengths agree, the useful stream is
+\[
+              Z=(A_*\oplus B_*)\cat B_* .                 \tag{1}
+\]
+Conversely, if \(Z=L\cat R\) in equal halves, take \(A_*=L\oplus R\)
+and \(B_*=R\). Apply \(T\) again to obtain physical coordinates,
+splitting off \(v\). At initialization \(k=t=0\).
+
+\begin{lemma}[Exchange]\label{lem:exchange}
+Let \(a,b\) be the two logical heads. With a chosen bit \(r\) at the
+head of \(\R\), perform \(\drop_{10}\) selecting \(A,v,B\) as well on
+the first digit. Save the resulting accumulator into two following
+blanks with \tx{3eb}, \tx{65d}. The recovered datum is \(d=a\oplus b\).
+The update is
+\begin{align*}
+ x&=k\oplus d\oplus r, & k'&=k\oplus x=d\oplus r,\\
+ A_*'&=\tail(A_*)\cat(b\oplus r),&
+ B_*'&=\tail(B_*)\cat r,\\
+ t'&=t\oplus 1\oplus x.&&
+\end{align*}
+In particular, at equal lengths the stream loses its first bit \(d\)
+and appends \(r\).
+\end{lemma}
+\begin{proof}
+The selected blocks are consecutive. The prefixes before \(U\cat v\),
+\(B\) and \(\R\) are \(k,k\oplus a,k\oplus a\oplus b\).
+Table~3 gives \(Q=1\oplus x\). The shift formula for \(A_*\)
+therefore appends \(a\oplus1\oplus k\oplus Q=b\oplus r\).
+For \(B_*\) it appends \(b\oplus1\oplus k\oplus a\oplus Q=r\).
+The leading physical bit becomes \(k\oplus1\oplus Q\), and the front
+bits toggle by \(Q\). The two writes cancel one another's effect on
+all earlier blocks. The controller knows \(k,r\) and receives \(x\),
+so it recovers \(d\). Substitution in (1) proves the last assertion.
+\end{proof}
+
+\parthead{A four-bit example}
+Suppose the two logical rings are \(\tx{1011}\) and \(\tx{0110}\).
+Their stream is \(\tx{1101}\cat\tx{0110}\).
+With \(r=1\), the first ring appends \(0\oplus1\) and the second
+appends 1. The new rings \(\tx{0111}\) and \(\tx{1101}\) give
+\(\tx{1010}\cat\tx{1101}\). The old leading 1 has gone and the new
+1 has entered at the far end. This example illustrates the interface
+before imposing the slot format.
+
+\parthead{Side effects of control}
+On a segment of \(\ell\) control words involving no earlier block,
+each earlier bit toggles by the same amount. If the logical parity of
+\(\R\) changes from \(P_0\) to \(P_1\), the net toggle is
+\[
+             (\ell\bmod2)\oplus P_0\oplus P_1.             \tag{2}
+\]
+Indeed each shift replacing \(c\) by \(y\) contributes \(1\oplus c\oplus y\).
+The parity terms telescope. Between even positions, paired fields
+therefore cost no net inversion. To prepare single output bits in
+blanks, first XOR their sum into a reserved bit. This balances the
+parity of the whole segment. A single write can use two blanks and
+clear its second copy on the next lap.
+
+\sect{A conditional change of capacity}\label{sec:size}
+Resizing has to work with one fixed sequence of selections. At the
+start of this operation let \(v=0\) and let the accumulator be \(S(0)\).
+Three mutually exclusive flags \(g,f,h_B\) request growth, filtering
+\(A\), or filtering \(B\). Put \(u=h_B\) and
+\(z=1\oplus t\oplus g\oplus f\oplus u\).
+On a real resize \(k=0\). The all-zero choice must work for either \(k\).
+
+\parthead{Sixteen control positions}
+Use the word \tx{7d} at each position. On its first digit also select
+front blocks according to the middle row below, a decimal mask on the
+six blocks in physical order, low bit first. The bottom row gives the
+logical bit at the current control position.
+\begin{center}\small
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}l*{16}{c}@{}}
+\toprule
+\caph{Step}&1&2&3&4&5&6&7&8&9&10&11&12&13&14&15&16\\
+\midrule
+Mask&0&5&0&20&0&0&16&0&0&0&6&3&5&1&0&0\\
+Bit&\(1\oplus g\oplus u\)&1&\(g\oplus f\)&\(u\)&\(u\)&1&0&1&\(u\)&\(z\)&0&0&0&\(z\)&\(u\)&0\\
+\bottomrule
+\end{tabular}
+\end{center}
+At the first digit all short blocks are selected. Their input parity
+is zero and their next state is \((0,1,0,1)\). The second digit gives
+\(q=0\) and restores \(S(0)\). Each control position becomes one.
+Write \(\delta(V)\) for bitwise duplication and
+\(c_0(V)=|V|-\wt(V)\) for the zero count.
+
+\begin{lemma}[Size operation]\label{lem:size}
+The sixteen words return \(v\) to zero and all three front bits to
+\(t\oplus g\oplus f\). The large physical blocks have the following values.
+\begin{center}\normalfont\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+\caph{Request}&\caph{New \(A\)}&\caph{New \(B\)}&\caph{New \(k\)}\\
+\midrule
+None & \(A\)&\(B\)&\(k\)\\
+Grow & \(\delta(A)\)&\(\delta(B)\)&0\\
+Filter \(A\)&\(1^{c_0(A)}\)&\(\overline B\)&1\\
+Filter \(B\)&\(A\)&\(0^{c_0(B)}\)&0\\
+\bottomrule
+\end{tabular}
+\end{center}
+A filtered block must have positive zero count on entry.
+\end{lemma}
+\begin{proof}
+Neither large block is selected. Apply Table~2 to the three front words
+and \(v\), updating the prefix on selected words only. The XOR of \(q\)
+over steps 1--3 is \(f\oplus u\), which is also \(v\) just before step 4.
+At step 4 the prefixes at \(A,B\) are \(g\oplus f,g\oplus u\),
+respectively, and \(q=g\). The new \(v\) is \(1\oplus u\).
+At every other step both prefixes vanish.
+For a direct check, the prefix after \(B\) is zero except at step 4,
+where it is \(g\oplus u\). Thus \(q\) is the displayed control bit
+except for step 4. The XOR of the \(q\) values in steps 5--16 is \(u\). Substitution in
+the remaining front words gives the stated front bits and \(v=0\).
+The large blocks are complemented before either filter. Hence the
+ones counted there are precisely the old zeroes. The final toggle
+in the \(B\)-filter case turns the resulting ones into zeroes.
+\end{proof}
+
+\sect{Two stacks in one stream}\label{sec:slots}
+Use \(C\) slots of eight bits, each of the form
+\(\phi\,0\,c_2\,0\,c_1\,0\,c_0\,0\).
+We display a slot by the integer \(8\phi+4c_2+2c_1+c_0\).
+Its mark \(\phi\) is independent of the code \(4c_2+2c_1+c_0\).
+A \emph{raw} byte, in contrast, denotes all eight bits, most significant first.
+
+\begin{center}\small
+\begin{tabular}{@{}lccccccc@{}}
+\toprule
+\caph{Code}&0&1&2&3&4&5&6\\
+\midrule
+Meaning&hole&end&\(A:0\)&\(A:1\)&\(B:0\)&\(B:1\)&separator\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\parthead{Canonical form}
+Holes come first, followed by live slots, a separator, and an unmarked
+end. Read each stack from left to right, ignoring the other. Initially
+place the first stack before the second. The \(C/4-1\) slots immediately
+before the end are marked. For \(s\) live bits take \(C\) initially to be
+the least power of two strictly greater than \(s+2\). At instruction
+boundaries we maintain
+\[
+                        C/4<s+2<C .                       \tag{3}
+\]
+The two logical rings each have length \(4C\).
+
+\parthead{Executing a row}
+One clock period exchanges one byte. Its outgoing byte must be chosen
+\emph{before} receiving the incoming one. Start by sending a temporary
+end, then send the edited version of the preceding slot. A push fills the
+first hole. A pop erases the first slot of the requested stack, choosing
+the successor by the bit found there. Neither edit changes a mark.
+Update the address on the first edit and set a done bit suppressing all
+further edits and address changes. If no edit occurs, choose the successor
+at the old end (empty pop, jump or self-loop for halt). Flush the actual
+end while consuming the temporary one. Thus every old slot has been
+processed exactly once. A new push precedes all older bits of its stack.
+
+\parthead{Stable compaction}
+Use two temporary ends, keeping a pending output and a held slot.
+Hold the first non-end slot. Compare the held slot with each successive
+non-end slot. Swap their codes only for an occupied slot followed by a
+hole. Independently replace the two marks by their minimum and maximum.
+Queue the left result to send next and hold the right result. Upon
+reading the old end, flush the held slot and the end while removing the
+two temporaries. The separator counts as occupied and stays last among
+the occupied codes.
+
+Repeat while either track changed. Each hole with an occupied predecessor
+passes exactly one such predecessor per sweep. The same reasoning applies
+to zeroes on the mark track. Thus \(O(C)\) sweeps suffice. A clean sweep
+records whether there was a hole and whether any occupied slot was
+unmarked, excluding the end. Grow if no hole remains. Shrink if holes
+remain and all occupied slots are marked. Otherwise (3) holds and the
+next instruction can start, or a halt can be reported.
+
+\sect{Doubling and preparing to halve}\label{sec:grow}
+Write \(s'\) for the number of live bits after the edit. Since
+\(|s'-s|\le1\), growth occurs exactly at \(s'+2=C\) and shrinkage
+at \(s'+2=C/4\). In particular \(C=4\) can never shrink. Replacing
+\(C\) by \(2C\) or \(C/2\), respectively, restores both strict inequalities
+in (3). We show that each change preserves the stacks and gives the
+right number of marks. Run stable compaction again after either change.
+
+\subsection*{Doubling}
+Put \(N=4C\). Lemma~\ref{lem:size} duplicates every physical bit.
+As a polynomial, \(\delta(V)=(1+z)V(z^2)\). Substituting \(1+z\) for
+\(z\) gives the enlarged logical second ring \(zB_*(z^2)\). In the
+first ring \(k=v=0\) at this operation. Removing the new lead zero
+from \(\delta(0\cat U)\) and appending zero gives \(z\,\delta(U\cat 0)\).
+Its logical value is \(z(1+z)A_*(z^2)\). Here the coefficient at the
+old last position of \(A_*\) is zero, so no term is lost.
+
+By (1), the odd positions of the enlarged stream reproduce the old
+stream in order. For each pair of new bytes, read positions 1 and 5
+in each byte. These give the four significant bits of the old slot.
+Positions 3 and 7 in each byte are zero. A two-byte delay suffices to
+emit the recovered slot followed by a hole carrying its mark. For the
+old end emit a marked hole followed by the new end. Flush the last pair
+against the two temporary bytes. The mark count is now
+\(2(C/4-1)+1=2C/4-1\), as required.
+
+\subsection*{Preparing the smaller stream}
+Let \(M=2C\) be the number of bits in a quarter of the old stream.
+From now on write \(e_i=e_i^{(M)}\). At the shrink threshold the last
+quarter contains precisely the live slots, separator and end. Its
+\(C/4-1\) marked slots form a nonempty odd-length run. Retain every
+second mark, starting with the second. This leaves \(C/8-1\) marks
+and in particular an unmarked separator.
+
+Insert raw byte 2 in the last hole before the marked run. This is the
+ordinary representation of an end. With two temporary bytes and one
+held slot the controller sees the first old mark before committing
+the preceding hole. Detect the old end on input and replace it by raw
+byte 6, i.e.\ \tx{00000110}, when flushing. The resulting stream is
+\[
+ Z=0^M\cat0^M\cat e_1\cat D,\qquad A_*=B_*=e_1\cat D.
+\]
+In \(D\) all odd positions vanish except \(M-3\). Its last bit is zero.
+The two extra markers force a weight identity independent of the stack
+contents. Neither marker requires measuring \(M\) with the controller.
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small]
+\foreach \a/\b/\c/\d in {0/{$0^M$}/{00\enspace 00}/ink,1/{$0^M$}/{00\enspace 00}/ink,2/{$e_1$}/{00\enspace 02}/sea,3/{$D$}/{28\enspace 06}/rust}{
+\pgfmathsetmacro{\midp}{3.56*\a+1.72}
+\fill[\d!8] (3.56*\a,0) rectangle +(3.44,1.1);
+\node[\d] at (\midp,.81) {\b};
+\node[\d,font=\ttfamily\small] at (\midp,.31) {\c};}
+\end{tikzpicture}
+\end{center}
+\noindent\caph{Figure 2.} The first possible shrink, \(C=8\), with both
+stacks empty. Each quarter contains two bytes, shown in hexadecimal.
+The separator has raw byte \tx{28} in hex (40 in decimal). The altered
+end has raw byte \tx{06}.
+
+\sect{Halving without losing data}\label{sec:shrink}
+\begin{lemma}[Two filters]
+Starting from the prepared stream, two applications of
+Lemma~\ref{lem:size}, separated by a single traversal of the longer
+ring, halve the capacity and retain both stacks.
+\end{lemma}
+\begin{proof}
+For \(M\) a power of two the subset formula gives
+\[
+ T_{2M}(L\cat R)=(T_M L\oplus T_M R)\cat T_M R .
+\]
+The physical halves of \(U\cat v\) are thus \(Te_1\oplus TD\) and
+\(TD\). The set bits of \(Te_1\) are exactly the even positions.
+Together the two halves contribute \(M/2\) ones at even positions.
+At odd positions only the term \(M-3\) of \(D\) can contribute. This
+index has all bits set except the bit of value two, hence has \(M/4\)
+odd submasks. Both halves contribute those ones, for total weight
+\(M/2+2(M/4)=M\). Replacing the final \(v=0\) by the leading \(k=0\)
+preserves the weight.
+
+Filter \(A\). The result is \(1^M\) and \(B\) is complemented. Hence
+\(k=1\) and
+\[
+       A_*=\one\oplus e_0,\qquad B_*=e_1\cat(D\oplus e_0).
+\]
+For the next \(2M\) exchanges send \(0^M\cat(e_2\oplus e_0)\). By
+Lemma~\ref{lem:exchange} the successive received halves and the shorter
+ring at the ends of the halves are
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+\caph{Part}&\caph{Received \(a\oplus b\)}&\caph{New \(A_*\)}\\
+\midrule
+First & \(\one\oplus e_0\oplus e_1\)&\(e_1\)\\
+Second & \(D\oplus e_0\oplus e_1\)&\(D\oplus e_2\)\\
+\bottomrule
+\end{tabular}
+\end{center}
+The first half has significant values 15 and 14 only. In the second,
+the unmarked separator of value 6 occurs uniquely just before the last
+byte. Thus the controller sends zeroes until this separator, then raw
+byte 5 exactly once. It also receives raw byte 5 on this last exchange
+of bytes, restoring \(k=0\). The last incoming and outgoing bits of
+\(B_*\) are both one, so \(v=0\).
+
+Now \(B_*=0^M\cat(e_2\oplus e_0)\). Both physical halves equal
+\(T(e_2\oplus e_0)\), of weight \(M/2\) since \(Te_0=\one\) and
+\(Te_2\) has weight \(M/2\). Filter \(B\) to \(M\) zeroes. By (1),
+\(Z=(D\oplus e_2)\cat0^M\). The last byte of the first half is again
+raw 2. Send a hole, then copy with one byte of delay through that end,
+flushing it against one hole. The remaining holes now precede the
+payload. Sorting restores the marks.
+\end{proof}
+
+\parthead{Boundary bits}
+The final bit of \(A_*\) equals \(v\). At byte boundaries the incoming
+\(b\) and sent \(r\) at the last bit are zero by padding, including
+the odd positions used after doubling, except for the matching ones
+above. Hence \(v'=b\oplus r=0\). On each actual resize the last received
+and sent bits agree, so \(k'=d\oplus r=0\) as required.
+
+\sect{Fetching one instruction}\label{sec:lookup}
+A circuit with a separate long wire traversal for each bit of every row
+could waste a logarithmic factor in clock length. We instead arrange the
+data so that a comparison is followed by a sequential broadcast.
+Let
+\[
+ b=\max(1,\lceil\log_2 m\rceil),\qquad w=8+3b.
+\]
+Encode each instruction by eight indicator bits (four pushes, two pops,
+jump, halt), then three \(b\)-bit destinations, low bit first. Repeat
+a single destination three times. Use the current address for a halt.
+Order the destinations of a pop by empty, zero, one.
+
+\begin{lemma}[Sequential lookup]\label{lem:look}
+For a control ring of length \(H\) with room for the paired address
+and \(6w\) free positions, a fixed sequence of \(O(mH)\) selections
+fetches the row at any valid address. It preserves the address.
+\end{lemma}
+\begin{proof}
+Allocate \(w\) consecutive groups, each consisting of three pairs
+\(X_i,M_i,R_i\), initially blank. For each row \(r=0,\ldots,m-1\)
+do the following four scans in order.
+
+\parthead{Compare}
+Load the first address bit or its complement with KEEP of index 10
+or 5. Intersect with subsequent literals using index 8 or 4. Pass the
+duplicate positions with index 12. This gives \(a=[\mathrm{PC}=r]\).
+
+\parthead{Broadcast}
+In group \(i\) consider bit \((i-r)\bmod w\) of the constant row.
+For a one, write \(a\) into \(M_i\) with \tx{3eb}, \tx{07f}. For a
+zero pass the blank pair. All intervening positions preserve \(a\).
+All choices of control words are made when compiling \(P\).
+
+\parthead{Combine}
+For each group use DROP of indices \(10,12,6,12\) on \(X_i,M_i\).
+This loads the old value, combines it with the new contribution by
+XOR and clears both pairs. Write the result into \(R_i\) with
+\tx{3eb}, \tx{65d}.
+
+\parthead{Advance}
+Load and erase \(R_i\) with DROP of indices \(10,12\).
+Write into \(X_{i+1\bmod w}\). Perform the wrap last. Each destination
+was cleared during the previous scan.
+
+After \(r\) rows the \(X_i\)'s hold the XOR of the first \(r\) enabled
+contributions, rotated right by \(r\) groups. The other two pairs per
+group are blank. This follows by induction from the column convention
+in the broadcast. Exactly one contribution is enabled. After \(m\) rows
+the offset is known and can be incorporated in the circuit addresses.
+Each scan makes a bounded number of laps, even at the final wrap.
+Every position costs a bounded number of selections by Table~3.
+\end{proof}
+
+\noindent
+The rest of the controller chooses or retains a destination by a constant
+number of \(b\)-bit multiplexers. The slot logic, including all flags,
+two buffers and the tests for markers, has constant size. Thus only
+\(O(b)\) further gates are needed.
+
+\sect{Assembly and decoding}\label{sec:join}
+Choose \(H\) to be the next power of two large enough for the layout
+below. The head starts at position zero. Logical state bits are paired.
+The initial state holds execution mode, a pending end, an empty held slot,
+zero flags, address zero and \(k=t=0\). All other positions are zero.
+Apply \(T_H\) to store this ring. The short blocks start at \(S(0)\).
+
+\begin{center}\small
+\begin{tabular}{@{}rl@{}}
+\toprule
+\caph{Positions}&\caph{Purpose in one period}\\
+\midrule
+0--23 & Eight triples, each an outgoing bit and two blank receivers\\
+24--39 & Sixteen bits of the size operation\\
+40--43 & Parity bit at 42, other positions blank\\
+44--45 & Two copies of the report flag\\
+46 onward & State, address, lookup area and circuit temporaries\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\parthead{From position 0 to 24}
+Fetch the row and compute the eight outgoing bits from the old state.
+Update the parity bit as in (2), store the singles and return to zero.
+Apply Lemma~\ref{lem:exchange} eight times, leaving each triple
+\(0,x,x\). The next circuit recovers the received bits successively using
+\(d=x\oplus k\oplus r\) and \(k'=k\oplus x\). The front bit after eight
+exchanges is the old \(t\) XOR the eight \(x\)'s.
+
+\parthead{From position 24 to 44}
+Compute the slot transition, new state, size bits and report flag.
+In the saved state account for the upcoming size changes to \(k,t\).
+Erase used inputs and scratch pairs, balance the sixteen singles with
+position 42, and return to 24. Finish with \(S(0)\), using
+\(\drop_0\) on a spare blank if necessary. Perform the sixteen size
+words, clear the resulting ones with \(\drop_0\) on a later lap and
+advance to 44. The clearing has even total parity effect. All movements
+between operations use \(\keep_{12}\).
+
+\parthead{The test}
+Set the flag precisely on accepting a clean, correctly sized stream
+with a halt at the current address. Load its first copy with
+\(\keep_{10}\), toggling earlier blocks once. Issue digit \tx{2} without
+\(\R\), selecting the second and fourth short blocks. Their combined
+parity is the flag. This is the unguarded test of Lemma~\ref{lem:clock}.
+On one, the data are restored and the following inactive tick reports.
+On zero the four short words immediately after the test are
+\((1,0,1,1)\). Digit \tx{a} without \(\R\) selects just the second,
+restoring \(S(0)\) with \(q=0\).
+The remaining \(H-45\) passes of index 12 restore the data and the head.
+
+\parthead{Reading the report}
+After \tx{L X}, read the first letters of successive pairs. Split
+\tx{sA} runs at \tx{sP} cells. Runs 3, 4 and 5, numbered from zero,
+are \(k\cat U,(v),B\). Recover (1) by applying \(T\), then read the
+two stacks as in Section~\ref{sec:slots}. Reject malformed pairs, lengths
+or slot layouts with \(\bot\). These finite tests need no source program. More explicitly, require
+eleven nonempty runs, a singleton \(v\), equal power-of-two ring
+lengths and a canonical stream with zero padding. In each clock pair
+require the matching \tx{xP} suffix and in each block pair the
+corresponding \tx{xA} or \tx{xB} suffix.
+
+\sect{Correctness and resource bounds}\label{sec:proof}
+\begin{proof}[Proof of Theorem~\ref{th:upper}]
+Encode the canonical slots by (1), the state by Section~\ref{sec:join}
+and the repeating selections by Lemma~\ref{lem:clock}. Interleave
+them using the input convention of Section~\ref{sec:rules}.
+All lengths and words are effectively determined.
+
+At an execution boundary the stream represents the source stacks,
+the paired address gives the current instruction and the pending byte
+is an end. The control ring is aligned and the stored copies of \(k,t\)
+are correct. Equation (2) ensures that lookup, Boolean evaluation and
+addressing cause no unintended change at an interface. Lemmas
+\ref{lem:exchange} and~\ref{lem:size} then give precisely the byte and
+size operations of Sections~\ref{sec:slots}--\ref{sec:shrink}.
+Compaction and at most one capacity change finish in finitely many
+periods. The induction invariant follows with the successor address
+and edited stacks. An initial halt merely scans unchanged stacks.
+
+On a continuing computation every test gives zero. All other active
+ticks capable of leaving \(h=1\) are followed by a reset. Blocks remain
+nonempty and the clock ensures that each working pass has a pair.
+Thus no false report or premature stop is possible. On halt the flag
+gives one exactly at the completed boundary. The decoder returns the
+two stacks there. Section~\ref{sec:block} proves uniqueness and the
+subsequent halt at \(\letter E\).
+
+\parthead{Size of the fixed part}
+The ring needs \(H=O(b)\) positions even with a fresh pair for each
+gate. Lemma~\ref{lem:look} costs \(O(mH)\) selections. The remaining
+\(O(b)\) addressed operations each cost \(O(H)\), including rotations.
+Consequently \(K=O(mb+b^2)=O(D(m))\). Neither \(H\) nor \(K\)
+depends on stack contents or lengths.
+
+\parthead{All intermediate words}
+Counting the header, three front bits, two large blocks, the separate
+bit, the ring and four short blocks gives initial length
+\[
+                    2(K+H+8C+9).
+\]
+By (3), \(C<4(s+2)\). The two large blocks have combined length
+\(O(C)\) throughout, even between filters. The short blocks have
+bounded length by the finite control words. In form \(W\) the clock
+costs at most \(3K\) letters and every block bit costs two. A pass on
+\(r\) letters increases length by at most \(2\lceil r/2\rceil\) even
+partway through. At most four passes separate working forms. The same
+order covers initialization, reporting and erasure. This proves both
+space estimates.
+\end{proof}
+
+\parthead{Why a second compiler is harmless}
+For a particular program any equivalent fixed schedule can be used
+when its \(K+H\) is smaller. This choice can be made before seeing
+any data. The estimates above use the uniform lookup throughout.
+
+\parthead{Time and integer data}
+There are \(O(C)\) sweeps of \(O(C)\) bytes per instruction. Each byte
+costs at most \(K\) ticks of \(O(K+H+C)\) tag steps, giving
+\(O_P((s+1)^3)\) steps at fixed \(P\). For ordinary binary inputs \(x,y\)
+the initial data cost is \(O(1+\log_2(x+1)+\log_2(y+1))\).
+Later space depends on how much data the program creates.
+
+\sect{Counting distinct results}\label{sec:count}
+\begin{proof}[Proof of Theorem~\ref{th:lower}]
+Let \(k\ge1\), \(N=2^k\). For each function
+\(f:\{0,\ldots,N-1\}\to\{0,1\}^k\) we construct a program that
+prepends a table to an arbitrary \(n\)-bit word \(u\) on stack \(A\).
+Stack \(B\) starts empty. Begin by pushing \(k\) zeroes on \(A\) as a
+binary counter with the high bit on top.
+
+\parthead{Dispatch}
+A full binary tree pops the \(k\) counter bits from \(A\). Each
+internal node uses one pop and two alternative pushes to save the bit
+on \(B\). At the bottom, the push for index \(i\) points directly to
+the writer for \(f(i)\). Stack \(B\) now has the low bit on top.
+Unreachable empty branches can have any valid destination.
+
+\parthead{Shared writers}
+Provide a row for every nonempty binary word of length at most \(k\).
+The row for \(wd\) pushes the last bit \(d\) onto \(A\) and transfers
+to the row for \(w\), using the increment entry for the empty word.
+The result above \(u\) is in the specified order.
+
+\parthead{Increment}
+Pop the saved counter from \(B\), low bit first, with initial carry
+one. For each position and each of two carry states use a pop and
+two alternative pushes onto \(A\). On bit \(d\) with carry \(c\), push
+\(d\oplus c\) and continue with carry \(dc\). The high bit is again
+on top. If there is no overflow, return to the root. Otherwise remove
+the \(k\) wrapped zeroes and halt.
+
+\begin{center}\small
+\begin{tabular}{@{}ccccc@{}}
+\toprule
+\caph{Tree}&\caph{Writers}&\caph{Increment}&\caph{Setup and cleanup}&\caph{Halt}\\
+\midrule
+\(3(N-1)\)&\(\sum_{j=1}^k2^j=2N-2\)&\(6k\)&\(2k\)&\(1\)\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The total is \(5N-4+8k\) rows, counting even unused carry cases.
+The final stacks are
+\[
+             \big(f(N-1)\cat f(N-2)\cat\cdots\cat f(0)\cat u,\ 
+                      \varepsilon\big).
+\]
+At fixed \(k,n\), splitting the first \(kN\) bits into equal pieces
+recovers \(f\), and the suffix recovers \(u\). These \(2^{kN+n}\)
+answers require distinct starting words. If the maximum length is \(L\),
+\[
+ 2^{kN+n}\le\sum_{i=0}^L q^i < q^{L+1},
+ \qquad L\ge\frac{kN+n}{\log_2 q}-1 .
+\]
+For \(m\ge14\) take the largest \(k\) with \(5\cdot 2^k-4+8k\le m\).
+Then \(N=\Theta(m)\) and \(k=\Theta(\log m)\), uniformly in \(n\).
+This proves the bound, including the case \(n=0\).
+\end{proof}
+\parthead{A small count}
+For \(k=2\) the construction uses 32 rows. There are four independently
+chosen two-bit outputs. With \(n=3\) there are \(4^4\cdot 2^3=2{,}048\)
+distinct answers. A two-letter target needs some word of at least
+eleven letters, since there are only \(2^{11}-1\) shorter words.
+
+\noindent
+Together the theorems give worst-case initial length
+\(\Theta(m\log_2(m+1)+n)\). Even an encoder that could precompute
+all terminating answers in this family would face the same counting
+argument.
+
+\sect{Two reproducible runs}\label{sec:examples}
+The asymptotic construction makes no attempt to minimize \(K\).
+For the next two examples the compiler specializes the row lookup to
+a Boolean circuit, reuses temporary pairs and packs selection pulses
+more densely. The production table is unchanged. In both runs
+\(H=128\) and \(K=2^{21}\). The clock alone occupies \(4{,}194{,}304\)
+letters of the input. The constants are substantial.
+
+\subsection*{Addition}
+Use \(A\) for the interleaved low-to-high digits of two nonnegative
+integers of equal padded width. Let \(B\) start empty. In the table,
+\(A?\) and \(B?\) denote a pop with destinations in empty, zero, one
+order. The notation \(B{+}d\) pushes \(d\) onto \(B\), and similarly
+for \(A\). Each list gives row numbers.
+\begin{center}\small
+\begin{tabular}{@{}rcl@{\quad}rcl@{\quad}rcl@{}}
+\toprule
+\caph{Row}&\caph{Op}&\caph{Next}&\caph{Row}&\caph{Op}&\caph{Next}&\caph{Row}&\caph{Op}&\caph{Next}\\
+\midrule
+0&\(A?\)&10, 2, 3&5&\(A?\)&10, 8, 9&10&\(B?\)&14, 12, 13\\
+1&\(A?\)&11, 4, 5&6&\(B{+}0\)&0&11&\(B{+}1\)&10\\
+2&\(A?\)&10, 6, 7&7&\(B{+}1\)&0&12&\(A{+}0\)&10\\
+3&\(A?\)&10, 7, 8&8&\(B{+}0\)&1&13&\(A{+}1\)&10\\
+4&\(A?\)&10, 7, 8&9&\(B{+}1\)&1&14&halt&\\
+\bottomrule
+\end{tabular}
+\end{center}
+Rows 0 and 1 represent the carry. Rows 2--5 read the second bit.
+Rows 6--9 push the low bit of the sum and choose the next carry.
+Row 11 emits a final carry. Rows 10, 12 and 13 transfer the result
+back to \(A\), low bit first.
+
+For \(2+3\) the input is \(A=\tx{0111}\). The two pairs are
+\((0,1),(1,1)\). They emit 1 and 0, followed by a carry of 1.
+At the report the slot values are
+\[
+           0,\quad0,\quad0,\quad3,\quad2,\quad3,\quad14,\quad1 .
+\]
+The marked separator is 14. The data codes \(3,2,3\) give
+\((\tx{101},\varepsilon)\), of numerical value five on \(A\).
+The final singleton is the same as on every other halting run.
+
+\subsection*{A round trip in capacity}
+Starting empty, push zero and then one onto \(A\), pop twice
+regardless of the bits returned and halt. The successive capacities at
+completed edits are \(4,8,8,4\), with initial capacity 4. The final
+slots are \(0,0,6,1\).
+
+\begin{center}\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+\caph{Run}&\caph{Input letters}&\caph{Periods entered}&\caph{Ticks to report}&\caph{Report letters}\\
+\midrule
+Addition&4,194,706&395&828,303,330&4,194,708\\
+Round trip&4,194,642&139&291,163,145&4,194,644\\
+\bottomrule
+\end{tabular}
+\end{center}
+\noindent
+The last period ends early. A tick is a sequence of passes, each of
+which performs many individual pair deletions.
+
+\sect{Checks and limitations}\label{sec:checks}
+\parthead{Local identities}
+The supplementary checker \tx{certcheck.py} compares the production,
+control, size and addition tables with the code. It builds a small physical
+clock for a requested selection. It carries out every tag step of four
+passes and compares the reconstructed blocks, header and shifted clock
+with their expected values. The tests include the 128 KEEP and DROP
+cases, both kinds of paired writes, the report test and 1,008 examples
+of the sixteen-position size operation with four-bit large blocks.
+The proof for arbitrary lengths is in Section~\ref{sec:size}.
+
+\parthead{Program schedules}
+The companion directory \tx{rotor} contains the numbered production
+table, a reference slot controller, two compilers and the test scripts.
+The command \tx{python3 uniform.py} checks a full scheduled period
+symbolically for the one-row halt and the two programs of
+Section~\ref{sec:examples}, restricted to valid addresses. For the
+specialized addition schedule the decision diagram comparison in
+\tx{equivalence.py} covers \(2^{31}\) assignments of the state, auxiliary
+bits and received byte. These checks cover the controller interface.
+The two-stack invariant and the behavior over unbounded runs require
+the mathematical argument.
+
+\parthead{Large examples}
+Running \tx{bash run.sh} in \tx{rotor} rebuilds the sample inputs,
+reconstructs the clock selections from the words and checks the
+reports. The simulator accelerates the trajectory up to the report
+by the pass identities. It runs again without the compiler's plan.
+Starting at the reports, the erasure check uses literal pair deletions
+and the table. Running \tx{python3 certcheck.py} with a frame file as argument
+decodes it without a program. The two erasures take exactly \(4{,}194{,}708\) and
+\(4{,}194{,}644\) steps. The accelerator limits large data blocks to
+64 bits each and runs to 2,000 periods at most. These are test limits.
+
+\parthead{Scope}
+The next section describes the Lean proofs and their scope.
+The manuscript has not undergone independent review.
+The gap between a small alphabet and a small clock in absolute terms
+remains substantial. A useful next comparison would fix the program
+and vary the number of letters required by its schedule.
+
+\parthead{Contributions}
+OpenAI ChatGPT and Codex did most of the research work, including the
+construction, mathematical arguments, Lean proofs, implementation, tests and
+preparation of the manuscript, under the direction of Nikita Miropolskiy.
+
+\sect{Code and formal verification}
+\parthead{Reproduction}
+The \href{https://github.com/nikat/ai-math-results/tree/565adda01a020638b0099c8e2f10af8432be14a4/results/2-tag}{proof sources and experiments} are in
+\tx{results/2-tag} at commit
+\par\smallskip\noindent{\small\tx{565adda01a020638b0099c8e2f10af8432be14a4}}.\par
+From that directory, use Lean 4.37.1 and its standard library:
+\begin{verbatim}
+lake build SerialTag32
+LEAN_NUM_THREADS=2 lake env leanchecker --verbose SerialTag32
+\end{verbatim}
+The file \tx{lean/SerialTag32.lean} imports the development and prints
+the axioms of the principal results. The names below are relative to
+the namespace \tx{SerialTag32}.
+
+\parthead{Theorem~\ref{th:upper}}
+For every nonempty numbered program and all pairs of bit strings,
+\tx{Compact.upper} proves correctness and both space bounds for one
+encoder, \tx{Compact.input}. The table has 32 distinct letters.
+The lemma \tx{Compact.table\_ids} compares the productions with the
+transcribed list of numeric rows. The theorem \tx{Compact.universal}
+states the unique report, later halt at \(\letter{E}\), and silent
+divergence properties. The source is the two-stack language of
+Section~\ref{sec:model}. The standard tape simulation there is external
+to the formalization.
+
+\parthead{Space}
+Write \(D_0(m)=m\lfloor\log_2(m+1)\rfloor\). Lean gives the bounds
+\(2\cdot10^{27}(D_0(m)+n)\) initially and
+\(2\cdot10^{150}(D_0(m)+s)\) during an instruction, including intermediate
+deletions. These are conservative constants. The clock and control
+terms in \tx{Compact.exact\_length} depend only on the program.
+For \(m\ge1\), \(D(m)/2\le D_0(m)\le D(m)\).
+
+\parthead{Theorem~\ref{th:lower}}
+For \(m\ge1024\) and every \(n\ge0\), \tx{Lower.witness} exhibits an
+instance of at most \(m\) rows and exactly \(n\) input bits whose
+encoded length \(L\) satisfies \(D_0(m)+n\le384qL\).
+It suffices that each initial word determine at most one answer and
+that terminating computations give the right answer.
+The theorem \tx{Compact.optimal} combines this bound at \(q=32\)
+with the upper bound.
+
+\parthead{Instruction lookup}
+The formal proof uses the same productions, marked slots and resizing
+controller. In place of the rotating scan in Section~\ref{sec:lookup},
+the Lean compiler tabulates a transition on the address and 43 other
+bits. Distinct keys let the matching row write into a blank destination.
+This gives another schedule for the existence theorem. The sizes and
+timings of the experimental schedules in Section~\ref{sec:examples}
+remain separate finite checks.
+
+\begingroup\small
+\begin{thebibliography}{4}
+\setlength\itemsep{3pt}
+\bibitem{cm} J. Cocke and M. Minsky.
+Universality of Tag Systems with \(P=2\).
+\emph{J. ACM} 11(1), 15--20 (1964).
+\href{https://doi.org/10.1145/321203.321206}{doi:10.1145/321203.321206}.
+\bibitem{wn} D. Woods and T. Neary.
+On the time complexity of 2-tag systems and small universal Turing machines.
+\emph{FOCS}, 439--448 (2006).
+\href{https://doi.org/10.1109/FOCS.2006.58}{doi:10.1109/FOCS.2006.58}.
+\href{https://arxiv.org/abs/cs/0612089}{arXiv:cs/0612089}.
+\bibitem{neary} T. Neary.
+\emph{Small Universal Turing Machines}. PhD thesis, National University
+of Ireland, Maynooth (2008).
+\href{https://justine.lol/sectorlisp2/tneary_Thesis.pdf\#page=92}{Section 5.3}.
+\bibitem{tag7} N. Miropolskiy.
+Seven symbols suffice for universal 2-tag evaluation with natural halting.
+\href{https://hexagonmath.org/abs/2612.08563v4}{Hexagon 2612.08563v4} (2026).
+\href{https://doi.org/10.5281/zenodo.25691391}{doi:10.5281/zenodo.25691391}.
+\end{thebibliography}
+\endgroup
+\end{document}
