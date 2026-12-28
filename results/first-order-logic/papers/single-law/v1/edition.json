@@ -48,6 +48,16 @@
       "name": "Zenodo",
       "id": "10.5281/zenodo.25718184",
       "url": "https://doi.org/10.5281/zenodo.25718184"
+    },
+    {
+      "name": "Hexagon",
+      "id": "2612.10366v1",
+      "url": "https://hexagonmath.org/abs/2612.10366v1"
+    },
+    {
+      "name": "aiXiv",
+      "id": "2612.11776v1",
+      "url": "https://aixiv.online/abs/2612.11776v1"
     }
   ],
   "ai_contribution": "OpenAI ChatGPT and Codex did most of the research work, including the construction, proofs, formalization and drafting. Nikita Miropolskiy proposed the optimization problem and the hexagon test and directed the work.",

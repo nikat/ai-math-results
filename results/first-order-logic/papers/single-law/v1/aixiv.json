@@ -1,0 +1,17 @@
+{
+  "title": "One law of minimum size for first-order logic with equality",
+  "authors": "Nikita Miropolskiy",
+  "abstract": "With the structural identities of Peirce's existential graphs fixed, one reversible law generates first-order equivalence with equality over nonempty domains. We prove that its size, eleven, is the least total size of any finite basis in Hart's first-order search class. Three propositional tests force at least nine predicate occurrences and negations in all, even when different laws fail different tests. Equality and quantification each contribute at least one more. Lean verifies the reduction to Hart's five laws and the lower bound.",
+  "license": "CC BY 4.0",
+  "repo_url": "https://github.com/nikat/ai-math-results",
+  "lean_theorems": "HartBasis.Schema.optimal",
+  "primary_category": "math.LO",
+  "msc_class": "03B10",
+  "comments": "6 pages. One reversible law attains the minimum total size of 11 in Hart's first-order search class. Lean verifies the reduction to the five laws and the lower bound.",
+  "ai_contribution": "ai-discovered",
+  "ai_models": "OpenAI ChatGPT, OpenAI Codex",
+  "verification_notes": "Lean 4.37.1 checks the singleton construction and minimality for finite families with at most two predicate slots per law. Python independently regenerates the 76 table entries. The translation of notation, choice of equality forests and use of Hart's Theorem 9 for semantic completeness are external to Lean. No part was checked and understood by a human. In results/first-order-logic at the cited revision, run `make check` and `make replay`. The main theorem is `HartBasis.Schema.optimal`. Proof and scripts: https://github.com/nikat/ai-math-results/tree/dba4d097fe0f2e8f34f882c5f166908571807919/results/first-order-logic",
+  "process_summary": "file:research-summary.md",
+  "source": "main.tex",
+  "pdf": "main.pdf"
+}
