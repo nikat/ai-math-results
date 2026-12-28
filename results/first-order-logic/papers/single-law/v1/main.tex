@@ -1,0 +1,437 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,top=23mm,bottom=24mm,headheight=14pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,microtype,xcolor,fancyhdr,hyperref}
+\definecolor{ink}{HTML}{132F49}
+\definecolor{accent}{HTML}{006656}
+\hypersetup{pdftitle={One law of minimum size for first-order logic with equality},
+ pdfauthor={Nikita Miropolskiy},
+ pdfsubject={Equational bases modulo the structure of existential graphs},
+ hypertexnames=false,colorlinks=true,linkcolor=accent,urlcolor=accent,citecolor=accent}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{ink} FIRST-ORDER LOGIC WITH EQUALITY}
+\fancyhead[R]{\small\sffamily\color{accent} Nikita Miropolskiy}
+\fancyfoot[L]{\small\sffamily\color{ink} One law of minimum size}
+\fancyfoot[R]{\small\sffamily\color{ink}\thepage}
+\renewcommand{\headrulewidth}{.35pt}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}
+\setlength{\emergencystretch}{2em}
+\linespread{1.05}\raggedbottom
+\newcommand{\sect}[1]{\par\medskip{\large\bfseries\color{accent}#1\par}}
+\newcommand{\lead}[1]{\textbf{\color{ink}#1.}}
+\newcommand{\law}{\mathrel{\Longleftrightarrow}}
+\newcommand{\eqd}{\mathrel{\sim}}
+\newcommand{\hex}{O_6}
+\newcommand{\ttid}[1]{\texttt{#1}}
+\begin{document}
+\thispagestyle{empty}
+{\small\sffamily\color{accent} MATHEMATICAL LOGIC \hfill 28 December 2026\par}
+{\color{accent}\rule{\linewidth}{.7pt}\par}
+\medskip
+{\fontsize{23}{27}\selectfont\bfseries\color{ink}
+One law of minimum size for\\
+first-order logic with equality\par}
+\medskip
+{\large Nikita Miropolskiy\par}
+{\small\href{https://orcid.org/0009-0002-7493-5514}{ORCID 0009-0002-7493-5514}\par}
+\bigskip
+\lead{Abstract}
+With the structural identities of Peirce's existential graphs fixed,
+one reversible law generates first-order equivalence with equality over
+nonempty domains. We prove that its size, eleven, is the least
+\emph{total} size of any finite basis in Hart's first-order search class.
+Three propositional tests force at least nine predicate occurrences and
+negations in all, even when different laws fail different tests.
+Equality and quantification each contribute at least one more.
+Lean verifies the reduction to Hart's five laws and the lower bound.
+
+\sect{1. The minimum}
+Hart~\cite{hart} gives five independent laws for rewriting first-order
+formulas modulo structural identity. Independence says that deleting any
+one of those laws destroys completeness. It leaves open how much can be
+saved by changing the laws together. For Boolean algebra, McCune et
+al.~\cite{boolean} studied how short a single axiom can be. Here the
+language also has binding and equality, and the graph representation
+already supplies structural identities.
+
+\lead{Theorem 1}
+With the structural rules (S1)--(S4) and the schema conventions in
+Section~2, a complete basis consists of the single law
+\begin{equation}
+\color{ink}
+ x\ \law\ \exists u\,\Big[
+ \neg\neg x\ \land\
+ \neg\big((a=b)\land Y(a,a)\land\neg(x\land Y(b,u))\big)\Big].
+ \tag{L}\label{lawL}
+\end{equation}
+Every finite basis $\mathcal B$ in this class satisfies
+\[
+         \sum_{R\in\mathcal B} s(R)\ \ge\ 11
+         \ =\ s(\mathrm{L}).
+\]
+Thus \eqref{lawL} minimizes both the number of laws and their total size.
+
+Here $x$ is a formula, $Y$ is a binary formula abstraction, and $u$ is
+fresh. To see validity, suppose $x$ holds and choose $u=a$. If $a=b$,
+the two occurrences of $Y$ agree. If $a\ne b$, the equality already
+fails. Conversely the first conjunct yields $x$ by ordinary semantics.
+Section~3 derives double negation from the equation itself.
+
+\lead{The count}
+The size $s(R)$ counts predicate occurrences, negations, existential
+binders and independent equality edges on both sides of $R$, as in
+\cite[\S5.2]{hart}. In \eqref{lawL} there are three copies of $x$ and two of $Y$.
+The complete count is
+\[
+  \underbrace{5}_{\text{slot occurrences}}\quad+\quad
+  \underbrace{4}_{\text{negations}}\quad+\quad
+  \underbrace{1}_{\text{binder}}\quad+\quad
+  \underbrace{1}_{\text{equality}}=11.
+\]
+For comparison, Hart's five laws in the order (dn), (dt), (an), (sub),
+(ei) have total size \mbox{$4+7+3+4+4=22$}. The measure concerns the size of the basis. It makes no prediction about proof lengths.
+
+\newpage
+\sect{2. The calculus and the construction}
+
+Use relational signatures and nonempty domains. The formula constructors
+are $\top$, relation atoms, equality of variables, $\land$, $\neg$ and
+$\exists$. Write $1=\top$, $nx=\neg x$, $0=n1$ and $xy=x\land y$.
+Write $\eqd$ for the least congruence containing the structural identities
+and all instances of the proposed laws. Thus replacements work in both
+directions, under a negation or binder as well as in a product.
+
+\lead{Structural identities}
+We use the following structural identifications
+\cite[Definition 2]{hart}.
+\begin{itemize}
+\setlength{\itemsep}{1pt}
+\item[(S1)] Conjunction is associative and commutative with unit $1$.
+\item[(S2)] Rename bound variables without capture.
+\item[(S3)] Exchange adjacent existential binders and move a factor
+independent of $u$ across $\exists u$.
+\item[(S4)] An equality network at one node is determined by the partition
+it generates. Reflexive edges disappear, edges may be reversed or
+duplicated, and $(a=b)(b=c)$ may be replaced by $(a=b)(a=c)$.
+\end{itemize}
+After pushing each binder to the root of its conjunction by (S3), a node
+is the outermost conjunction or a conjunction inside a negation. Represent
+each equality class of $r$ variables there by a spanning tree with $r-1$
+edges. This gives Hart's equality cost. Conjunction, $1$ and argument
+positions cost zero. In particular $x^2$ denotes two occurrences.
+
+\lead{Laws and instances}
+Each law uses at most two predicate slots, each with a fixed arity
+of at most two, and at most two free object parameters. Apart from
+equalities, its atoms are applications of those slots. The parameters may receive the same
+variable. Substitute arbitrary formulas for the slots, with their designated
+arguments replaced simultaneously and without capture. An abstraction may
+ignore either argument and have extra fixed free variables. Rename the
+law's bound variables away from these variables before substitution.
+We use the unrestricted convention of \cite[Definition 4]{hart}, including
+the supply of parameters in rewrites of sentences.
+
+A basis must be sound and generate every valid equivalence of concrete
+formulas uniformly over relational signatures. By \cite[Theorem 9]{hart}
+it suffices to derive every instance of the following five laws.
+\[
+\begin{array}{rl@{\qquad}rl}
+(\mathrm{dn}) & nnx\eqd x &(\mathrm{sub}) & (a=b)F(a)\eqd(a=b)F(b)\\
+(\mathrm{dt}) & x\,n(xy)\eqd x\,ny &(\mathrm{ei}) &
+ F(a)(\exists u\,F(u))\eqd F(a)\\
+(\mathrm{an}) & 0x\eqd0 &&
+\end{array}
+\]
+
+\lead{How the law is built}
+In our notation entry 7 of Hart's propositional table
+\cite[\S5.1]{hart} is $x\eqd x\,n(y\,n(xy))$. Hart pairs this equation
+with double negation. We replace its first factor on the right by $nnx$.
+Then we split the two occurrences of $y$ into $(a=b)Y(a,a)$ and $Y(b,u)$
+and bind $u$. This gives \eqref{lawL}. The next step explains why these
+changes allow us to recover both the Boolean and the first-order laws.
+
+\newpage
+\sect{3. Deriving the five laws}
+
+\lead{Recovering the unit}
+Put $t=\exists u\,1$, $f(x)=nnx$ and $d=f(1)=n0$. In \eqref{lawL} set
+$b=a$ and $Y(s,v)=y$ independent of both slots. Use (S4) and pull the
+whole product out of the binder by (S3), leaving $t$. Then put $y=1$.
+\begin{align}
+ x&\eqd t f(x)\,n(y\,n(xy)),\label{base}\\
+ x&\eqd t f(x)^2.\label{sq}
+\end{align}
+If $nx\eqd nx'$, applying $n$ gives $f(x)\eqd f(x')$, so
+\[
+ x\eqd t f(x)^2\eqd t f(x)f(x')\eqd t f(x')^2\eqd x'.
+\]
+Thus an outer negation can be cancelled before double negation is known.
+
+At $x=1$ equations \eqref{base} and \eqref{sq} give
+$1\eqd td\,n(y\,ny)$ and $1\eqd td^2$. Multiply the former by $d$ and
+use the latter. This gives $n(y\,ny)\eqd d=n0$, hence
+\begin{equation}
+ y\,ny\eqd0 . \label{contra}
+\end{equation}
+In particular $d\,nd\eqd0$ and $0d\eqd0$. Now
+\[
+ nd\eqd td^2\,nd\eqd td\,0\eqd td^2\,0\eqd0=n1.
+\]
+Cancel the outer negation to obtain $d\eqd1$. Then $t\eqd td^2\eqd1$,
+so (S3) now removes vacuous binders.
+
+\lead{Annihilation and double negation}
+By \eqref{sq}, $x\eqd f(x)^2$. Since $nx\,f(x)\eqd0$ by
+\eqref{contra}, we have
+\[
+ 0 f(x)\eqd nx\,f(x)^2\eqd nx\,x\eqd0,\qquad
+ 0x\eqd0 f(x)^2\eqd0 f(x)\eqd0.
+\]
+This is (an). Put $y=0$ in \eqref{base}. Annihilation gives
+$x\eqd f(x)\,n0\eqd f(x)$, proving (dn).
+
+\lead{Deiteration}
+When $vw\eqd0$, equation \eqref{base} now gives
+$v\eqd v\,n(w\,n(vw))\eqd v\,nw$. Put $p=x\,n(xy)$ and $q=x\,ny$.
+Then $py\eqd0$ and $qxy\eqd x^2(y\,ny)\eqd0$. Applying the implication
+twice yields
+\[
+ x\,n(xy)=p\eqd p\,ny=q\,n(xy)\eqd q=x\,ny.
+\]
+This is (dt). Consequently $x\,n(x\,ny)\eqd xy$ by (dn).
+
+\lead{The first-order laws}
+Put $A=(a=b)Y(a,a)$ and $B(u)=Y(b,u)$. Law \eqref{lawL} at $x=1$
+gives $1\eqd\exists u\,n(A\,nB(u))$. Since $u$ is fresh for $A$,
+\[
+ A\eqd A(\exists u\,n(A\,nB(u)))\eqd
+ \exists u\,[A\,n(A\,nB(u))]\eqd\exists u\,[A B(u)]
+ \eqd A(\exists u\,B(u)).
+\]
+Taking $b=a$ and $Y(s,v)=F(v)$ gives (ei). Taking $Y(s,v)=F(s)$ gives
+$(a=b)F(a)\eqd(a=b)F(a)F(b)$ by vacuous quantification. Exchange $a,b$
+with $F$ fixed. The two products agree by (S1) and (S4), proving (sub).
+
+\newpage
+\sect{4. Tests for a complete basis}
+
+Fix any finite basis $\mathcal B$. In each test we change the
+interpretation of some symbols while preserving every structural
+identity. If all instances of every law preserve the new evaluation,
+then so does every derivation. A single valid equivalence that fails
+in this interpretation therefore forces some law to fail the test.
+
+\lead{A binder and an equality}
+Use the two changes of interpretation from Hart's independence
+argument~\cite[\S4.4]{hart}. First interpret every existential as false.
+All structural moves still preserve truth, including (S3), since both
+sides of a scope change are false. Every sound schema without a binder
+survives. Indeed, for fixed parameters each substituted formula still
+defines an ordinary relation on its arguments. Yet $\exists u\,1\eqd1$
+fails. Thus at least one law in $\mathcal B$ contains a binder.
+
+Next use ordinary existence on two points but interpret equality as the
+total relation. The structural moves are valid, and the same argument
+preserves every equality-free law. Substitution fails for a predicate
+holding at just one point. Hence $\mathcal B$ needs at least one equality edge
+after the structural reductions of Section~2. This edge and the binder
+may occur in different laws.
+
+\lead{Projection}
+Erase binders, replace equalities by $1$ and replace each predicate
+slot by a propositional variable, forgetting its arguments. The projection
+of each law $R$ is a Boolean identity, as seen on a one-element domain.
+Write $w(R)$ for its projected cost, counting only variable occurrences
+and negations. The first two tests give
+\begin{equation}
+ \sum_{R\in\mathcal B}s(R)\ \ge\
+  \sum_{R\in\mathcal B}w(R) + 2 . \label{overhead}
+\end{equation}
+
+To test such an identity use a commutative monoid with unit $1$ and a unary
+operation $n$. Assign one element to each concrete relation symbol,
+regardless of arguments. Treat equality as $1$ and each binder as the
+identity. Every structural move preserves this evaluation. In particular
+a change of arguments in a substituted formula leaves its value unchanged.
+Hence each inserted formula supplies one fixed value for its slot in
+the projection. If a projected law holds under all assignments, every
+instance preserves the evaluation. We may choose a signature with
+enough independent relation symbols.
+
+\lead{Three tests}
+The first algebra is the hexagon $\hex$ with chains
+\[
+        0<p<q<1,\qquad 0<nq<np<1 .
+\]
+Elements interior to different chains are incomparable. Use meet for
+multiplication and the order-reversing involution indicated by the names,
+with $n0=1$ and $n1=0$. The other two algebras have the usual meet on
+$\{0,1\}$. In each case a valid Boolean equation fails.
+\[
+\renewcommand{\arraystretch}{1.27}
+\begin{array}{l|l|l|c}
+\text{Test} &\text{Equation}&\text{Assignment}&\text{Values}\\ \hline
+\hex & x\,n(x\,ny)=xy & x=q,\ y=p & q,\ p\\
+I\quad(nz=z)&(n1)x=n1&x=0&0,\ 1\\
+C\quad(nz=1)& nnx=x & x=0&1,\ 0
+\end{array}
+\]
+For each of $\hex$, $I$ and $C$, some law in $\mathcal B$ must have a
+projection that fails there. Different laws may witness different failures.
+
+\lead{Two necessary negations}
+A Boolean identity failing any of these tests has at least two negations.
+With no negations the variable supports agree, so the identity holds
+in every meet semilattice with top. Exactly one negation is impossible
+by setting all variables to $1$ in the Boolean algebra.
+
+\newpage
+\sect{5. The propositional bound}
+
+\lead{Lemma 2}
+Every Boolean identity with at most four variable occurrences across its
+two sides holds in $\hex$, regardless of how many negations occur.
+
+\begin{proof}
+Identifying $p$ with $q$ and $np$ with $nq$ gives a homomorphism onto
+the four-element Boolean algebra. The fibres of $0$ and $1$ are singletons.
+Thus a term denoting a Boolean constant has that same value in $\hex$.
+
+For a nonconstant identity push negations to the leaves using De Morgan's
+laws and involution, and simplify constants. These operations are valid
+in $\hex$ and do not increase the number of leaves. With at most two
+literals on each side, simplify repeated or complementary pairs. What
+remains is a literal or a meet or join of literals on distinct variables.
+Its Boolean table determines the operation and the signed variables up
+to order.
+
+The only remaining split is three literals against one. By duality write
+$L\land T=K$ with $K,L$ literals and $T$ a two-literal expression.
+The Boolean implication $K\Rightarrow L$ forces $K=L$. Then $T$ is true
+whenever $K$ is true. A meet of two literals must therefore reduce to
+$K$. A join is either a complementary pair or contains $K$. In all cases
+the identity follows by absorption in $\hex$.
+\end{proof}
+
+\lead{Lemma 3}
+A Boolean identity of cost at most eight which fails in $\hex$ holds in
+at least one of $I,C$.
+
+\begin{proof}
+Lemma 2 forces at least five occurrences, leaving at most three negations.
+At least two negations occur by Section~4.
+The common Boolean function is nonconstant by the quotient argument.
+
+If both sides contain negation, none is nested. A nested pair opposite a
+single negation would disagree at all ones. Each side is a positive
+product times negated positive products. Its positive support is the
+least satisfying set of true variables, since all other variables can
+be turned off in a satisfying assignment. The supports agree, so $C$
+validates the identity.
+
+Otherwise the all-ones assignment leaves just two shapes, with capitals
+denoting possibly empty products or their supports,
+\[
+             A\,n(B\,nC_1)=E,\qquad
+             A\,n(B\,nC_1\,nC_2)=E.
+\]
+In either case $A\subseteq E$. Equality of supports gives the test $C$.
+If the inclusion is strict, setting exactly $A$ true forces $B\subseteq A$.
+The first shape now gives $E=A\cup C_1$ in Boolean logic, so $I$ works.
+
+In the second shape the Boolean left side is $A(C_1\lor C_2)$. Thus
+$A\cup C_1=E\subseteq A\cup C_2$ after a possible exchange. Indeed each
+union contains $E$, and making just $E$ true satisfies one of the two
+products. If $A$ is empty, so is $B$, and absorption gives the identity
+in $\hex$. Otherwise $A,E,C_1,C_2$ use at least $1+2+1+1$ occurrences.
+Only five are available. Hence $B$ is empty and both $C_i$ are the same
+single missing variable of $E$. The identity again holds in $\hex$.
+\end{proof}
+
+\lead{Proof of Theorem 1}
+Choose $R\in\mathcal B$ whose projection fails in $\hex$.
+Lemma~2 and Section~4 give $w(R)\ge5+2=7$. If $w(R)<9$, then by
+Lemma~3 the projection holds in $I$ or $C$. A different law $S$ must
+fail in that algebra, so $w(S)\ge2$ by Section~4. Hence
+$w(R)+w(S)\ge7+2=9$ in this case. In either case
+\[
+  \sum_{T\in\mathcal B}s(T)
+  \ \ge\ \sum_{T\in\mathcal B}w(T)+2
+  \ \ge\ 9+2=11.
+\]
+The first inequality is \eqref{overhead}. Law \eqref{lawL} attains the bound. \hfill$\square$
+
+\newpage
+\sect{6. Code and formal verification}
+
+\lead{What is checked}
+The Lean 4.37.1 development uses the standard library. Its main theorem
+is \ttid{HartBasis.Schema.optimal}. A basis is defined by validity and
+derivability of the five schemas of Section~2 for arbitrary substitution
+bodies. The theorem excludes the empty basis, exhibits a singleton of
+total size eleven and proves the lower bound for every finite family
+with at most two predicate slots per law. The lower bound needs no restriction on their arities
+or on the number of object parameters. The syntax accepts argument lists
+of any length. A concrete relation symbol can be indexed by its name and
+arity. Each slot of a Hart law is always used at its declared arity.
+
+Formulas use indices for variables, with the innermost bound variable
+at index zero. Passing under a binder shifts the extra free parameters
+of each supplied formula. The same instance operation is used to insert
+\eqref{lawL} in the upper bound and to prove preservation in the
+countermodels. In \ttid{HartBasis.Schema.candidateBasis}, validity
+is proved separately from the five derivations. The derivations use only
+structural steps and instances of \eqref{lawL}. Both auxiliary equations
+used by the shared proof library are derived from \eqref{lawL} first.
+
+\lead{A finite proof of the propositional bound}
+The formal proof replaces the case analysis of Section~5 by a finite
+certificate. For a term in two variables record its tables in the
+ordinary two-element Boolean algebra, in $I$, in $C$ and in $\hex$.
+There are four assignments in each two-element algebra and $36$ in
+the hexagon. A term's record determines that of its negation. Two
+records determine the record of their product.
+
+Let $B_k$ collect the records of cost at most $k$. Start with the unit
+at cost zero and add the two variables at cost one. Add negations from
+the previous level and all products whose input costs sum to at most
+the current bound. Products with the unit contribute no new records.
+The cumulative counts are
+\[
+\renewcommand{\arraystretch}{1.25}
+\begin{array}{c|rrrrrrrrr}
+ k&0&1&2&3&4&5&6&7&8\\ \hline
+ |B_k|&1&4&9&19&33&42&52&62&76 .
+\end{array}
+\]
+Lean checks closure of the supplied lists and proves coverage by induction
+on syntax. For $i+j\le8$ it checks that any pair in $B_i\times B_j$
+agreeing in the Boolean table and differing in both $I$ and $C$ agrees
+in $\hex$. The theorem \ttid{Schema.projectedTotal} then sums costs over
+the family, distinguishing whether one law fails all tests or different
+laws are needed. The theorem \ttid{Schema.minimumTotal} adds the equality
+and binder costs. A separate Python program regenerates the tables
+and compares every entry with the certificate.
+
+\lead{Scope and reproduction}
+The correspondence with Hart's notation, the choice of a spanning forest
+for each equality network and the appeal to his completeness theorem
+are mathematical steps outside Lean. From the
+\href{https://github.com/nikat/ai-math-results/tree/dba4d097fe0f2e8f34f882c5f166908571807919/results/first-order-logic}{proof directory at commit \ttid{dba4d097fe0f}} run \ttid{make check} and \ttid{make replay}.
+
+\small
+\lead{Contributions}
+Nikita Miropolskiy proposed the optimization problem and the hexagon
+test and directed the work. OpenAI ChatGPT and Codex did most of the
+research, including the construction, proofs, formalization and drafting.
+
+\begin{thebibliography}{9}
+\bibitem{hart} A.~Hart.
+\emph{Five equations for first-order logic, modulo the structure of existential graphs}.
+Hexagon 2609.00134v1, 29 September 2026.
+\href{https://hexagonmath.org/2609.00134v1}{hexagonmath.org/2609.00134v1}.
+\bibitem{boolean} W.~McCune, R.~Veroff, B.~Fitelson, K.~Harris, A.~Feist and
+L.~Wos. \href{https://www.cs.unm.edu/~mccune/papers/basax/v12.pdf}{Short single axioms for Boolean algebra}.
+\emph{Journal of Automated Reasoning} \textbf{29} (2002), 1--16.
+\end{thebibliography}
+\end{document}

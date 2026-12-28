@@ -1,0 +1,50 @@
+{
+  "title": "One law of minimum size for first-order logic with equality",
+  "label": "SingleLaw",
+  "date": "2026-12-28",
+  "authors": [
+    {
+      "name": "Nikita Miropolskiy",
+      "orcid": "0009-0002-7493-5514"
+    }
+  ],
+  "summary": "One reversible schema generates first-order equivalence with equality over nonempty domains modulo the structural identities of existential graphs. Its size is eleven, the minimum total size among all finite bases in Hart's first-order search class.",
+  "manuscript": {
+    "pdf": "main.pdf",
+    "tex": "main.tex",
+    "pages": 6
+  },
+  "supplements": [],
+  "lean": {
+    "imports": [
+      "SingleLaw"
+    ],
+    "main_theorem": "HartBasis.Schema.optimal",
+    "declarations": [
+      "HartBasis.soundL",
+      "HartBasis.Single.five",
+      "HartBasis.Schema.candidateBasis",
+      "HartBasis.Schema.candidateCost",
+      "HartBasis.Schema.preserve",
+      "HartBasis.Schema.invariant",
+      "HartBasis.Schema.needsEdge",
+      "HartBasis.Schema.needsBinder",
+      "HartBasis.SingleLower.projection",
+      "HartBasis.SingleLower.projectedLower",
+      "HartBasis.Hexagon.short",
+      "HartBasis.Schema.splitTotal",
+      "HartBasis.Schema.projectedTotal",
+      "HartBasis.Schema.minimumTotal",
+      "HartBasis.Schema.minimum",
+      "HartBasis.Schema.noEmpty"
+    ]
+  },
+  "proof_commit": {
+    "repository": "https://github.com/nikat/ai-math-results",
+    "sha": "dba4d097fe0f2e8f34f882c5f166908571807919"
+  },
+  "archives": [],
+  "ai_contribution": "OpenAI ChatGPT and Codex did most of the research work, including the construction, proofs, formalization and drafting. Nikita Miropolskiy proposed the optimization problem and the hexagon test and directed the work.",
+  "contributions": "research-summary.md",
+  "license": "CC-BY-4.0"
+}
