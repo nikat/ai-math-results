@@ -7,5 +7,5 @@ The formal model has exact natural arithmetic, a stack and indexed arrays. See [
 <!-- editions:start -->
 | Collection | Date | Manuscript | Archives |
 | --- | --- | --- | --- |
-| [v1 · DualColoring](v1/README.md) | 28 December 2026 | [PDF](v1/DualColoring.pdf) · [LaTeX](v1/main.tex) | — |
+| [v1 · DualColoring](v1/README.md) | 28 December 2026 | [PDF](v1/DualColoring.pdf) · [LaTeX](v1/main.tex) | [Zenodo](https://doi.org/10.5281/zenodo.25720309) |
 <!-- editions:end -->

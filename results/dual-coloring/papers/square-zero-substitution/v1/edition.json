@@ -32,7 +32,13 @@
     "repository": "https://github.com/nikat/ai-math-results",
     "sha": "7c42b2206ead6ed31e07b8ad710de2ff294d090d"
   },
-  "archives": [],
+  "archives": [
+    {
+      "name": "Zenodo",
+      "id": "10.5281/zenodo.25720309",
+      "url": "https://doi.org/10.5281/zenodo.25720309"
+    }
+  ],
   "ai_contribution": "OpenAI ChatGPT and Codex did most of the research work, including the algebraic construction, proof development, Lean formalization, testing and writing, under the direction of Nikita Miropolskiy.",
   "contributions": "research-summary.md",
   "license": "CC-BY-4.0"
