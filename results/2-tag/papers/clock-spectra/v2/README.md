@@ -106,3 +106,6 @@ OpenAI ChatGPT and Codex did most of the research work. An independent AI agent 
 | Archive | Revision of this work | Files |
 | --- | --- | --- |
 | [Zenodo](https://doi.org/10.5281/zenodo.25756187) | [10.5281/zenodo.25756187](https://doi.org/10.5281/zenodo.25756187) | Tagged collection snapshot with the paper and Lean proofs |
+| [Hexagon](https://hexagonmath.org/abs/2612.11329v1) | [2612.11329v1](https://hexagonmath.org/abs/2612.11329v1) | [PDF](https://hexagonmath.org/pdf/2612.11329v1) |
+
+The Hexagon version links to [ClockSpectra-Proofs.zip](ClockSpectra-Proofs.zip) in this edition. The GitHub PDF embeds the same archive. Both versions print its SHA-256 digest.
