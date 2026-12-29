@@ -1,0 +1,19 @@
+{
+  "title": "Dual Coloring by square-zero substitution",
+  "authors": "Nikita Miropolskiy",
+  "abstract": "A coloring with $n-k$ colors must save at least $k$ colors relative to the singleton partition. We give a classical randomized $O^*(2^k)$ decision algorithm for arbitrary simple graphs. In each color class the largest vertex is free. Every other vertex contributes one linear form to a commutative square-zero algebra. An involution cancels the recursive contribution of a selected vertex. A local change of coordinates then evaluates all choices at a root by one simultaneous substitution. We prove a one-sided error bound below $1/128$. Lean proves the bound for two fixed programs on a word RAM with $O(k+\\log(n+2))$ bits per word, including addresses. The time budget includes the computation of the sample width and the cost of supplying the random bits.",
+  "primary_category": "math.CO",
+  "msc_class": "68Q27, 05C15",
+  "license": "CC BY 4.0",
+  "repo_url": "https://github.com/nikat/ai-math-results",
+  "lean_theorems": "DualColoring.Uniform.Bounded.word_ram_trial",
+  "comments": "8 pages. Second edition. Lean 4 verifies the bounded-word RAM theorem for arbitrary simple graphs. The algorithm is randomized with one-sided error strictly below 1/128. Archived release https://doi.org/10.5281/zenodo.25734560",
+  "ai_contribution": "ai-discovered",
+  "ai_models": "OpenAI ChatGPT, OpenAI Codex, Lean 4.26.0, Python",
+  "process_summary": "file:research-summary.md",
+  "verification_notes": "The main declaration is `DualColoring.Uniform.Bounded.word_ram_trial`. With Lean 4.26.0 and Python 3.10 or newer, run `make check` and `make replay` from `results/dual-coloring` at the cited revision. The proof bounds controller transitions plus supplied random bits, with the matrix and tape initially in scalar memory. It assumes independent uniform bits. The interpretation of each fixed-program controller step as a constant number of word operations is explained in the paper. The result concerns the decision procedure. No part of the work has been checked and understood by a human. Proof and scripts are available at https://github.com/nikat/ai-math-results/tree/42acd93e678f37e581e7ea95f0e2476331cd7632/results/dual-coloring",
+  "source": "main.tex",
+  "pdf": "DualColoring.pdf",
+  "changelog": "This edition replaces the exact-natural machine bound with a bounded-word theorem. Sections 6 and 7 describe finite arithmetic, scalar memory, control frames and the program computing the sample width. The total budget includes one unit per random bit. The error count applies to the bit returned on every valid input tape. The decision problem, exponential base and one-sided error guarantee are unchanged.",
+  "ai_statement": "OpenAI ChatGPT and Codex did most of the research work, including the algebraic construction, proof development, Lean formalization, testing and writing, under the direction of Nikita Miropolskiy."
+}
