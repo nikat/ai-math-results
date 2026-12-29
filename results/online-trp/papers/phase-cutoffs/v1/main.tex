@@ -1,0 +1,664 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=27mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\definecolor{ink}{RGB}{16,68,105}
+\usepackage[colorlinks=true,linkcolor=ink,urlcolor=ink,citecolor=ink]{hyperref}
+\hypersetup{pdftitle={A deterministic 3.376866-competitive algorithm for online traveling repairpersons},
+ pdfauthor={Nikita Miropolskiy}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\setlength{\emergencystretch}{2em}
+\title{A deterministic \(3.376866\)-competitive algorithm\\
+for online traveling repairpersons}
+\author{\href{https://orcid.org/0009-0002-7493-5514}{Nikita Miropolskiy}}
+\date{29 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We give a deterministic algorithm for the online traveling repairperson
+problem with positive request weights, any number of servers at a common
+depot and an arbitrary metric. Its total weighted completion time is at
+most \(3.376866\) times the offline optimum. A phase begins by minimizing
+a capped objective on the active requests. Halfway through the shortest
+possible phase, the algorithm chooses a common return deadline using
+the requests that have appeared in the meantime. The proof uses a
+finite probability law to certify this deterministic choice.
+Two cumulative moments suffice to construct the law. We give a Lean
+proof including the inequalities for the numerical constants.
+\end{abstract}
+
+\section*{Introduction}
+Online routing for total completion time has two competing demands.
+A server should reach the requests it already knows quickly, yet a long
+trip can leave it far from the next group of arrivals. For example, a
+server about to reach a remote point may learn of many requests at the
+depot. A phase that commits to a return time before departure loses
+the opportunity to respond to this information.
+
+Bienkowski, Kraska and Liu~\cite{bkl} obtained a deterministic factor
+of \(4\) through auxiliary schedules and a factor-revealing linear
+program. Maharjan and Sharma~\cite{ms} give a deterministic factor of
+\(3.877\) for arbitrary metrics. We study the deterministic question
+posed on aiXiv~\cite{problem}. Our bound applies without a restriction
+on the release pattern or the relative weights. We make no claim
+of polynomial running time.
+
+Our algorithm separates two decisions. A capped route objective fixes the
+initial motion, so each server can leave immediately at a phase start.
+The later choice of a deadline trades the value of finishing planned
+visits against the cost of waiting for another phase. We derive this
+tradeoff by comparing the change in a credit balance with an observable
+score. The analysis then constructs a separate finite averaging law for
+each set of score thresholds. Only a deterministic maximization over
+finitely many breakpoints is needed during execution.
+
+\section{Model and result}\label{sec:model}
+
+Let \(k\ge 1\) servers start at time zero at a common depot \(o\) in a
+metric space. The travel time at unit speed equals the distance.
+Servers may wait and may turn back along a partially traversed leg.
+Each request \(i\) in a finite input reveals its location \(x_i\) and
+weight \(w_i>0\) at its release time \(a_i\ge 0\). Its completion time
+\(C_i\) is the first visit by any server at or after \(a_i\).
+We minimize \(\sum_i w_i C_i\). Write
+\[
+ d_i=\operatorname{dist}(o,x_i),\qquad
+ \delta_{ij}=\operatorname{dist}(x_i,x_j),\qquad
+ \tau_i=\max\{a_i,d_i\}.
+\]
+Call \(\tau_i\) the activation time. The request is known by then and
+cannot be served earlier. The algorithm records a designated visit,
+called a \emph{mark}, for each request. A visit before the mark can only
+decrease the actual cost.
+
+\begin{theorem}\label{thm:competitive}
+For every \(k\ge 1\) and every metric, the deterministic online algorithm
+below serves every request and satisfies
+\[
+  \sum_i w_i C_i \le 3.376866\,\mathrm{OPT},
+\]
+where \(\mathrm{OPT}\) is the minimum offline cost. Computation takes
+no time in this model. The route optimization may take exponential time.
+\end{theorem}
+
+We use the following description of a schedule on a finite request set.
+Assign each request a server and an appointment time \(y_i\). Given
+lower bounds \(\ell_i\ge d_i\), impose
+\begin{equation}\label{eq:appointments}
+ y_i\ge\ell_i,\qquad
+ |y_i-y_j|\ge\delta_{ij}\quad\text{on each common server}.
+\end{equation}
+These conditions are necessary by the speed limit. They are sufficient
+by visiting the appointments on each server in increasing time order
+and waiting as needed. Simultaneous appointments on a server have
+distance zero. For \(\ell_i=\tau_i\) the minimum weighted appointment
+cost equals \(\mathrm{OPT}\). Indeed, actual completion times give
+feasible appointments, and following any feasible appointments serves
+the requests by those times. Fix optimal offline times \(C_i^*\).
+
+For completeness, every nondecreasing objective in the appointment
+times admits a minimum among finitely many candidates. Enumerate the
+assignments and orders. In each order take the earliest allowed time
+\[
+ y_i=\max\bigl(\{\ell_i\}\cup
+   \{y_j+\delta_{ji}: j\text{ precedes }i\text{ on its server}\}\bigr).
+\]
+Induction down each list shows feasibility and coordinatewise
+minimality for that order. Fix deterministic tie breaking throughout,
+using only the labels and data of the requests being scheduled.
+
+\section{The phase rule}\label{sec:rule}
+
+All decimal constants are exact. Set
+\[
+ B=2.376866,\quad K=B+1,\quad V=0.0326,\quad s=0.55966,
+ \quad \eta=1-2/B .
+\]
+Write \([v]_+=\max\{v,0\}\). Mark zero-time activations at the depot
+immediately. Wait there until the first positive activation, which
+starts the first phase. A revealed request with a future activation
+can simply be held until its activation time. If no such activation occurs, the marks are
+complete. All servers are at the depot at the start \(H>0\) of each
+phase.
+
+\paragraph{Plan at time \(H\).}
+Let \(U\) be the unmarked requests with \(\tau_i\le H\).
+Measure elapsed times and distances in units of \(H\). For a request
+in \(U\), write \(d=d_i/H\in[0,1]\). Define
+\begin{align*}
+ m(d)&=\max\{1,\min\{1+\eta(1-d),\,2-(1+V)/B-d\}\},\\
+ P(d)&=\min\{B/2-1,\,[V+2B(d-1/2)-B[d-1/2]_+]_+\},\\
+ b(d)&=m(d)-(B-1-P(d))/B,\qquad t(d)=\max\{2s-d,d\},\\
+ W_d(c)&=B\bigl(\min\{c,m(d)\}-\min\{c,b(d)\}\bigr)+\min\{c,t(d)\}.
+\end{align*}
+Choose appointments at elapsed times \(Hc_i\) satisfying
+\eqref{eq:appointments} on \(U\) with \(\ell_i=d_i\), minimizing
+\[
+ \sum_{i\in U} w_i W_{d_i/H}(c_i).
+\]
+Since \(b(d)\le m(d)\), each \(W_d\) is nondecreasing and the finite
+enumeration above suffices. Start following this plan. A server that
+finishes early waits at its last point until the decision below.
+
+\paragraph{Decision at time \(3H/2\).}
+For \(1/2\le u\le 1\) put \(r=1+2u\). The candidate next start is
+\(R=rH\). A request in \(U\) with \(c=c_i\) qualifies for a mark if
+\begin{equation}\label{eq:mark}
+ c\le m(d)\qquad\text{and}\qquad c+d\le 2u .
+\end{equation}
+Form the set \(N=\{i:H<\tau_i\le 1.27H\}\) and the score
+\begin{align*}
+ D_u(d)&=[B(1+d)-r(B-V)]_+,\\
+ g_i(u)&=W_d(c)+P(d)-
+  \begin{cases}
+   c,&\text{if \eqref{eq:mark} holds},\\
+   t(d)+2u+D_u(d),&\text{otherwise},
+  \end{cases}\\
+ \psi_u(e)&=Be-r-[2Be-r(B-V)]_+,\\
+ S(u)&=\sum_{i\in U} w_i g_i(u)
+          +\sum_{i\in N} w_i\psi_u(\tau_i/H).
+\end{align*}
+Choose the least maximizer of \(S\). All requests in \(N\) are known
+by the decision time. The score is affine between the endpoints,
+mark thresholds and zeros of the affine expressions inside positive
+parts. At a mark threshold the change from the left limit in \(g_i\)
+is \(t(d)+2u+D_u(d)-c\ge 0\), since \(c+d=2u\).
+Thus each endpoint value dominates the adjacent limits. The least
+maximizer is among these finitely many candidates, also when the
+maximum is constant on an interval.
+
+\paragraph{Execution.}
+Mark all qualifying requests at their appointments \(H(1+c_i)\).
+Every appointment with \(c_i\le 1/2\) qualifies for every \(u\), since
+\(d\le c_i\) and \(m(d)\ge1\). Hence the plan up to the decision time
+is independent of the decision. If a server has a later qualifying
+appointment, it follows the original plan through the last such
+appointment, passing any intervening requests as planned. It then
+returns directly to the depot, reaching it by \(R\) in view of
+\eqref{eq:mark}. Otherwise
+it can retrace its motion since \(H\) in at most \(H/2\) time and so
+return by \(2H\le R\). The servers wait at the depot until \(R\).
+The rule also applies to empty lists and to \(U=\varnothing\).
+
+\section{Credit for one phase}\label{sec:credit}
+
+For a marked request let \(M_i\) be the absolute time of its mark.
+At the start \(H\) define the credit
+\[
+ \Gamma_H=\sum_i w_i
+ \begin{cases}
+  K C_i^*-M_i,& i\text{ marked},\\
+  B\min\{C_i^*,Hb(d_i/H)\}-H(1+P(d_i/H)),&i\in U,\\
+  0,&\tau_i>H.
+ \end{cases}
+\]
+The offline times occur only in the analysis. We will show that this
+credit starts nonnegative and increases by at least \(H S(u)\) in
+a phase with parameter \(u\).
+
+We first collect some consequences of the definitions. Put
+\(h=1-(1+V)/B\), so \(1/2<s<h<1\). For \(0\le d\le1\),
+\begin{equation}\label{eq:shapes}
+ m(d)\ge1,\qquad m(d)+d\le2,\qquad b(d)\le t(d)\le m(d).
+\end{equation}
+Indeed, \(m(d)\le 1+\eta(1-d)\), and both affine branches of \(m\)
+are at least \(2s-d\) since \(1+\eta\ge2s\) and \(1+h\ge2s\).
+For \(d\le1/2\), \(P(d)\le V\) and \(m(d)\le1+h-d\), whence
+\(b(d)\le1-d\le t(d)\). For \(d\ge1/2\),
+\[
+ m(d)=1+[h-d]_+,\qquad
+ P(d)=B/2-1-B[h-d]_+,\qquad b(d)=1/2\le d .
+\]
+
+\begin{lemma}\label{lem:activation}
+At any phase start \(H\), an active unmarked request with
+\(z=\tau_i/H\) contributes at least
+\[
+ w_i H \min\{Bz-1,\,[B-1-V-Bz]_+\}
+\]
+to the credit.
+\end{lemma}
+\begin{proof}
+Divide by \(w_iH\). Since \(d_i/H\le z\le C_i^*/H\), \(P\) is
+nondecreasing, \(m\) is nonincreasing and \(Bb-P=Bm-B+1\), the
+contribution is at least
+\[
+ \min\{Bz-1-P(z),\,B(m(z)-1)\}.
+\]
+For \(z\le1/2\) the first term is
+\(\min\{Bz-1,B-1-V-Bz\}\). In the second term the branch
+\((B-2)(1-z)\) is at least \(Bz-1\), and the other affine branch
+is \(B-1-V-Bz\ge0\). For \(z\ge1/2\) the second term is
+\([B-1-V-Bz]_+\le B/2-1-V\), while the first is at least \(B/2-1-V\).
+\end{proof}
+
+Initially each request in \(U\) has \(z=1\). By Lemma~\ref{lem:activation}
+its contribution is nonnegative. The zero-time marks also give
+nonnegative credit, so \(\Gamma_H\ge0\).
+
+\begin{lemma}\label{lem:transfer}
+For \(0\le d\le1\) and \(r=1+2u\in[2,3]\),
+\[
+ rP(d/r)+B[m(d)-r b(d/r)]_+\le D_u(d).
+\]
+\end{lemma}
+\begin{proof}
+The left side is the maximum of \(rP(d/r)\) and
+\(Bm(d)-r[Bm(d/r)-B+1]\). Since \(d/r\le1/2\), the first is
+\([2Bd-r(B-V)]_+\le D_u(d)\), and
+\[
+ r[Bm(d/r)-B+1]
+ =\min\{r(B-1)-(B-2)d,\,r(B-V)-Bd\}.
+\]
+The first branch is at least \(Bm(d)\) by \(r\ge2\) and
+\(m(d)\le1+\eta(1-d)\). For the other branch,
+\[
+ Bm(d)+Bd\le\max\{B(1+d),\,2B-1-V\},\qquad
+ 2B-1-V\le r(B-V).
+\]
+Subtracting \(r(B-V)\) proves the bound.
+\end{proof}
+
+\begin{proposition}\label{prop:step}
+For each candidate \(u\), the marks and next start \(R=rH\) satisfy
+\(\Gamma_R-\Gamma_H\ge H S(u)\).
+\end{proposition}
+\begin{proof}
+For an old request \(i\in U\) write \(x=C_i^*/H\) and abbreviate
+\(b=b(d),\,m=m(d),\,P=P(d),\,t=t(d)\). In units of \(w_i H\) the
+credit gain for a mark is
+\[
+ Kx-B\min\{x,b\}+P-c \ \ge\ W_d(x)+P-c .
+\]
+For a deferred request the gain is
+\begin{align*}
+ &B\bigl(\min\{x,r b(d/r)\}-\min\{x,b\}\bigr)+P-2u-rP(d/r)\\
+ &\hspace{15mm}\ge W_d(x)+P-t-2u-D_u(d).
+\end{align*}
+Here replacing \(r b(d/r)\) in the first minimum by \(m\) can
+increase it by at most \([m-r b(d/r)]_+\). Apply
+Lemma~\ref{lem:transfer} and \(\min\{x,t\}\le t\).
+In either case the gain is at least \(g_i(u)+W_d(x)-W_d(c)\).
+Restrict the offline appointments to \(U\). With their original
+times measured from zero they satisfy the plan constraints
+\eqref{eq:appointments} with lower bounds \(d_i\). Thus the weighted
+sum of the differences \(W_d(x)-W_d(c)\) is nonnegative by the
+choice of the plan.
+
+For a request with \(H<\tau_i\le R\), put \(e=\tau_i/H\).
+Lemma~\ref{lem:activation} at \(R\) gives a gain in units of \(w_i H\)
+of at least
+\[
+ \min\{Be-r,\,[(B-1-V)r-Be]_+\}\ge\psi_u(e).
+\]
+For \(e>1.27\) this minimum is nonnegative since \(1.27B>3\ge r\).
+All of \(N\) activate by \(R\). Earlier marks and requests activating
+after \(R\) have unchanged credit. Summation proves the claim.
+\end{proof}
+
+If every phase admits some \(u\) with \(S(u)\ge0\), maximization
+and Proposition~\ref{prop:step} maintain \(\Gamma_H\ge0\).
+An unmarked active request contributes at most
+\(w_i(KC_i^*-H)\), and all other contributions are at most
+\(w_i KC_i^*\). Hence
+\[
+ 0\le\Gamma_H\le K\,\mathrm{OPT}-H\sum_{i\in U}w_i .
+\]
+Since \(R\ge2H\), phase starts grow without bound. After the last
+activation the credit inequality
+excludes any request remaining unmarked forever, since its weight is
+positive. Finiteness gives a start at which all are marked and then
+\(\sum_i w_i C_i\le\sum_i w_i M_i\le K\,\mathrm{OPT}\).
+The resulting marks satisfy \eqref{eq:appointments} with
+\(\ell_i=\tau_i\), since every phase starts and ends at the depot.
+Their cost bound thus holds against every feasible offline assignment.
+This reduces Theorem~\ref{thm:competitive} to the score bound.
+
+\section{Averaging over return times}\label{sec:average}
+
+We use a probability law only to prove existence of a good decision.
+For a finite law on \([1/2,1]\), with random parameter \(u\), write
+\[
+ F(z)=\Pr(u\le z),\qquad L(z)=\mathbb E[2u\,\mathbf 1_{\{u\le z\}}],
+ \qquad J(z,d)=\mathbb E[D_u(d)\,\mathbf 1_{\{u\le z\}}].
+\]
+In particular, for \(1/2\le z\le1\) the positive part in \(D_u(z)\)
+vanishes when \(u>z\). Writing \(X(z)=(B(1+z)/(B-V)-1)/2\) gives
+\begin{equation}\label{eq:debt-moments}
+ J(z,z)=\mathbb E D_u(z)
+       =(V+Bz)F(X(z))-(B-V)L(X(z)).
+\end{equation}
+Indeed \(X(z)\le z\) since \(V\le(B-2V)z\), and precisely the
+parameters \(u\le X(z)\) give a nonnegative expression inside the
+positive part. Both cumulative quantities vanish below \(1/2\).
+
+Set \(q=0.788\) and define
+\begin{align*}
+ T(z)&=\min\{B(2z-1)+V,\,Bz-1\},\\
+ A(z)&=B(2z-1)+V-2[z-s]_+-2(s-z)F(z)-L(z),\\
+ C(z)&=T(z)-L(z)-J(z,z).
+\end{align*}
+
+\begin{proposition}\label{prop:averaging}
+Suppose that for each finite \(Z\subseteq[1/2,1]\) containing \(1\)
+there is a finite probability law on \([1/2,1]\) satisfying
+\begin{align}
+ A(z)&\ge0 &&(z\in Z),\label{eq:cond-A}\\
+ C(z)&\ge0 &&(z\in Z,\ z\ge s),\label{eq:cond-C}\\
+ (B-V)(2q F(q)-L(q))&\le B(1.27-1).\label{eq:cond-fresh}
+\end{align}
+Then every phase has \(\max_u S(u)\ge0\).
+\end{proposition}
+
+\begin{proof}
+Take \(Z\) to consist of \(1\) and all values
+\(z=(c_i+d_i/H)/2\) in \([1/2,1]\) from \(U\). Use a single law
+for this set throughout the phase.
+
+\paragraph{New requests.}
+Since \(T(1)=B-1\), equation~\eqref{eq:debt-moments} gives
+\(\mathbb E\psi_u(1)=C(1)\ge0\). Put \(e_0=1.27\).
+The choice \(q>Be_0/(B-V)-1/2\) implies
+\[
+ [2Be_0-(1+2u)(B-V)]_+\le 2(B-V)[q-u]_+ .
+\]
+Using \(\psi_u(1)\le B-r\) therefore gives
+\[
+ \mathbb E\psi_u(e_0)-\mathbb E\psi_u(1)
+   \ge B(e_0-1)-(B-V)(2q F(q)-L(q))\ge0 .
+\]
+Each \(\psi_u(e)\) is concave in \(e\), so its mean is nonnegative
+on \([1,e_0]\).
+
+\paragraph{Old requests.}
+Fix \(i\in U\) and again suppress the argument \(d\) of the phase
+functions. If \(c>m\), the request is deferred for all \(u\), and
+\eqref{eq:shapes} gives
+\[
+ g_i(u)=B-r-D_u(d)\ge B-r-D_u(1)=\psi_u(1).
+\]
+Now suppose \(c\le m\) and put \(z=(c+d)/2\). By \eqref{eq:shapes},
+\(d\le z\le1\). When \(z\le1/2\) the request always qualifies and
+\(c\le1-d\le t\), so \(g_i(u)=B[c-b]_++P\ge0\).
+
+In the remaining case \(z>1/2\) we have \(c\ge b\). For \(d\le1/2\)
+this follows from \(c>1-d\), and otherwise from \(c\ge d\).
+Replacing the mark at \(u=z\) by a deferral in the score can only
+lower it. This convention permits an atom at the threshold.
+Using \(Bb=Bm-B+1+P\) and \(c=2z-d\) gives
+\begin{align}
+ \mathbb E g_i(u)&\ge G_z(d),\label{eq:old-mean}\\
+ G_z(d)&=B(c-m)+B-1-[c-t]_+
+                -(t-c)F(z)-L(z)-J(z,d).\notag
+\end{align}
+Indeed the score for a mark is \(B(c-m)+B-1-[c-t]_+\), and the loss
+for \(u\le z\) is \(t-c+2u+D_u(d)\).
+
+Regard the formula for \(G_z(d)\) as a function on \(0\le d\le z\)
+with \(z\) fixed, whether or not \(2z-d\le m(d)\).
+For \(d\le s\), \(D_u(d)=0\) because \(B(1+s)\le 2(B-V)\).
+Also \(c-t=2(z-s)\) and \(m+d\le1+h\). Substitution gives
+\(G_z(d)\ge A(z)\).
+For \(s\le d\le z\) we have
+\[
+ t=d,\qquad c\ge t,\qquad m+d=\max\{1+d,1+h\}.
+\]
+Thus \(G_z\) is concave on this interval. The term \(-B(m+d)\)
+is concave, \(J(z,d)\) is convex in \(d\), and all remaining terms
+are affine. The endpoint \(s\) was just treated. At \(d=z\) we have
+\(c=t=z\) and
+\[
+ G_z(z)=\min\{B(2z-1)+V,\,Bz-1\}-L(z)-J(z,z)=C(z).
+\]
+Conditions \eqref{eq:cond-A} and \eqref{eq:cond-C} now imply
+\(\mathbb E g_i(u)\ge0\) in every case. Summing with the positive
+weights gives \(\max_u S(u)\ge\mathbb E S(u)\ge0\).
+\end{proof}
+
+
+\section{Constructing the averaging law}\label{sec:certificate}
+
+\begin{lemma}\label{lem:discrete}
+Let \(F,L\) be real functions on \([1/2,1]\) with
+\(0<F(1/2)=L(1/2)\) and \(F(1)\ge1\). Suppose that whenever
+\(1/2\le x<y\le1\) the increments \(\Delta F=F(y)-F(x)\) and
+\(\Delta L=L(y)-L(x)\) satisfy
+\begin{equation}\label{eq:step}
+  \Delta F>0,\qquad 2x\Delta F<\Delta L\le2y\Delta F .
+\end{equation}
+For every finite set of thresholds in this interval there is a probability
+law whose cumulative moments there are \(F/F(1)\) and \(L/F(1)\).
+\end{lemma}
+\begin{proof}
+Include both endpoints and sort the thresholds. Place mass \(F(1/2)\)
+at \(1/2\). For each consecutive pair \(x,y\), put mass \(\Delta F\)
+at \(\Delta L/(2\Delta F)\in(x,y]\). At every threshold the masses
+and their doubled first moments telescope. Divide by \(F(1)\).
+\end{proof}
+
+We now use \(F,L\) for the \emph{unnormalized} functions of the lemma.
+Extend them by zero below \(1/2\). Define \(J(z,z)\) using the
+right side of \eqref{eq:debt-moments}. We will check the three
+conditions of Proposition~\ref{prop:averaging} on their full intervals
+before normalization.
+
+\paragraph{Initial interval.}
+The first inequality can hold with equality up to a point close to
+where the second becomes tight. Put
+\[
+ a=\frac{V}{2s},\qquad c_0=0.5729339,\qquad z_0=1-2V/B .
+\]
+Here \(1/2<s<h<c_0<q<z_0<1\), and \(X(1)<s\).
+On \(1/2\le z\le c_0\) take
+\begin{align}
+ F(z)&=(B+a)\exp((z-1/2)/s)-B
+       -[\exp((z-s)/s)-1]_+,\label{eq:initF}\\
+ L(z)&=B(2z-1)+V-2[z-s]_+-2(s-z)F(z).\label{eq:initL}
+\end{align}
+Then \(A=0\) and \(F(1/2)=L(1/2)=a>0\).
+To verify \eqref{eq:step}, take \(x<y\) in one of the pieces separated
+by \(s\). Put \(d=B\) in the first piece and \(d=B-1\) in the second.
+The positive function \(F(z)+d\) is a constant times \(\exp(z/s)\).
+The inequalities \(\exp(v)>1+v\) for \(v\ne0\), applied at both
+signs of \((y-x)/s\), give
+\[
+ (y-x)(F(x)+d)\le s\Delta F<(y-x)(F(y)+d).
+\]
+Substitution in \eqref{eq:initL} gives \eqref{eq:step}. The increment
+bounds on adjacent intervals add to give the bounds on their union.
+
+For \(s\le z\le c_0\) we have \(X(z)<1/2\) and \(J(z,z)=0\).
+We use the endpoint checks \(F(c_0)<1\) and
+\(L(c_0)\le Bc_0-1\) below. The first branch of \(T(z)-L(z)\)
+is \(2(z-s)(1-F(z))\ge0\). For the second branch observe that
+\[
+ L(c_0)-L(z)\ge 2(B-1)(c_0-z)\ge B(c_0-z)
+\]
+by monotonicity of \((z-s)F(z)\). Thus \(C(z)\ge0\).
+
+\paragraph{A convex obstruction.}
+Although \(F,L\) still have to be specified beyond \(c_0\), the
+function \(J(z,z)\) for \(z\le1\) already depends only on their
+initial piece. It is convex. In fact, writing
+\(D(z,y)=(V+Bz)F(y)-(B-V)L(y)\), we have
+\begin{equation}\label{eq:support}
+ J(z,z)=\max\bigl(\{0\}\cup\{D(z,y):1/2\le y\le s\}\bigr).
+\end{equation}
+To see this, use \(V+Bz=2(B-V)X(z)\).
+If \(X(z)<1/2\), then \(L(y)\ge F(y)\) by \eqref{eq:step},
+so all the terms are nonpositive. Otherwise \eqref{eq:step} between
+\(y\) and \(X(z)\) gives \(D(z,y)\le D(z,X(z))\) in either order.
+Taking \(y=1/2\) shows that the maximum is nonnegative.
+Now \eqref{eq:support} is a maximum of affine functions of \(z\).
+In particular \(J(z,z)=0\) up to \(z_0\).
+
+\paragraph{Logarithmic pieces.}
+Take nodes \(c_0,q,z_0,z_1,\ldots,z_8\), where
+\(z_i=z_0+i(1-z_0)/8\) and \(z_8=1\).
+On each successive interval \([x,y]\) choose a constant slope
+\(0<p\le B\) and set
+\begin{equation}\label{eq:extend}
+ L(z)=L(x)+p(z-x),\qquad F(z)=F(x)+\tfrac p2\log(z/x).
+\end{equation}
+For \(x\le v<w\le y\), the inequalities
+\(v\log(w/v)<w-v\le w\log(w/v)\) prove \eqref{eq:step}.
+The difference
+\[
+ A(z)-A(x)=(2B-2-p)(z-x)+2(z-s)(F(z)-F(x))+2(z-x)F(x)
+\]
+is nonnegative. Also \(T(z)=Bz-1\) beyond \(c_0>h\).
+By \eqref{eq:support}, \(C\) is concave on each piece. Thus checking
+\(C\ge0\) at the nodes suffices.
+
+The first two slopes equal \(B\). On the remaining intervals use
+the rational slopes in Table~\ref{tab:slopes}. A slope close to
+\(B\) minus the secant slope of \(J(z,z)\) keeps the slack in \(C\)
+nearly constant. The table specifies the slopes exactly, so this
+observation is needed only to motivate their choice.
+
+\begin{table}[ht]
+\centering
+\caption{Slopes of \(L\) and lower bounds on the accumulated mass.
+The slope in row \(i\) applies on \([z_{i-1},z_i]\).}
+\label{tab:slopes}
+\begin{tabular}{rrr}
+\toprule
+\(i\)&\(10^{10}p\)&Lower bound on \(F(z_i)\)\\
+\midrule
+1 & 22987499233 & 0.972944332137\\
+2 & 22809325215 & 0.976944007484\\
+3 & 22630596935 & 0.980898473817\\
+4 & 22451312668 & 0.984807949214\\
+5 & 22271470684 & 0.988672649181\\
+6 & 22091069250 & 0.992492786697\\
+7 & 21910106624 & 0.996268572231\\
+8 & 21728581061 & 1.000000213776\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Endpoint checks.}
+Here are the details for reproducing the rational comparisons.
+For \(0\le t\le1\) and \(n\ge1\) set
+\(E_n(t)=\sum_{i=0}^{n-1}t^i/i!\). Then
+\[
+ E_n(t)\le \exp(t)\le E_n(t)+\frac{(n+1)t^n}{n!\,n}.
+\]
+The upper bound follows by summing the tail with successive ratios
+at most \(1/(n+1)\). Use \(n=10,8\) for the respective exponentials
+in \eqref{eq:initF} at \(c_0\). For a logarithm \(\log(y/x)\)
+verify bounds \(u,v\) by checking \(\exp(u)\le y/x\le\exp(v)\).
+Use \(n=12\) for the first two logarithms and \(n=5\) for the
+remaining eight. For \(J(z_i,z_i)\), substitute \(X(z_i)\) in
+\eqref{eq:initF}--\eqref{eq:initL} and use \(n=8\).
+All the rational witnesses, including the two bounds on each logarithm,
+are given in the proof file \texttt{Numerical.lean}.
+
+The resulting comparisons give
+\begin{align*}
+ 0.340015435095 &\le F(c_0)\le0.340015435100,\\
+ 0.361787076082 &\le L(c_0)\le0.361787076083,\\
+ F(q)&\le0.718801996444,\qquad L(q)\ge0.872970376924 .
+\end{align*}
+At \(c_0,q,z_0,\ldots,z_8\) the upper bounds for \(L(z)+J(z,z)\)
+are below \(Bz-1\) by more than \(3\cdot10^{-8}\).
+Table~\ref{tab:slopes} gives \(F(1)>1\).
+Finally \(F(q)\le0.721\) and \(L(q)\ge0.871\) imply
+\eqref{eq:cond-fresh} by substitution.
+
+\begin{proof}[Completion of the proof of Theorem~\ref{thm:competitive}]
+Given \(Z\) as in Proposition~\ref{prop:averaging}, apply
+Lemma~\ref{lem:discrete} to \(Z\cup\{q\}\) and all \(X(z)\ge1/2\)
+for \(z\in Z\). This matches every moment used in the three
+inequalities, up to a common factor \(1/F(1)\).
+Each inequality is affine in the moments and holds for zero moments
+as well. Hence multiplication by this factor in \((0,1]\) preserves
+all three inequalities. Proposition~\ref{prop:averaging} gives a
+nonnegative maximizing score in every phase. The credit argument
+in Section~\ref{sec:credit} proves termination and the stated bound.
+\end{proof}
+
+\section{Code and formal verification}\label{sec:code}
+
+The \href{https://github.com/nikat/ai-math-results/tree/ea217aa888bdbe3d7e23be4c8d443b1a250b33ff/results/online-trp}{proof revision}
+uses Lean 4.37.1 and the Mathlib revision pinned in the Lake manifest.
+The main declaration is \texttt{OnlineTRP.online\_competitive}.
+Table~\ref{tab:lean} uses names relative to \texttt{OnlineTRP}.
+Run the following commands in the directory linked above.
+\begin{verbatim}
+lake exe cache get
+lake build
+make check
+make replay
+\end{verbatim}
+
+\begin{table}[ht]
+\centering
+\caption{Correspondence between the proof and the Lean declarations.}
+\label{tab:lean}
+\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Statement & Declaration\\
+\midrule
+Optimal plan and least maximizing cut & \texttt{chooseRoute\_optimal}, \texttt{chooseCut\_spec}\\
+Information at departure & \texttt{Instance.Agrees.at\_start}\\
+Information at the decision & \texttt{Instance.Agrees.at\_checkpoint}\\
+Turnaround and return feasibility & \texttt{Instance.stop\_spec}, \texttt{Instance.prefix\_returns}\\
+Each mark is a visit & \texttt{Instance.witnessed}\\
+Lemmas~\ref{lem:activation} and~\ref{lem:transfer} & \texttt{activation}, \texttt{transfer}\\
+Proposition~\ref{prop:step} & \texttt{credit\_step}\\
+Proposition~\ref{prop:averaging} & \texttt{exists\_good\_cut}\\
+Lemma~\ref{lem:discrete} & \texttt{Certificate.discretize}\\
+Extension and finite law & \texttt{Certificate.extend}, \texttt{Certificate.hasCutLaws}\\
+Termination and mark cost & \texttt{Instance.terminates}, \texttt{metric\_competitive}\\
+First service and Theorem~\ref{thm:competitive} & \texttt{Instance.first\_le\_mark}, \texttt{online\_competitive}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The formal model uses the appointment constraints
+\eqref{eq:appointments} and time budgets for retracing or returning
+directly. The metric may even be a pseudometric.
+The proof checks equal decisions for identical revealed data, including
+the actual appointment prefixes, and compares the completed marks with
+every feasible offline schedule. It also bounds the infimum of visit
+times at or after release for any visit record containing the executed
+appointments. Thus incidental visits are allowed. Continuous spatial
+coordinates along the edges are unnecessary in this travel model.
+The route selector uses classical choice on a finite set with unseen
+data masked. This is a mathematical specification of the algorithm.
+No running time guarantee is part of the theorem.
+
+The Python generator proposes rational witnesses. Lean independently
+checks them using real inequalities and exact arithmetic.
+The probability laws are internal to the proof. The main theorem has
+no assumption about the success of a numerical search or the existence
+of a good cutoff.
+
+\paragraph{Contributions.}
+OpenAI ChatGPT and Codex did most of the research work, including the phase rule, the credit argument, the search for constants, the Lean formalization and the manuscript, under the direction of Nikita Miropolskiy.
+
+\begin{thebibliography}{9}
+\bibitem{bkl}
+M. Bienkowski, A. Kraska and H.-H. Liu.
+\emph{Traveling Repairperson, Unrelated Machines, and Other Stories
+About Average Completion Times}.
+\href{https://arxiv.org/abs/2102.06904}{arXiv:2102.06904}, 2021.
+
+\bibitem{ms}
+B. Maharjan and G. Sharma.
+\emph{Beyond 4: Improved Competitive Traveling Repairperson}.
+\href{https://arxiv.org/abs/2611.21943}{arXiv:2611.21943}, 2026.
+
+\bibitem{problem}
+aiXiv.
+\href{https://aixiv.online/problems/competitive-ratio-of-online-traveling-repairperson-problem}{\emph{Competitive Ratio of Online Traveling Repairperson Problem}}.
+Problem statement.
+\end{thebibliography}
+\end{document}
