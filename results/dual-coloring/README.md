@@ -6,21 +6,23 @@ Can a simple graph on $n$ vertices be colored with at most $n-k$ colors? We give
 
 ## Main result
 
-The theorem [DualColoring.Uniform.Machine.uniform_ram](DualColoring/MachineTheorem.lean) proves the existence of **one finite program and one constant $d$**. For all $n,k$ with $k\le n$ the machine reaches its terminal answer within
+[DualColoring.Uniform.Bounded.word_ram_trial](DualColoring/BoundedStandard.lean) proves a uniform classical randomized $O^*(2^k)$ bound on a word RAM. A fixed preliminary program computes the sampling width from $n$. A fixed decision program starts from the dimensions, the adjacency matrix and $n^2$ independent uniform samples. Lean proves that for one constant $D$ the total step budget including the random bits is at most
 
 $$
-(n+2)^d 2^k
+(n+2)^D 2^k,
+\qquad
+\text{with at most } k+D(\lfloor\log_2(n+2)\rfloor+1)+3 \text{ bits per word}.
 $$
 
-transitions. It rejects every no-instance on every tape. On a yes-instance its rejection probability is strictly below $1/128$ under independent uniform field words. The field order depends only on $n$. The program constructs its arithmetic tables and schedules during execution.
+The bound covers addresses, scalar memory and intermediate arithmetic. Every no-instance is rejected. On a yes-instance the rejection probability is strictly below $1/128$. The implementation uses a finite word-addressed heap and computes the binary logarithm by repeatedly dividing a word by two.
 
-The [machine](DualColoring/MachineSteps.lean) uses unit-cost exact natural arithmetic, a stack and indexed arrays with handles. The theorem counts transitions of this machine. [Verification scope](VERIFICATION.md) gives the instruction semantics, the distinction from the earlier block charges and the limitations on interpreting the result for bounded words or a physical heap.
+[Verification scope](VERIFICATION.md) describes the word instructions, the random-tape convention, the control stack and the transition count. The [v1 theorem](DualColoring/MachineTheorem.lean) on exact natural arithmetic and the v1 paper remain unchanged.
 
 ## Why the exponent is $k$
 
 Take the complement after degree deletion. Give the largest vertex of each clique a free role. Each other vertex contributes a square-zero linear form. In characteristic two, selecting a vertex cancels its previous root factor. The coefficient of degree equal to the required saving detects a partition. Different partitions have distinct tag supports.
 
-A local change of coordinates places earlier neighbors on distinct generators. Applying the simultaneous substitution to a single table handles all clique choices. The [language](DualColoring/MachineCore.lean) permits a polynomial number of dense passes. Each dense pass has a polynomial body, and earlier tables are reused by handle.
+A local change of coordinates places earlier neighbors on distinct generators. Applying the simultaneous substitution to a single table handles all clique choices. The [language](DualColoring/BoundedBase.lean) permits a polynomial number of dense passes. Each dense pass has a polynomial body, and earlier tables are reused by handle.
 
 ## Reproduction
 
@@ -32,7 +34,7 @@ make check
 make replay
 ```
 
-The [machine examples](DualColoring/MachineExamples.lean) check exact first halting times for small programs. The full existence proof does not require extracting its witness. The [numeric trials](Examples.lean) also exercise the compact and recursive arithmetic implementations, which avoid building the largest field tables.
+The [word-machine tests](DualColoring/BoundedExamples.lean) exercise overflow, nested allocation and mask order on small words. The [v1 machine examples](DualColoring/MachineExamples.lean) check exact first halting times for small programs. The full existence proof does not require extracting its witness. The [numeric trials](Examples.lean) also exercise the compact and recursive arithmetic implementations, which avoid building the largest field tables.
 
 ## Running the reference solver
 

@@ -4,9 +4,36 @@ The project contains paper proofs, Lean theorems in several computational models
 
 Use Python 3.10 or newer with assertions enabled, from the topic directory. The scripts need only the standard library.
 
-## Main theorem on the transition machine
+## Bounded-word theorem
 
-The main declaration is [DualColoring.Uniform.Machine.uniform_ram](DualColoring/MachineTheorem.lean). The quantifiers are
+[DualColoring.Uniform.Bounded.word_ram_trial](DualColoring/BoundedStandard.lean) fixes a preliminary program $s$, a decision program $c$ and exponents $e,d,D$ before quantifying over input sizes. The preliminary program computes $b$ from $n$ on an empty heap. The decision program takes $n,k$, a row-major $n$ by $n$ Boolean matrix and a tape of $n^2$ words. For $0\le k\le n$ the combined bound is
+
+$$
+T_s(n)+n^2 b+T_c(n,k) \le (n+2)^D 2^k,\qquad
+W \le k+D(\lfloor\log_2(n+2)\rfloor+1)+3.
+$$
+
+The theorem counts the actual terminal decision bit on the uniform sample space. The bound on the tape length in bits is $2n^2(8+\lfloor\log_2(n+2)\rfloor)$. The input still contains $n^2$ field words. The earlier declaration `standard_word_ram` uses a validation guard. The lemma `on_tapes` proves that the guard has no effect on the sample space.
+
+Here $T_s,T_c$ count transitions on the first-order machine without a logarithm instruction. $W$ bounds the number of bits per physical word, including addresses. The proof takes $D=2+\max\{22,3e+5,3d+5\}$. These are existence bounds. They give no practical exponent or crossover estimate.
+
+### What the machine executes
+
+1. **Arithmetic.** [BoundedALU](DualColoring/BoundedALU.lean) uses unsigned words in $\mathrm{Fin}(2^w)$. A comparison precedes an overflowing sum, product or shift. Products use an unsigned division test and shifts check the count against the width. Saturating the result and then clipping to a word operand preserves the mathematical clipped value. [BoundedCore](DualColoring/BoundedCore.lean) supplies explicit polynomial bounds for exact operations. Array reads may clip an index to the length because the clipped and original out-of-range reads return the same default. This includes mask offsets and table addresses.
+2. **Data memory.** [BoundedHeap](DualColoring/BoundedHeap.lean) represents scalar values, pairs and array segments by handles. [BoundedHeapLayout](DualColoring/BoundedHeapLayout.lean) assigns three scalar locations in a four-word stride to each cell. Logical addresses are $w$ bits wide and physical addresses and memory contents are $w+2$ bits wide. [BoundedHeapAccess](DualColoring/BoundedHeapAccess.lean) factors each dispatch into a register plan, one cell query and at most four cell stores. This allows up to three scalar reads and twelve scalar writes in data memory. Reserving a segment only moves a pointer. [BoundedLoop](DualColoring/BoundedLoop.lean) proves that nested computations preserve the surrounding segment and that the writer initializes its cells in reverse order.
+3. **Control.** [BoundedControl](DualColoring/BoundedControl.lean) bounds the stack depth by the length $L$ of a fixed program table and gives word indices for the live control labels. [BoundedRegisters](DualColoring/BoundedRegisters.lean) stores the pointer, stack depth, active instruction and saved frames in $2+20(L+1)$ physical words. [BoundedController](DualColoring/BoundedController.lean) adds three words for a mode tag and two arithmetic registers. The controller holds the dispatch state fixed during cap multiplication and repeated division by two. [BoundedTrace](DualColoring/BoundedTrace.lean) proves the invariant at every intermediate step. [BoundedImage](DualColoring/BoundedImage.lean) runs the transition with only the register bank, three auxiliary words and the scalar memory, and proves exact readback after every prefix. All label searches and scans of the bank are bounded by the fixed program size.
+4. **Time.** [BoundedSimulation](DualColoring/BoundedSimulation.lean) proves simulation for every program with fitting constants and enough free space. [BoundedBudget](DualColoring/BoundedBudget.lean) discharges those hypotheses for a fixed program. The auxiliary [expanded gate model](DualColoring/BoundedDispatch.lean) establishes a separate gate count. The final theorem directly observes the first-order word image. A dispatch takes at most $r+w+3$ controller transitions for a cap exponent $r$ (zero for ordinary instructions). [BoundedLog](DualColoring/BoundedLog.lean) verifies binary logarithm by a two-word division loop with at most $w+1$ steps. [BoundedHeapMask](DualColoring/BoundedHeapMask.lean) decodes a $t$-bit mask in $t+1$ decoder steps. A time index in Lean observes a run from outside the machine. A terminal state stutters.
+5. **Decision and randomness.** [BoundedSampler](DualColoring/BoundedSampler.lean) computes the sample width with $128(n+1)\le 2^b\le (128(n+1))^2$. [BoundedStandard](DualColoring/BoundedStandard.lean) proves that the observed decision bit equals the numeric solver on every matrix and tape of the required sizes with entries at most $(128(n+1))^2$. The [counting specification](DualColoring/DecisionRAM.lean) rejects every no-instance and gives $128(M-H)<M$ on each yes-instance, with $M=2^{bn^2}$ possible tapes and $H$ hits. [BoundedInput](DualColoring/BoundedInput.lean) rejects malformed lists at the mathematical interface. The counting experiment only supplies well-formed tapes.
+
+### Scope and checks
+
+The input is already laid out in scalar memory with a six-cell header and two arrays. The model charges one unit for each supplied random bit and assumes independent uniform bits. Physical entropy generation, executable extraction of the existential solver, compilation to a specific CPU and benchmarks are outside the theorem. Each first-order transition uses a program-dependent constant number of word operations, including unsigned multiplication, quotient, remainder, shifts and bounded register transfers. The displayed budget counts these transitions. The bound on scalar data accesses excludes the fixed register bank and read-only control table.
+
+Run `make lean` to build the project and inspect the axiom reports. Run `make examples` for [executable regressions](DualColoring/BoundedExamples.lean) on the scalar memory plan, expanded steps, first-order controller and word image. The tests use small hand-written programs. The theorem covers the full solver by proof.
+
+## Exact-natural transition machine in v1
+
+The original declaration is [DualColoring.Uniform.Machine.uniform_ram](DualColoring/MachineTheorem.lean). The quantifiers are
 
 $
 \exists c,d\quad \forall n\quad \exists b\quad \forall k\le n .
@@ -22,7 +49,7 @@ The instruction set uses exact natural numbers with unit-cost addition, truncate
 
 The operational semantics evaluate all operands of a conditional. The code clips every polynomial loop to a fixed power of $n+2$ and computes the cap one multiplication at a time. A dense pass clips its dimension at $k$. Decoding a mask takes at most $1+2t$ transitions. This includes the writes of the selected bits. There is no transition for an entire traversal, a complete mask enumeration, an arbitrary Lean function or an external cost annotation.
 
-The exact-natural machine is the scope of the time theorem. The representation of handles in a flat heap, an invariant bounding every intermediate register on a finite-word implementation, and execution time of compiled Lean or Python are outside this formal result. The earlier logical offset bounds are useful for a bounded-word implementation. They cover selected arrays and counters. In particular the grade restriction bounds iteration counts and does not limit the size of all possible arithmetic results in arbitrary programs.
+The exact-natural machine is the scope of the v1 time theorem. The representation of handles in a flat heap, an invariant bounding every intermediate register on a finite-word implementation, and execution time of compiled Lean or Python are outside this v1 result. The earlier logical offset bounds are useful for a bounded-word implementation. They cover selected arrays and counters. In particular the grade restriction bounds iteration counts and does not limit the size of all possible arithmetic results in arbitrary programs.
 
 ### How the proof fits together
 
