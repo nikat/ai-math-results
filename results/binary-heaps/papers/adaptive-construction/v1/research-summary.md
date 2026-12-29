@@ -4,9 +4,9 @@ OpenAI ChatGPT and Codex did most of the research, including algorithm design, t
 
 ## Research
 
-The starting point was Christopher D. Long's [December 2026 preprint](https://hexagonmath.org/2612.00774v1). We kept the same comparison model. An early modification changed the order of two insertion tests. The larger improvement came from matching partial orders, leaving work outstanding in selected subtrees and choosing an additional comparison on some first subsequent visits. The working sizes were extended through 127, 255 and 511. Evaluation uses comparison probabilities and rational error bounds. Simulations were used as regression tests.
+The starting point was Christopher D. Long's [upper-bound paper](https://hexagonmath.org/2612.00774v1). We kept the same comparison model. An early modification changed the order of two insertion tests. The larger improvement came from matching partial orders, leaving work outstanding in selected subtrees and choosing an additional comparison on some first subsequent visits. The working sizes were extended through 127, 255 and 511. Evaluation uses comparison probabilities and rational error bounds. Simulations were used as regression tests.
 
-The structural argument emerged during formalization. An explicit allowance of twice the number of levels plus four comparisons lets a perfect program pay for later joins and for the boundary in a complete tree. A converse identifies the adjusted perfect-size limit with the optimal limsup. The optimal full sequence is not claimed to converge.
+Long’s [second paper on heap construction](https://hexagonmath.org/2612.00775v1), Theorem 1 and Section 2, proves convergence of the optimum per key over all sizes. Our Theorem 1 uses the perfect-size argument with an explicit allowance for joins. The adjusted sequence differs from Long’s by 2^(1−k) at k levels. Its infimum gives the same rate, and finite attainment gives the strict witness criterion. Lean verifies this limsup formulation. The numerical improvement in Theorem 2 comes from the adaptive construction.
 
 ## Checks and formalization
 

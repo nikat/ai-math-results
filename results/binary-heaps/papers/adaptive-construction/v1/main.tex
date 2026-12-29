@@ -35,40 +35,49 @@
 {\footnotesize\href{https://orcid.org/0009-0002-7493-5514}{ORCID 0009-0002-7493-5514}}
 \end{center}
 \begin{abstract}
-We study the mean number of comparisons needed to construct a complete binary heap from a uniform permutation of distinct keys. We characterize the optimal upper limiting rate by finite comparison programs on perfect trees. The adjusted finite optima decrease to the same value as the unadjusted per-key optima on perfect sizes. We then give an algorithm that pairs partially ordered blocks according to their comparison histories and sometimes compares across unfinished subtrees. A continuation identity accounts for these choices even when later pairs depend on earlier outcomes. A rational calculation places the limiting mean of this algorithm between 1.518976305912613 and 1.518976305944523 comparisons per key. Lean proves both the structural theorem and the existence of a construction attaining a rate in this interval. The formal proof uses a variant of the pairing schedule.
+We give a deterministic algorithm for building a binary max-heap from a
+uniform permutation of distinct keys.  Its limiting mean lies between
+1.518976305912613 and 1.518976305944523 comparisons per key.  This
+improves on Long's algorithm by about 633.57 comparisons per million
+keys in the limit.  We pair partially ordered blocks according to their
+comparison histories and sometimes compare keys across unfinished
+subtrees.  To account for later visits, we charge each block for its
+expected future work before selecting the next pairs.  Lean verifies
+the bound using a variant of the pairing schedule.  We also formalize
+a finite criterion for strict upper bounds that follows from Long's
+reduction to perfect trees.
 \end{abstract}
 \section{The comparison problem}
 
-An input consists of \(n\) distinct keys in uniformly random order.
-We seek a permutation of them on the complete binary tree, with the last
-level occupied from the left and every parent larger than its children.
-A comparison can involve any two input keys.  The next comparison may
-depend on every previous answer.  We charge for all key comparisons up
-to and including completion of the heap.  Choosing a position, moving
-a key or reading a stored comparison outcome is free in this model.
+We count the key comparisons needed to turn a uniform permutation of
+\(n\) distinct keys into a complete binary max-heap.  The last level
+fills from the left.  Each comparison may depend on all earlier
+answers.  The count includes completion of the heap.  Moving a key
+and consulting a stored answer are free.
 
-McDiarmid and Reed~\cite{MR} used comparisons saved from earlier
-descents and conjectured that their limiting mean of
-\(1.5212879032\ldots\) was optimal.  Long~\cite[Theorem 1]{Long}
-reduced this to \(1.5196098790\ldots\).  His rule can leave a pair of
-leaves unordered and pay for the missing information only at a later
-visit.  His optimality result for the choice between two descent rules
-\cite[Proposition 6]{Long} leaves open comparisons at earlier stages
-and comparisons between unfinished subtrees.  We use both freedoms.
-A comparison between two blocks may determine which of two partially
-filled paths will receive the next key.  The answer also affects the
-work left for future visits.
+\paragraph{Main result.}
+The adaptive construction in Theorem~\ref{thm:app} uses fewer than
+\(1.518977\) comparisons per key in the limit.  McDiarmid and Reed~\cite{MR} conjectured that
+their rate of \(1.5212879032\ldots\) was optimal.
+Long~\cite[Theorem 1]{Long} reduced it to \(1.5196098790\ldots\)
+by sometimes leaving two leaves unordered until a later visit.
+His optimality result~\cite[Proposition 6]{Long} fixes the merge order,
+descent and record updates and allows a choice of two rules.
 
-A subtle point is the conditional distribution after a comparison.
-Li and Reed~\cite[Section 2]{LR} identified a problem of this kind
-in the earlier analysis of Carlsson and Chen~\cite{CC}.  We keep
-track of the relations between the components exposed by a descent.
-For decisions involving many blocks we charge the expected future
-cost before choosing the pairs for the next layer.  The worst-case
-comparison and move bounds studied in~\cite{EEK} address different
-objectives.
+Our algorithm chooses which blocks to merge.  For example, a comparison
+between two unfinished subtrees can decide which of two paths receives
+the next key.  The answer also changes the cost of a later visit.
+We choose partners from their comparison histories when forming
+blocks of up to 511 keys.  Section~\ref{sec:global} accounts for future comparisons
+even when the next pairing depends on these histories.
 
-\subsection{Results}
+Such choices require conditional probabilities.  Li and
+Reed~\cite[Section 2]{LR} identified a conditioning problem in the
+analysis of Carlsson and Chen~\cite{CC}.  Here we retain the partial
+orders exposed by each descent.  The worst-case bounds
+in~\cite{EEK} concern a different objective.
+
+\subsection{The optimum and the adaptive bound}
 
 Write \(C(n)\) for the least possible mean number of comparisons on
 size \(n\).  A deterministic comparison program can be chosen separately
@@ -80,7 +89,13 @@ The minimum exists because multiplying an admissible mean by \(n!\)
 gives a nonnegative integer, and the set of admissible programs is
 nonempty.  In particular \(C(0)=0\).
 
-\begin{theorem}[Perfect sizes and finite witnesses]\label{thm:finite}
+Long~\cite[Theorem 1 and Section 2]{LongGap} proved that \(C(n)/n\)
+converges over all sizes.  We use the part of his perfect-tree
+argument that identifies the limsup.  We state it with an explicit
+allowance for joins so that a single finite program certifies a
+strict upper bound.  Section~\ref{sec:transfer} gives the details.
+
+\begin{theorem}[Perfect sizes and finite witnesses, after Long]\label{thm:finite}
 Put \(N_k=2^k-1\), \(a_k=(C(N_k)+2(k+2))/2^k\) and
 \(\gamma=\limsup_{n\to\infty}C(n)/n\).  Then \(a_k\) is nonincreasing and
 \[
@@ -97,7 +112,7 @@ program of mean cost \(m\) on this tree such that
 \]
 \end{theorem}
 
-\begin{theorem}[Adaptive construction]\label{thm:app}
+\begin{theorem}[Adaptive construction, main result]\label{thm:app}
 There is a deterministic heap construction whose comparison count
 \(T(n)\) satisfies
 \[
@@ -108,19 +123,35 @@ Consequently \(\gamma\le\rho<1.51898\).  A fixed perfect-block
 construction also achieves \(\mathbb E T'(n)\le1.518977n+O(1)\).
 \end{theorem}
 
-The interval concerns one algorithm.  Its left endpoint gives no
-lower bound on \(\gamma\).  Compared with the interval in
-\cite[Theorem 1]{Long}, the improvement is about \(633.57\)
-comparisons per million keys in the limit.  No claim of optimality
-is made.  Both theorems have unconditional Lean proofs.
-Section~\ref{sec:verification} describes the schedule used for the
-formal proof of Theorem~\ref{thm:app}.
+The interval bounds the rate of the construction.  Its lower endpoint
+gives no lower bound on the optimum.  Using Long's enclosure
+for his rate \(\beta\)~\cite[Theorem 1]{Long} and subtracting opposite
+endpoints, we obtain the saving per million keys in the limit.
+\[
+\begin{aligned}
+  1.519609879019649 &< \beta < 1.519609879019654,\\
+  633.573075126 &< 10^6(\beta-\rho) < 633.573107041.
+\end{aligned}
+\]
+Both theorems have unconditional Lean proofs.  Section~\ref{sec:verification}
+describes the pairing schedule used to prove Theorem~\ref{thm:app}.
+
 \section{A reduction to perfect trees}
 \label{sec:transfer}
 
 For this section the height parameter \(k\) counts full levels.  The
 empty tree has zero levels.  In the subsequent description of local
 rules we switch to edge height \(h=k-1\) for nonempty perfect trees.
+
+Long~\cite[Section 2]{LongGap} uses the decreasing sequence
+\[
+ U_k=\frac{C(2^k-1)+2(k+1)}{2^k},
+ \qquad a_k=U_k+2^{1-k}.
+\]
+The added term decreases to zero, so \(a_k\) inherits monotonicity
+and the same limit.  The strict witness criterion follows by taking
+the infimum and using finite attainment.  We give a direct proof
+to keep track of the additive constant in Lemma~\ref{lem:joins}.
 
 \begin{lemma}[Relabelling]\label{lem:relabel}
 A comparison program on \(m\) keys can be run on any prescribed set
@@ -184,6 +215,10 @@ These inequalities give all the equalities.  Finally the infimum of
 the \(a_k\) is strictly below \(b\) exactly when some \(a_k<b\).
 Attainment of the finite minimum gives the program in the statement.
 \end{proof}
+
+Li and Reed~\cite[Section 1]{LR} observed that an asymptotic upper
+bound on perfect sizes transfers to every size.  We use the
+decomposition into maximal perfect subtrees in Long~\cite[Section 2]{LongGap}.
 
 \begin{lemma}[A single algorithm for every size]\label{lem:all}
 Suppose a family of perfect-tree programs has mean \(r m+o(m)\)
@@ -306,11 +341,14 @@ input mark.  The high output is \(d\).  The low output is \(d\) with
 probability \(1/3\) and \(u\) otherwise.  These probabilities follow
 by placing \(x\) among the two leaves.
 
-A second rule is available on a visit to \(u\).  Name the leaves
+On a visit to \(u\) we can start with Long's delayed
+test~\cite[Section 2.2]{Long}.  Name the leaves
 \(a,z\) in physical order.  Compare \(x\) with \(a\), testing it
 against \(r\) only if it wins.  On \(H\) the two tests succeed and the
 mark remains \(u\).  On \(L\) the three keys \(a,z,x\) are free below
-\(r\).  The mean price is \(3/2\).  The old root goes to the caller.
+\(r\).  The mean price is \(3/2\).  Long finishes the triple
+here.  We defer the comparison that would determine its maximum.
+The old root goes to the caller.
 Put \(z\) in the root slot and record the order of \(a,x\) in the leaf
 slots.  The only edge remaining among these three keys is the one
 between \(a\) and \(x\).
@@ -1584,10 +1622,11 @@ has already reached the limiting inventories.
 The comparison model allows a large fixed amount of bookkeeping.
 All blocks being regrouped have bounded size, so a finite table can
 index their possible codes.  The analysis gives no advantage in
-elapsed time over simpler heap builders.  Whether the optimal mean
-per key has a limit over all sizes, and how far the construction lies
-above the unrestricted optimum, remain outside the conclusions of
-Theorem~\ref{thm:finite}.
+elapsed time over simpler heap builders.  By Long's convergence
+theorem~\cite[Theorem 1]{LongGap}, our \(\gamma\) equals the limit of
+\(C(n)/n\) over all sizes, denoted by \(a\) in that paper.
+Theorem~\ref{thm:app} bounds this limit from above.  How close
+\(\rho\) is to the optimum remains unknown.
 
 \section{Code and formal verification}
 \label{sec:verification}
@@ -1617,8 +1656,9 @@ divided by the cardinality of the permutation type.
 under fixed relabelling, and \texttt{lift\_all} implements the
 incomplete-path estimate.  The declarations \texttt{binary\_heaps}
 and \texttt{finite\_criterion} prove Theorem~\ref{thm:finite}, including
-the strict witness test.  The seven-key module independently verifies
-the small program, the list of all \(5040\) permutations and the five
+the strict witness test.  The proof uses the limsup and does not
+require or formalize Long's converse for the full limit.
+The seven-key module independently verifies the small program, the list of all \(5040\) permutations and the five
 counts in \texttt{Seven.exactLaw}.  The Lean kernel checks these
 declarations using at most propositional extensionality, classical
 choice and quotient soundness.
@@ -1689,6 +1729,7 @@ OpenAI ChatGPT and Codex did most of the research, including the
 design and analysis of the algorithms, the Lean proofs, the numerical
 checks and the writing, under the direction of Nikita Miropolskiy.
 
+\clearpage
 \begin{thebibliography}{9}
 \bibitem{CC} S. Carlsson and J. Chen.
 Heap construction: Optimal in both worst and average cases?
@@ -1709,6 +1750,11 @@ WADS 2005, LNCS 3608, 14--23, 2005.
 \bibitem{Long} C. D. Long.
 Building binary heaps with fewer comparisons on average.
 \href{https://hexagonmath.org/2612.00774v1}{Hexagon 2612.00774v1},
+8 December 2026.
+
+\bibitem{LongGap} C. D. Long.
+A strict gap above the information bound for binary heap construction.
+\href{https://hexagonmath.org/2612.00775v1}{Hexagon 2612.00775v1},
 8 December 2026.
 
 \bibitem{MR} C. J. H. McDiarmid and B. A. Reed.

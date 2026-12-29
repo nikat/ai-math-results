@@ -4,9 +4,9 @@ How many comparisons suffice on average to turn a uniform permutation of distinc
 
 See the [paper and available editions](papers/README.md).
 
-The [Lean development](HeapBounds/Main.lean) identifies the limsup of the optimal comparison count per key with the limit on perfect sizes. A strict improvement is equivalent to the existence of a single finite comparison tree with an explicit allowance for joins.
+[Theorem 2 in Lean](HeapBounds/AdaptiveConstruction.lean) proves that an admissible deterministic family has limiting mean between 1.518976305912613 and 1.518976305944523 comparisons per key. Compared with [Long’s algorithm](https://hexagonmath.org/2612.00774v1), the limiting saving is about 633.57 comparisons per million keys. The formal proof uses product quotas on the upper layers. The [formalization report](FORMALIZATION.md) explains the schedule and the exact series for this coefficient. The [Python experiments](experiments/average-case/README.md) and [verification notes](VERIFICATION.md) give additional checks.
 
-[Theorem 2 in Lean](HeapBounds/AdaptiveConstruction.lean) proves that an admissible deterministic family has limiting mean between 1.518976305912613 and 1.518976305944523 comparisons per key. Its limit bounds the optimal limsup from above. The formal proof uses product quotas on the upper layers. The [formalization report](FORMALIZATION.md) explains the schedule and the exact series for this coefficient. The [Python experiments](experiments/average-case/README.md) and [verification notes](VERIFICATION.md) give additional checks.
+[Theorem 1 in Lean](HeapBounds/Main.lean) gives a finite criterion for strict bounds on the optimal limsup using [Long’s perfect-tree argument](https://hexagonmath.org/2612.00775v1). Long proves convergence over all input sizes.
 
 - Run `make check` for the Lean project and short arithmetic and routing checks.
 - Run `make kernel` to replay the Lean modules in batches.

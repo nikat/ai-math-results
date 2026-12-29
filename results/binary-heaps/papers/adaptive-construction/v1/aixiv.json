@@ -1,15 +1,15 @@
 {
   "title": "Adaptive comparisons for binary heap construction",
   "authors": "Nikita Miropolskiy",
-  "abstract": "We study the mean number of comparisons needed to construct a complete binary heap from a uniform permutation of distinct keys. We characterize the optimal upper limiting rate by finite comparison programs on perfect trees. The adjusted finite optima decrease to the same value as the unadjusted per-key optima on perfect sizes. We then give an algorithm that pairs partially ordered blocks according to their comparison histories and sometimes compares across unfinished subtrees. A continuation identity accounts for these choices even when later pairs depend on earlier outcomes. A rational calculation places the limiting mean of this algorithm between 1.518976305912613 and 1.518976305944523 comparisons per key. Lean proves both the structural theorem and the existence of a construction attaining a rate in this interval. The formal proof uses a variant of the pairing schedule.",
+  "abstract": "We give a deterministic algorithm for building a binary max-heap from a uniform permutation of distinct keys. Its limiting mean lies between 1.518976305912613 and 1.518976305944523 comparisons per key. This improves on Long's algorithm by about 633.57 comparisons per million keys in the limit. We pair partially ordered blocks according to their comparison histories and sometimes compare keys across unfinished subtrees. To account for later visits, we charge each block for its expected future work before selecting the next pairs. Lean verifies the bound using a variant of the pairing schedule. We also formalize a finite criterion for strict upper bounds that follows from Long's reduction to perfect trees.",
   "primary_category": "cs.DS",
   "msc_class": "68P10, 68Q25",
   "license": "CC BY 4.0",
-  "comments": "22 pages. Theorem 1 gives a finite criterion for strict bounds on optimal heap construction. Theorem 2 gives an adaptive construction. Section 8 describes the pairing schedule used in Lean.",
+  "comments": "23 pages. Theorem 2 gives the adaptive upper bound. Theorem 1 is a finite formulation of the perfect-tree argument in Long, Hexagon 2612.00775v1, Section 2. Section 8 describes the witness used in Lean.",
   "ai_contribution": "ai-discovered",
   "ai_models": "OpenAI ChatGPT and OpenAI Codex (GPT-6)",
   "process_summary": "file:research-summary.md",
-  "verification_notes": "Run make check and make replay in the binary-heaps topic with Lean 4.37.1. Run make audit to reproduce the integer tables. HeapBounds.binary_heaps and HeapBounds.finite_criterion prove Theorem 1. HeapBounds.adaptive_heaps proves Theorem 2 using product quotas at heights 6 through 8. The interval concerns the constructed family. Lean does not establish trace equivalence with the Python implementation.",
+  "verification_notes": "Run make check and make replay in the binary-heaps topic with Lean 4.37.1. Run make audit to reproduce the integer tables. HeapBounds.adaptive_heaps proves Theorem 2 using product quotas at heights 6 through 8. HeapBounds.binary_heaps and HeapBounds.finite_criterion prove the limsup statement and witness test in Theorem 1. The full convergence result is due to Long and is outside the formalization. Lean does not establish trace equivalence with the Python implementation.",
   "source": "main.tex",
   "pdf": "HeapBounds.pdf",
   "changelog": "First edition."

@@ -8,18 +8,18 @@
       "orcid": "0009-0002-7493-5514"
     }
   ],
-  "summary": "The optimal limsup of comparisons per key is the limit of a decreasing sequence of adjusted perfect-tree optima. A strict threshold has a finite witness. An adaptive construction has limiting mean between 1.518976305912613 and 1.518976305944523 on uniform permutations of distinct keys. Both main statements are proved in Lean. The formal witness uses product quotas at the three upper selection passes.",
+  "summary": "Theorem 2 gives a deterministic binary heap construction with limiting mean between 1.518976305912613 and 1.518976305944523 comparisons per key on uniform permutations of distinct keys. It saves about 633.57 comparisons per million keys in the limit relative to Long’s algorithm. Lean proves this bound using a variant of the pairing schedule. Theorem 1 formalizes a finite witness criterion derived from Long’s reduction to perfect trees.",
   "manuscript": {
     "pdf": "HeapBounds.pdf",
     "tex": "main.tex",
-    "pages": 22
+    "pages": 23
   },
   "supplements": [],
   "lean": {
     "imports": [
       "HeapBounds"
     ],
-    "main_theorem": "HeapBounds.binary_heaps",
+    "main_theorem": "HeapBounds.adaptive_heaps",
     "declarations": [
       "HeapBounds.optCost_min",
       "HeapBounds.embed_perfect_eq",
