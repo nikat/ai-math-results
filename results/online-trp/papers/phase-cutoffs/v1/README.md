@@ -19,3 +19,5 @@ The manuscript is licensed under [CC BY 4.0](https://creativecommons.org/license
 | Archive | Revision of this work | Files |
 | --- | --- | --- |
 | [Zenodo](https://doi.org/10.5281/zenodo.25756205) | [10.5281/zenodo.25756205](https://doi.org/10.5281/zenodo.25756205) | Tagged collection snapshot with the paper and Lean proofs |
+| [Hexagon](https://hexagonmath.org/abs/2612.11325v1) | [2612.11325v1](https://hexagonmath.org/abs/2612.11325v1) | [PDF](https://hexagonmath.org/pdf/2612.11325v1) |
+| [aiXiv](https://aixiv.online/abs/2612.12269v1) | [2612.12269v1](https://aixiv.online/abs/2612.12269v1) | [PDF](https://aixiv.online/pdf/2612.12269v1) |

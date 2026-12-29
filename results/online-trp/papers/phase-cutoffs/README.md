@@ -9,5 +9,5 @@ A deterministic algorithm for weighted online traveling repairpersons has compet
 <!-- editions:start -->
 | Collection | Date | Manuscript | Main theorem in Lean | Archives |
 | --- | --- | --- | --- | --- |
-| [v1 · Phase cutoffs](v1/README.md) | 29 December 2026 | [PDF](v1/main.pdf) · [LaTeX](v1/main.tex) | Proved | [Zenodo](https://doi.org/10.5281/zenodo.25756205) |
+| [v1 · Phase cutoffs](v1/README.md) | 29 December 2026 | [PDF](v1/main.pdf) · [LaTeX](v1/main.tex) | Proved | [Zenodo](https://doi.org/10.5281/zenodo.25756205) · [Hexagon 2612.11325v1](https://hexagonmath.org/abs/2612.11325v1) · [aiXiv 2612.12269v1](https://aixiv.online/abs/2612.12269v1) |
 <!-- editions:end -->

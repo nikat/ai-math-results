@@ -1,0 +1,17 @@
+{
+  "title": "A deterministic 3.376866-competitive algorithm for online traveling repairpersons",
+  "authors": "Nikita Miropolskiy",
+  "abstract": "We give a deterministic algorithm for the online traveling repairperson problem with positive request weights, any number of servers at a common depot and an arbitrary metric. Its total weighted completion time is at most \\(3.376866\\) times the offline optimum. A phase begins by minimizing a capped objective on the active requests. Halfway through the shortest possible phase, the algorithm chooses a common return deadline using the requests that have appeared in the meantime. The proof uses a finite probability law to certify this deterministic choice. Two cumulative moments suffice to construct the law. We give a Lean proof including the inequalities for the numerical constants.",
+  "license": "CC BY 4.0",
+  "repo_url": "https://github.com/nikat/ai-math-results",
+  "lean_theorems": "OnlineTRP.online_competitive",
+  "primary_category": "math.OC",
+  "msc_class": "68W27, 90B06",
+  "comments": "9 pages. Deterministic competitive analysis for arbitrary metrics, positive weights and any positive number of servers at a common depot. Computation is instantaneous in the model.",
+  "verification_notes": "Lean 4.37.1 with pinned Mathlib. Run `lake exe cache get` and `lake build` before the checks. The proof covers causality, feasible execution and the numerical inequalities for the factor 3.376866. No part was checked and understood by a human. In results/online-trp at the cited revision, run `make check` and `make replay`. The main theorem is `OnlineTRP.online_competitive`. Proof and scripts: https://github.com/nikat/ai-math-results/tree/ea217aa888bdbe3d7e23be4c8d443b1a250b33ff/results/online-trp",
+  "ai_contribution": "ai-discovered",
+  "ai_models": "OpenAI ChatGPT, OpenAI Codex",
+  "process_summary": "file:research-summary.md",
+  "source": "main.tex",
+  "pdf": "main.pdf"
+}

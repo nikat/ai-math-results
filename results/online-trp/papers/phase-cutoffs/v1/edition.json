@@ -50,6 +50,16 @@
       "name": "Zenodo",
       "id": "10.5281/zenodo.25756205",
       "url": "https://doi.org/10.5281/zenodo.25756205"
+    },
+    {
+      "name": "Hexagon",
+      "id": "2612.11325v1",
+      "url": "https://hexagonmath.org/abs/2612.11325v1"
+    },
+    {
+      "name": "aiXiv",
+      "id": "2612.12269v1",
+      "url": "https://aixiv.online/abs/2612.12269v1"
     }
   ],
   "ai_contribution": "OpenAI ChatGPT and Codex did most of the research work, including the phase rule, the credit argument, the search for constants, the Lean formalization and the manuscript, under the direction of Nikita Miropolskiy.",
