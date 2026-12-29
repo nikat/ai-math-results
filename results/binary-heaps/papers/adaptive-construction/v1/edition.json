@@ -1,0 +1,65 @@
+{
+  "title": "Adaptive comparisons for binary heap construction",
+  "label": "HeapBounds",
+  "date": "2026-12-29",
+  "authors": [
+    {
+      "name": "Nikita Miropolskiy",
+      "orcid": "0009-0002-7493-5514"
+    }
+  ],
+  "summary": "The optimal limsup of comparisons per key is the limit of a decreasing sequence of adjusted perfect-tree optima. A strict threshold has a finite witness. An adaptive construction has limiting mean between 1.518976305912613 and 1.518976305944523 on uniform permutations of distinct keys. Both main statements are proved in Lean. The formal witness uses product quotas at the three upper selection passes.",
+  "manuscript": {
+    "pdf": "HeapBounds.pdf",
+    "tex": "main.tex",
+    "pages": 22
+  },
+  "supplements": [],
+  "lean": {
+    "imports": [
+      "HeapBounds"
+    ],
+    "main_theorem": "HeapBounds.binary_heaps",
+    "declarations": [
+      "HeapBounds.optCost_min",
+      "HeapBounds.embed_perfect_eq",
+      "HeapBounds.lift_all",
+      "HeapBounds.variational",
+      "HeapBounds.adjustedOpt_antitone",
+      "HeapBounds.adjustedOpt_limit",
+      "HeapBounds.perfect_per_key_limit",
+      "HeapBounds.optCost_limsup",
+      "HeapBounds.finite_criterion",
+      "HeapBounds.binary_heaps",
+      "HeapBounds.Seven.exactLaw",
+      "HeapBounds.Seven.normalizedLaw",
+      "HeapBounds.LocalLaws",
+      "HeapBounds.Rows",
+      "HeapBounds.Rows.enclose",
+      "HeapBounds.Pricing.supply",
+      "HeapBounds.Pricing.price_bound",
+      "HeapBounds.certified_application",
+      "HeapBounds.bound_151898",
+      "HeapBounds.adaptive_limsup",
+      "HeapBounds.Truncation.Concrete.numerical_limit",
+      "HeapBounds.Truncation.Concrete.series_value",
+      "HeapBounds.Truncation.Concrete.absolute",
+      "HeapBounds.Truncation.Concrete.coefficient_error",
+      "HeapBounds.Inventory.Pairing.ConcreteRun.second_supply",
+      "HeapBounds.Inventory.Pairing.ConcreteRun.third_supply",
+      "HeapBounds.Inventory.Pairing.ConcreteRun.spent",
+      "HeapBounds.Inventory.Pairing.ConcreteRun.exact_limit",
+      "HeapBounds.adaptive_coefficient",
+      "HeapBounds.adaptive_heaps"
+    ]
+  },
+  "proof_commit": {
+    "repository": "https://github.com/nikat/ai-math-results",
+    "sha": "dd4d4d49e1ec61ae05d8a7cb3c1536170724e114"
+  },
+  "archives": [],
+  "ai_contribution": "OpenAI ChatGPT and Codex did most of the research, including algorithm design, the Lean proofs, the numerical checks and the manuscript, under the direction of Nikita Miropolskiy.",
+  "contributions": "research-summary.md",
+  "license": "CC-BY-4.0",
+  "formalization": "full"
+}
