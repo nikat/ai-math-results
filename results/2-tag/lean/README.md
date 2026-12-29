@@ -1,4 +1,8 @@
-# Verifying the seven-symbol construction
+# Lean proofs for 2-tag systems
+
+[ClockSpectra](ClockSpectra/README.md) gives the bounded XOR clock classification and threshold. [SerialTag-32](SerialTag32/README.md) proves the two-stack simulation and space bounds. Run `make check` and `make replay` in the topic directory for all developments.
+
+## Verifying the seven-symbol construction
 
 The main statement is [`Tag7.seven_symbols`](Tag7.lean#L27). Read the [definitions](Tag7/Statement.lean), [proof guide](Tag7/README.md) and [table of correspondences](../papers/natural-halting/v1/README.md#from-the-paper-to-lean) alongside the manuscript.
 
@@ -12,7 +16,7 @@ python3 scripts/check_tag7.py --lean
 
 Inspect the `#print axioms` output in [Tag7.lean](Tag7.lean). The theorem gives an upper bound. Optimality is open.
 
-## Code layout
+### Tag7 code layout
 
 - [Tag7](Tag7/) contains the table, simulation, decoder, compiler and halting proofs.
 - [Examples](Examples/) checks the short runs, the general timing formulas and the supplementary table.

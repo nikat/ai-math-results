@@ -1,0 +1,13 @@
+Growth certificate [('AB', '000'), ('AB', '111'), ('BBA', '000'), ('ABBA', '010'), ('BBAAB', '011'), ('ABBA', '110'), ('ABAB', '111'), ('BBAAB', '111'), ('AAB', '011'), ('AABAB', '111'), ('BAB', '101'), ('BAAB', '111')] returns to index 5
+(1, 1, 1, 1) {'II': 112, 'III': 12, 'IV': 4, 'V': 8, 'VI': 8, 'VII': 0}
+(1, 1, 2, 0) {'II': 60, 'III': 10, 'IV': 2, 'V': 0, 'VI': 0, 'VII': 0}
+(1, 2, 1, 0) {'II': 84, 'III': 12, 'IV': 0, 'V': 0, 'VI': 0, 'VII': 0}
+(0, 1, 4, 0) {'II': 32, 'III': 2, 'IV': 0, 'V': 4, 'VI': 0, 'VII': 2}
+(0, 2, 2, 0) {'II': 21, 'III': 4, 'IV': 1, 'V': 8, 'VI': 0, 'VII': 2}
+Proof routes {'affine': 8, 'alternating powers': 2, 'closed products': 79, 'constant tail': 10, 'double pair': 12, 'four copies': 10, 'four-bit exclusion': 247, 'identical pairs': 4, 'mixed pairs': 4, 'three-bit growth': 4, 'two blocks': 8}
+Reflection examples checked through length 69
+Products tested and six-bit hits 1023 ['AABAAABAB', 'BABAAABAA']
+AAAABBAAAAAABBAABB reachable pairs 10 maximum length 36
+ABAABBAAAAAABBAABA reachable pairs 13 maximum length 36
+BAAABBAAAAAABBAAAB reachable pairs 13 maximum length 36
+BBAABBAAAAAABBAAAA reachable pairs 10 maximum length 36

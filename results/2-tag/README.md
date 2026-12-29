@@ -22,6 +22,12 @@ The [32 productions](experiments/serialtag32/rotor/SerialTag32.tsv) evaluate a b
 
 [Lean proof guide](lean/SerialTag32/README.md) · [Upper theorem](lean/SerialTag32/CompactTheorem.lean) · [Lower bound](lean/SerialTag32/LowerBound.lean) · [Experiments](experiments/serialtag32/rotor/README.md)
 
+## Bounded XOR clocks
+
+On one to three letters the bounded masks of a fixed table form one of seven spaces, each of size at most eight. The [classifier](lean/ClockSpectra/Total.lean) has no production-length cutoff. A fixed four-letter table realizes infinitely many masks, including the repeating signal 1000 with a shortest word of length 25.
+
+[Proof guide](lean/ClockSpectra/README.md) · [Classification](lean/ClockSpectra/Classification.lean) · [Erasing tables](lean/ClockSpectra/Eraser.lean) · [Four symbols](lean/ClockSpectra/Four.lean)
+
 ## Reproduce
 
 Run these commands in `results/2-tag/`. Use Python 3.10+ for the first command and [Lean 4.37.1](lean-toolchain) for the others.
@@ -30,7 +36,7 @@ Run these commands in `results/2-tag/`. Use Python 3.10+ for the first command a
 python3 scripts/check_tag7.py
 lake build
 python3 scripts/check_tag7.py --lean
-LEAN_NUM_THREADS=2 lake env leanchecker --verbose Tag7 Examples Shared Tag9 SerialTag32
+make replay
 ```
 
 [Verification and sources](VERIFICATION.md) · [Tag7 proof revision](https://github.com/nikat/minimal-universal-computing-system/tree/1eb0ce66c696d3f5f51b13a72a957394ff1ceb58) · [Tag7 contribution record](papers/natural-halting/v1/research-summary.md) · [CC BY 4.0](LICENSE)

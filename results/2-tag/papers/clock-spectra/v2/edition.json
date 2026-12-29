@@ -1,0 +1,84 @@
+{
+  "title": "The four-symbol threshold for bounded XOR clocks in 2-tag systems",
+  "label": "ClockSpectra",
+  "date": "2026-12-29",
+  "authors": [
+    {
+      "name": "Nikita Miropolskiy",
+      "orcid": "0009-0002-7493-5514"
+    }
+  ],
+  "summary": "Seven decidable bounded XOR spectra on at most three symbols, a sharp program length bound for erasing tables, and an infinite spectrum with exact program lengths for a fixed four-symbol table.",
+  "manuscript": {
+    "tex": "main.tex",
+    "pdf": "ClockSpectra.pdf",
+    "pages": 10
+  },
+  "lean": {
+    "imports": [
+      "ClockSpectra"
+    ],
+    "main_theorem": "ClockSpectra.classification",
+    "declarations": [
+      "ClockSpectra.stream_iff",
+      "ClockSpectra.interleaving",
+      "ClockSpectra.suffix_member_iff",
+      "ClockSpectra.nonzero_iff_gcd_one",
+      "ClockSpectra.minimum_with_eraser",
+      "ClockSpectra.classification_named",
+      "ClockSpectra.class_exists_iff",
+      "ClockSpectra.mem_masks",
+      "ClockSpectra.masks_length",
+      "ClockSpectra.masks_nodup",
+      "ClockSpectra.at_most_eight",
+      "ClockSpectra.union_sixteen",
+      "ClockSpectra.Decision.total",
+      "ClockSpectra.Decision.classify_correct",
+      "ClockSpectra.Decision.classifyFinite_correct",
+      "ClockSpectra.Decision.named_correct",
+      "ClockSpectra.MaskInput.contains_iff_spectrum",
+      "ClockSpectra.Decision.accepts_correct",
+      "ClockSpectra.Binary.Correction.correction",
+      "ClockSpectra.Exceptional.second",
+      "ClockSpectra.Cost.worst_spec",
+      "ClockSpectra.Cost.exact_costs",
+      "ClockSpectra.Nine.minimum19",
+      "ClockSpectra.Reflect.minimum_linear",
+      "ClockSpectra.Four.four_symbols",
+      "ClockSpectra.Four.dyadic_iff",
+      "ClockSpectra.Four.lights_unique",
+      "ClockSpectra.spectrum_eventually_periodic",
+      "ClockSpectra.Four.infinite_spectrum",
+      "ClockSpectra.Four.unbounded_period",
+      "ClockSpectra.Four.word25_correct",
+      "ClockSpectra.Four.optimal25",
+      "ClockSpectra.Four.small_exclusion"
+    ]
+  },
+  "edition": 2,
+  "supplements": [
+    {
+      "title": "Proof appendices",
+      "pdf": "ClockSpectra-Appendices.pdf",
+      "pages": 75,
+      "builder": "typeset_appendices.py",
+      "entry_point": "Complete.md",
+      "tex": "ClockSpectra-Appendices.tex"
+    }
+  ],
+  "proof_commit": {
+    "repository": "https://github.com/nikat/ai-math-results",
+    "sha": "a267bca718a1b9cbe8127aaad0b7d0c2efadb8eb"
+  },
+  "proof_attachment": {
+    "filename": "ClockSpectra-Proofs.zip",
+    "sha256": "b0c8885daf74cc70b272bd4150e635ee8d6485759bf08515a37eee07a08dac79",
+    "builder": "package.py",
+    "replay": "python3 reproduce.py"
+  },
+  "ai_contribution": "OpenAI ChatGPT and Codex did most of the research work under the direction of Nikita Miropolskiy, including the proofs, computation, manuscript and Lean formalization. A separate AI agent reviewed the first edition.",
+  "formalization": "full",
+  "archives": [],
+  "contributions": "research-summary.md",
+  "license": "CC-BY-4.0"
+}

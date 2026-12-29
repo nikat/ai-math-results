@@ -12,3 +12,4 @@ check:
 
 replay:
 	LEAN_NUM_THREADS=$(REPLAY_THREADS) lake env leanchecker --verbose Tag7 Examples Shared Tag9 SerialTag32
+	LEAN_NUM_THREADS=$(REPLAY_THREADS) lake env leanchecker --verbose ClockSpectra
