@@ -7,7 +7,7 @@ The [first edition](v1/README.md) gives a deterministic algorithm that chooses p
 <!-- editions:start -->
 | Collection | Date | Manuscript | Main theorem in Lean | Archives |
 | --- | --- | --- | --- | --- |
-| [v1 · HeapBounds](v1/README.md) | 29 December 2026 | [PDF](v1/HeapBounds.pdf) · [LaTeX](v1/main.tex) | Proved | [Zenodo](https://doi.org/10.5281/zenodo.25748658) |
+| [v1 · HeapBounds](v1/README.md) | 29 December 2026 | [PDF](v1/HeapBounds.pdf) · [LaTeX](v1/main.tex) | Proved | [Zenodo](https://doi.org/10.5281/zenodo.25748658) · [Hexagon 2612.11096v1](https://hexagonmath.org/abs/2612.11096v1) · [aiXiv 2612.12259v1](https://aixiv.online/abs/2612.12259v1) |
 <!-- editions:end -->
 
 The [adaptive construction](../../HeapBounds/AdaptiveConstruction.lean), [finite criterion](../../HeapBounds/Main.lean) and [verification guide](../../VERIFICATION.md) distinguish the formal statements from the paper calculations.

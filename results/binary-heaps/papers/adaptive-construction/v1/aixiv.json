@@ -2,7 +2,7 @@
   "title": "Adaptive comparisons for binary heap construction",
   "authors": "Nikita Miropolskiy",
   "abstract": "We give a deterministic algorithm for building a binary max-heap from a uniform permutation of distinct keys. Its limiting mean lies between 1.518976305912613 and 1.518976305944523 comparisons per key. This improves on Long's algorithm by about 633.57 comparisons per million keys in the limit. We pair partially ordered blocks according to their comparison histories and sometimes compare keys across unfinished subtrees. To account for later visits, we charge each block for its expected future work before selecting the next pairs. Lean verifies the bound using a variant of the pairing schedule. We also formalize a finite criterion for strict upper bounds that follows from Long's reduction to perfect trees.",
-  "primary_category": "cs.DS",
+  "primary_category": "math.CO",
   "msc_class": "68P10, 68Q25",
   "license": "CC BY 4.0",
   "comments": "23 pages. Theorem 2 gives the adaptive upper bound. Theorem 1 is a finite formulation of the perfect-tree argument in Long, Hexagon 2612.00775v1, Section 2. Section 8 describes the witness used in Lean.",
