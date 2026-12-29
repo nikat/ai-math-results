@@ -102,3 +102,7 @@ The last command writes `build/ClockSpectra-Appendices.pdf`. To extract the atta
 * [Complete §4](Complete.md) specifies the copier and the nonempty feed. The last inverse case in the article states the inherited parity and displacement conditions.
 
 OpenAI ChatGPT and Codex did most of the research work. An independent AI agent reviewed the first edition. There has been no human peer review. [CC BY 4.0](../../../LICENSE).
+
+| Archive | Revision of this work | Files |
+| --- | --- | --- |
+| [Zenodo](https://doi.org/10.5281/zenodo.25756187) | [10.5281/zenodo.25756187](https://doi.org/10.5281/zenodo.25756187) | Tagged collection snapshot with the paper and Lean proofs |

@@ -78,7 +78,13 @@
   },
   "ai_contribution": "OpenAI ChatGPT and Codex did most of the research work under the direction of Nikita Miropolskiy, including the proofs, computation, manuscript and Lean formalization. A separate AI agent reviewed the first edition.",
   "formalization": "full",
-  "archives": [],
+  "archives": [
+    {
+      "name": "Zenodo",
+      "id": "10.5281/zenodo.25756187",
+      "url": "https://doi.org/10.5281/zenodo.25756187"
+    }
+  ],
   "contributions": "research-summary.md",
   "license": "CC-BY-4.0"
 }
