@@ -1,0 +1,11 @@
+Heights 1 to 3 states 173 paths 2012
+Nested Q4 states 36 paths 2826
+Nested Q5 states 36 paths 10035
+Initial 31 states 586 paths 12482
+First group open states 1632 paths 48960
+Second group open states 816 paths 6681
+Held rotations states 40 paths 13636
+Charge and U D Q A B fractions 8679843293/212388750 614/651 77/1395 0 32/40455 16/18879
+proportions5 64/9765 2/315 153/155
+Charge and U D Q A B fractions 10169638651601/116601423750 19406/19845 29/1323 0 8/80703 124/1210545
+All checks passed. Terminal comparison paths 96632

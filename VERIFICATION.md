@@ -24,6 +24,7 @@ The workflow checks mechanics. Whether a Lean statement says what the paper clai
 | Topic | Scope and provenance |
 | --- | --- |
 | [Universal 2-tag systems](results/2-tag/README.md) | [results/2-tag/VERIFICATION.md](results/2-tag/VERIFICATION.md) |
+| [Binary heaps](results/binary-heaps/README.md) | [results/binary-heaps/VERIFICATION.md](results/binary-heaps/VERIFICATION.md) |
 | [Dual Coloring](results/dual-coloring/README.md) | [results/dual-coloring/VERIFICATION.md](results/dual-coloring/VERIFICATION.md) |
 | [First-order logic](results/first-order-logic/README.md) | [results/first-order-logic/VERIFICATION.md](results/first-order-logic/VERIFICATION.md) |
 | [Min-sum subset convolution](results/min-sum-subset-convolution/README.md) | [results/min-sum-subset-convolution/VERIFICATION.md](results/min-sum-subset-convolution/VERIFICATION.md) |
