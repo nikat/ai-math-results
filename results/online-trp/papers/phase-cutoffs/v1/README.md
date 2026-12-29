@@ -15,3 +15,7 @@ Full. The [Lean proof at the cited revision](https://github.com/nikat/ai-math-re
 OpenAI ChatGPT and Codex did most of the research work, including the phase rule, the credit argument, the search for constants, the Lean formalization and the manuscript, under the direction of Nikita Miropolskiy.
 
 The manuscript is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+
+| Archive | Revision of this work | Files |
+| --- | --- | --- |
+| [Zenodo](https://doi.org/10.5281/zenodo.25756205) | [10.5281/zenodo.25756205](https://doi.org/10.5281/zenodo.25756205) | Tagged collection snapshot with the paper and Lean proofs |
