@@ -1,0 +1,52 @@
+{
+  "title": "A deterministic 3.376866-competitive algorithm for online traveling repairpersons",
+  "label": "Phase cutoffs",
+  "date": "2026-12-29",
+  "authors": [
+    {
+      "name": "Nikita Miropolskiy",
+      "orcid": "0009-0002-7493-5514"
+    }
+  ],
+  "summary": "A deterministic algorithm for weighted online traveling repairpersons has competitive ratio at most 3.376866 on any metric with a common depot and any positive number of servers. It chooses the route at departure and adapts the return deadline to arrivals during the phase. A finite averaging law certifies the cutoff choice. Lean proves the bound, including the real inequalities in the certificate.",
+  "manuscript": {
+    "pdf": "main.pdf",
+    "tex": "main.tex",
+    "pages": 9
+  },
+  "supplements": [],
+  "lean": {
+    "imports": [
+      "OnlineTRP"
+    ],
+    "main_theorem": "OnlineTRP.online_competitive",
+    "declarations": [
+      "OnlineTRP.chooseRoute_optimal",
+      "OnlineTRP.chooseCut_spec",
+      "OnlineTRP.Instance.Agrees.at_start",
+      "OnlineTRP.Instance.Agrees.at_checkpoint",
+      "OnlineTRP.Instance.stop_spec",
+      "OnlineTRP.Instance.prefix_returns",
+      "OnlineTRP.Instance.witnessed",
+      "OnlineTRP.activation",
+      "OnlineTRP.transfer",
+      "OnlineTRP.credit_step",
+      "OnlineTRP.exists_good_cut",
+      "OnlineTRP.Certificate.discretize",
+      "OnlineTRP.Certificate.extend",
+      "OnlineTRP.Certificate.hasCutLaws",
+      "OnlineTRP.Instance.terminates",
+      "OnlineTRP.metric_competitive",
+      "OnlineTRP.Instance.first_le_mark"
+    ]
+  },
+  "formalization": "full",
+  "proof_commit": {
+    "repository": "https://github.com/nikat/ai-math-results",
+    "sha": "ea217aa888bdbe3d7e23be4c8d443b1a250b33ff"
+  },
+  "archives": [],
+  "ai_contribution": "OpenAI ChatGPT and Codex did most of the research work, including the phase rule, the credit argument, the search for constants, the Lean formalization and the manuscript, under the direction of Nikita Miropolskiy.",
+  "contributions": "research-summary.md",
+  "license": "CC-BY-4.0"
+}

@@ -28,6 +28,7 @@ The workflow checks mechanics. Whether a Lean statement says what the paper clai
 | [Dual Coloring](results/dual-coloring/README.md) | [results/dual-coloring/VERIFICATION.md](results/dual-coloring/VERIFICATION.md) |
 | [First-order logic](results/first-order-logic/README.md) | [results/first-order-logic/VERIFICATION.md](results/first-order-logic/VERIFICATION.md) |
 | [Min-sum subset convolution](results/min-sum-subset-convolution/README.md) | [results/min-sum-subset-convolution/VERIFICATION.md](results/min-sum-subset-convolution/VERIFICATION.md) |
+| [Online traveling repairpersons](results/online-trp/README.md) | [results/online-trp/VERIFICATION.md](results/online-trp/VERIFICATION.md) |
 | [PA-independent beepers](results/pa-beepers/README.md) | [results/pa-beepers/VERIFICATION.md](results/pa-beepers/VERIFICATION.md) |
 | [Vector subtraction games](results/vector-subtraction/README.md) | [results/vector-subtraction/VERIFICATION.md](results/vector-subtraction/VERIFICATION.md) |
 <!-- editions:end -->
