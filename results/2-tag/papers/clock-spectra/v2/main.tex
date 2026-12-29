@@ -1,0 +1,555 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=26mm,top=24mm,bottom=24mm,headheight=14pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,array,booktabs,microtype,xcolor,fancyhdr}
+\usepackage[colorlinks=true,allcolors=teal!65!black]{hyperref}
+\usepackage{embedfile}
+\input{proof-id.tex}
+\definecolor{ink}{HTML}{16394C}
+\definecolor{accent}{HTML}{087264}
+\hypersetup{pdftitle={The four-symbol threshold for bounded XOR clocks},pdfauthor={Nikita Miropolskiy}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\itshape Bounded XOR clocks in 2-tag systems}
+\fancyhead[R]{\small N. Miropolskiy}\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{.25pt}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\F}{\mathbb F_2}
+\setlength{\parindent}{1.25em}
+\setlength{\emergencystretch}{1.7em}
+\raggedbottom
+\begin{document}
+\embedfile[mimetype=application/zip,desc={Proofs and finite checks for ClockSpectra v2}]{ClockSpectra-Proofs.zip}
+\thispagestyle{plain}
+\noindent{\sffamily\small\color{accent}\textbf{SECOND EDITION}\hfill 29 DECEMBER 2026}
+\par\vspace{9pt}
+\noindent{\color{ink}\LARGE\bfseries The four-symbol threshold for bounded\\[3pt] XOR clocks in 2-tag systems\par}
+\vspace{8pt}
+\noindent Nikita Miropolskiy
+\par\vspace{11pt}
+\noindent\textbf{Abstract.}
+A clock is a finite word that adds a prescribed binary stream to every incoming parity stream by XOR, while its descendants remain uniformly bounded. We classify the sets of masks obtained by varying the initial word of a fixed 2-tag table. On at most three symbols exactly seven spaces occur. Each has at most eight elements. An algorithm computes the class from the finite production table. With an erasing rule we determine the sharp worst-case length of a shortest program. At four symbols the spectrum can be infinite. For the clock table of de Ferri\`ere we identify it with the eventually periodic streams of power-of-two period and give the exact minimum program length of each mask.
+
+\section{The threshold}
+Can a single production table realize the repeating signal $1000\,1000\,\ldots$?
+Its period is only four. Yet allowing arbitrarily long initial words and arbitrarily long rules still leaves it out of reach on three symbols. A fourth symbol suffices for every binary pattern of every power-of-two period, even after an arbitrary finite prelude.
+
+A production table $P$ assigns a finite word $P_i$ to each letter $i$ of a finite nonempty alphabet. Empty rules are allowed. On input bit $x$, a block $w=w_0\cdots w_{n-1}$ outputs $x\oplus(n\bmod 2)$ and becomes
+\[
+                 F_x(w)=P_{w_x}P_{w_{x+2}}\cdots ,
+\]
+with indices below $n$. Iteration defines a map $g_w$ on binary streams. We call $w$ \emph{bounded} if a single bound on all descendant lengths works for all times and all input histories. This bound may depend on $w$. Its \emph{mask} is $m$ if $g_w(p)=p\oplus m$ for every stream $p$. Let $V(P)$ be the set of masks of bounded words. The empty word realizes zero.
+
+\begin{theorem}[Classification]\label{th:main}
+On at most three symbols the possible spectra $V(P)$ are exactly the seven spaces below. Each occurs on the indicated minimum alphabet. From any such finite table one can compute its class I--VII.
+\end{theorem}
+\begin{center}
+\begin{tabular}{@{}cllrc@{}}
+\toprule
+Class & Masks & $q(X)$ & Size & Symbols\\ \midrule
+I & $0^\infty$ & $1$ & 1 & 1\\
+II & $a0^\infty$ & $X$ & 2 & 1\\
+III & $ab0^\infty$ & $X^2$ & 4 & 2\\
+IV & $ab^\infty$ & $X(X+1)$ & 4 & 2\\
+V & $abc0^\infty$ & $X^3$ & 8 & 3\\
+VI & $abc^\infty$ & $X^2(X+1)$ & 8 & 3\\
+VII & $a(bc)^\infty$ & $X(X+1)^2$ & 8 & 3\\ \bottomrule
+\end{tabular}
+\end{center}
+Here $a,b,c$ are independent bits. The column $q$ specifies the entire space as $\ker q(S)$, where $S$ drops the first bit. In particular all masks in the table satisfy $m_{j+2}=m_j$ for $j\ge3$.
+
+\newpage
+\subsection*{Context and scope}
+Cocke and Minsky used parity in a $2$-tag queue to simulate a Turing machine
+\cite[pp.~18--19]{CockeMinsky}. De Mol proved decidability of halting and
+reachability for binary $2$-tag systems \cite{DeMol}. Here a block receives
+an external parity at each pass and must work for every input history.
+
+The block rule comes from de Ferri\`ere \cite[\S2]{Ferriere}, who
+programmed every mask of power-of-two period with four clock letters.
+His three-letter obstruction assumes an eraser and two prescribed
+one-sweep cell laws, integration and differentiation. A related lower
+bound in \cite[Thm.~11]{Eight} assumes specific clock and data identities
+over several sweeps. Our restriction is on the observable action of a
+bounded block and leaves its internal encoding free.
+
+XOR translations are spherically homogeneous tree automorphisms.
+Savchuk and Sidki \cite[\S1]{SavchukSidki} give a test for a given
+finite-state action. Here we seek all such actions among bounded words
+of arbitrary length. The four-letter example realizes the lamplighter
+action generated by multiplication by $1+t$ and translation by $1$ on
+binary power series \cite[p.~151, Eq.~(5)]{GNS}. We must also account for
+physical words that do not parse into clock cells. Our lower bound concerns
+the clock interface alone, since autonomous computations may visit only
+some histories.
+
+\section{Two stripes, one suffix}\label{sec:stripe}
+Products act from left to right. Each $g_w$ is a binary tree automorphism, since every output bit differs from its input by a function of earlier inputs alone. Write $g|_x$ for the action on the remaining bits after reading $x$. For a word $u$ followed by $v$, the parity leaving $u$ is precisely the selection parity entering $v$. Consequently
+\[
+ g_{uv}=g_u g_v,\qquad
+ (gh)|_x=g|_x\,h|_{g(x)},\qquad g_w|_x=g_{F_x(w)} .
+\]
+Every factor can receive arbitrary local inputs. Thus a word is bounded exactly when each of its letters is bounded, and the alphabet of bounded letters is closed under the productions. Write $M_{ij}=\#_j(P_i)$ for the incidence matrix. Components are the strongly connected components of the graph $i\to j$ for $M_{ij}>0$.
+
+Concatenation adds masks over $\F$ and a section drops the first bit. Hence $V=V(P)$ is a shift-invariant subspace. Put $U=SV$ and $\delta=10^\infty$. A \emph{token} $h_i=g_{P_i}$ costs one regardless of the length of $P_i$. For a stream $u$ let $\Lambda(u)$ consist of the lengths of index words $i_1\ldots i_j$ whose expanded block $P_{i_1}\cdots P_{i_j}$ is bounded and translates by $u$. Include the empty product for $u=0$.
+
+\begin{lemma}[Interleaving]\label{lem:stripe}
+The attainable program lengths for $au$, $a\in\{0,1\}$, are exactly
+\[
+ \{\,2j+a : j,\ j+a\in\Lambda(u)\,\}.
+\]
+In particular $U=\{u:\Lambda(u)\ne\varnothing\}$, and $V\ne0$ exactly when $\gcd\Lambda(0)=1$, with $\gcd\{0\}=0$.
+\end{lemma}
+\begin{proof}
+The two stripes of an initial word of length $2j+a$ have lengths $j+a$ and $j$. Both must give the same suffix. Conversely interleave any two such index words, starting with the longer. Boundedness follows from that of both children. Equal copies give $0u$ for every attainable suffix. If $V\ne0$, shift to a leading one and add the version with that bit cleared to obtain $\delta$. This requires consecutive identity lengths. Conversely, a finite signed combination of identity lengths equal to one separates into consecutive nonnegative sums, each realized by concatenation.
+\end{proof}
+Thus every nonzero $V$ has a free first bit. If $P_E=\varepsilon$, padding by the index $E$ also gives the exact minimum
+\begin{equation}\label{eq:length}
+             \ell(au)=2d(u)+a,\qquad d(u)=\min\Lambda(u).
+\end{equation}
+The gaps in the length set control existence. With an eraser, its first element controls cost.
+
+\section{Why the list stops at seven}\label{sec:structure}
+
+Restrict once to \emph{all} letters with bounded descendants. This alphabet
+is closed under production, preserves the spectrum, and need not be known
+effectively here. Write $n$ for its size. The powers of $M/2$ on this
+alphabet are bounded, since their rows give expected counts under independent
+fair input bits. In particular every diagonal component has Perron root at
+most two.
+
+\subsection{A missing character}
+
+Let $H=\langle h_i\rangle$ be the group generated by the production
+actions. It contains translations by every $u\in U$ and is closed under
+sections. Write $a(g)$ for the first flip. For any character
+$\chi:H\to\mathbb F_2$ its transfer
+\[
+  D\chi(g)=\chi(g|_0)+\chi(g|_1)
+\]
+is a character by the product rule for sections, and vanishes on translations.
+If $U\ne0$, no character takes value one on every $h_i$. Indeed its
+transfer would equal $a$ by counting both stripes, whereas some shift of
+a nonzero $u$ starts with one. Thus the character space has dimension
+at most $n-1$, since evaluation on the generators is injective.
+
+For $U\ne0$ this already gives $n\ge2$. If projection of $U$ onto the
+first two bits has rank one, shift invariance gives either $u_{j+1}=0$
+for all $u,j$ or $u_{j+1}=u_j$ for all $u,j$. Henceforth assume full
+projection. Write the first three output bits of $g$ as
+\[
+ x+a,\qquad y+c+bx,\qquad z+e+dx+fy+jxy .
+\]
+Here and below coefficients are functions of $g$. Both $a,b$ are
+characters. The defect $c(gh)+c(g)+c(h)$ is $a(g)b(h)$, abbreviated
+$a\otimes b$. If $b=0$, the characters $a,c$ are independent by full
+projection. Otherwise $a,b$ are independent since $b$ vanishes on
+translations. Thus $n=3$ and the indicated pair is a basis.
+
+If $b=0$, every transfer vanishes since translations separate $a,c$.
+The common section value $\chi(g|_0)=\chi(g|_1)$ is again a character.
+Iterating from $a$ shows that every flip at a fixed depth is independent
+of the input. Thus $H$ consists of translations. They are involutions
+or the identity, so all are realized by positive products and their masks
+form $U$. This space has dimension two since $H$ is elementary abelian
+with two independent characters and no third one. Consequently $S$ on $U$
+satisfies a monic quadratic.
+
+Suppose $b\ne0$. Then $j=Db$ is zero or $b$. If $j=b$, the defect of
+$f$ is $a\otimes b$, so $f+c$ is a character. On translations it reads
+the second bit, impossible for a combination of $a,b$. Hence $j=0$ and
+$f$ is a character vanishing on translations, again zero or $b$.
+When $f=0$, $d$ is a character of the same kind, say $d=\kappa b$.
+The defect of $e$ is then $\kappa a\otimes b$. Writing
+$e+\kappa c=\rho a+\sigma b$ and evaluating on translations gives
+\begin{equation}\label{eq:clockrec}
+    u_{i+2}=\kappa u_{i+1}+\rho u_i
+    \qquad(u\in U,\ i\ge0).
+\end{equation}
+
+For the next two arguments, whenever $b\ne0$ put $r=M\mathbf1$ and
+$s=Mr$ over $\mathbb F_2$. These are the generator values of $a,b=Da$.
+The columns $\mathbf1,r,s$ form a basis by the missing character, and
+$Ms=0$ since $Db=0$. Thus $M$ is nilpotent of index three modulo two.
+Call a letter marked if $s_i=1$. The number of marked letters in
+\emph{each} stripe of $P_i$ is $f(h_i)$ modulo two.
+
+\subsection{Excluding \texorpdfstring{$f=b\ne0$}{the nonzero diagonal case}}
+
+Each marked row has at least one mark per stripe. Take a component meeting
+the marks with no marked component downstream. In its diagonal block $N$
+the mark indicator $v$ satisfies $Nv\ge2v$. A positive left Perron vector
+forces equality, so irreducibility makes the whole component marked with
+two marked children per row. It must emit an unmarked letter as well,
+since internal rows of length two alone would give $s_i=0$ there.
+
+\paragraph{Two marks.}
+The unmarked $C$ cannot reach a mark. Nilpotence and the growth bound
+give $P_C=\varepsilon$ or $CC$, hence $h_C=1$. As $r_C=0$, even total
+mark count and $s_A=s_B=1$ force $r_A\ne r_B$ and odd counts of both
+$A,B$ in both rows. Thus they form one component, with one of each in
+opposite stripes. The states $h_A,h_B$ can be named by their first flips
+$v$. Their common output and update have the form
+$y=x+v$, $v'=x+\eta v+\theta$ for fixed bits $\eta,\theta$.
+Representing streams as formal series in the delay $Z$, the difference
+of two outputs from the same initial state equals the input difference
+times
+\[
+     \frac{1+(\eta+1)Z}{1+\eta Z}.
+\]
+This is $1+Z$ or its inverse, of infinite order. A positive product
+containing either state therefore cannot be a translation.
+
+\paragraph{One mark.}
+Now $P_A$ contains two copies of the mark $A$, one per stripe.
+Independence permits $r_B=1,r_C=0$ after renaming. The number of $B$'s
+in $P_A$ is odd since $s_A=1$, so $B$ cannot reach $A$. Then $s_B=0$
+and $r_B=1$ force an odd number of $C$'s in $P_B$, and neither lower
+letter reaches $A$. Their block has the form
+$\left(\begin{smallmatrix}i&p\\ q&l\end{smallmatrix}\right)$
+with $i,q,l$ even and $p$ odd, by $s_B=s_C=r_C=0$.
+
+If $q=0$, then $i,l\in\{0,2\}$ and $h_C=1$. The token $T=h_B$ flips
+the root. Its two sections are $1,1$ or $T,T$ or $T^2,1$ in some order.
+In the last case $T^2$ fixes the root with both sections $T^2$, hence
+is trivial. Thus $T$ translates by $\delta$ or $1^\infty$.
+If $q>0$, the Perron bound forces $i=l=0$ and $pq\le4$, so $p=1$
+and $q=2$ or $4$. For $q=4$ write $\Delta g$ for the root-fixing
+action with both sections $g$. Then $g_i^2=\Delta h_i$ for a physical
+letter $i$, so $h_C=g_B^4=\Delta^2 h_C=1$ and $T$ translates by $\delta$.
+
+In all these translation cases write $R=h_A$ and
+$R|_x=T^{l_x}RT^{v_x}$ with bit exponents. A factor $T^LRT^W$
+acts with internal bit $z=x+L$, output $z+r_A+W$ and next exponents
+$\nu L+l_z,\nu W+v_z$, where $T|_x=T^\nu$. Subtracting two runs as
+above gives the difference multiplier
+\[
+ \frac{1+(\nu+v_0+v_1)Z}{1+(\nu+l_0+l_1)Z}.
+\]
+The coefficients differ since $P_A$ contains an odd number of $B$'s.
+Again no positive product involving $R$ translates, and $T$ alone cannot
+give full projection.
+
+It remains to exclude $P_B=C,P_C=BB$. The defect of $d$ is
+$b\otimes b$, so $d(g|_0)+d(g|_1)$ is a character since both sections
+have coefficient $b(g)$. It vanishes on translations, hence equals
+$\tau b$. The defect of $d(g|_0)$ is then $b\otimes b+\tau a\otimes b$.
+Thus $d(g|_0)+d(g)+\tau c(g)$ is a character. Evaluating on translations
+forces $\tau=0$, so $d(g|_0)+d(g)$ is a multiple of $b(g)$. Yet
+$h_B=g_C$ sends the first three bits to $(x+1,y,z+1+x)$ and its zero
+section $h_C=g_B^2$ has $d=0$. This is a contradiction.
+
+\subsection{Excluding period three}
+
+The only irreducible quadratic is $X^2+X+1$. If it annihilates $U$,
+every nonzero suffix has least period three. Start with such a bounded
+translation and feed it fair bits. Its reachable words form a finite
+Markov chain. In a closed irreducible class all three letters must occur
+somewhere. Otherwise their union gives a production-closed alphabet of
+at most two letters carrying a period-three mask, already excluded.
+The stationary mean count row is therefore strictly positive and satisfies
+$vM=2v$.
+
+When $b=0$, call a token live if its translation is nontrivial. Each
+live row has a live letter in both stripes, since its shifted mask is
+nonzero. Applying $v$ to the live indicator inequality forces exactly
+one per stripe. Thus the set of live generator masks is closed under
+shift. It contains the full three-cycle, making every letter live and
+every row of length two, contrary to full projection.
+
+When $b\ne0$, equation~\eqref{eq:clockrec} forces
+$d=b$ and $e+c=a+\sigma b$. Each stripe has even mark count. We use
+\[
+ c(g)=a(g|_0),\qquad e(g)=c(g|_0),\qquad
+ d(g)=c(g|_0)+c(g|_1).
+\]
+In particular a token translating by $\delta$ is impossible.
+
+\paragraph{Reducible incidence.}
+All diagonal blocks are nilpotent modulo two. If all are singletons,
+the topological order $A,B,C$ has odd entries $M_{AB},M_{BC}$ since
+$M^2\ne0$ modulo two. Stationarity forces the last two diagonal entries
+to vanish. Thus $C$ erases and $B$ emits an odd number of $C$'s,
+giving the forbidden pulse token.
+
+An irreducible pair must be joined to the singleton, again by $M^2\ne0$.
+Its diagonal entries coincide by parity and are at most one. For a sink
+pair the incoming contribution to $vM=2v$ makes its Perron root strictly
+below two. Nilpotence modulo two then leaves only $P_B=C,P_C=BB$ up to
+exchange. But $h_C$ has $a=b=e=0,c=1$.
+For a source pair the Perron root is two and the sink $C$ erases.
+The pair block is either all ones or has zero diagonal and off-diagonals
+$1,4$ in that order. Indeed $2,2$ would give $M^2=0$ modulo two.
+In the latter case only $A$ is marked. Both stripes of $P_B$ have even
+$A$ counts, so $c(h_B)=0$ and the single $B$ in $P_A$ gives
+$d(h_A)=0$, contrary to $s_A=1$.
+In the all-ones case both letters are marked and $r_A\ne r_B$.
+In each production the marks share a stripe. Its section has $a=1$
+and also $c=1$ by $d=b$, since the other section is trivial. Thus
+$e=c$ on both tokens, forcing $r_A=r_B$.
+
+\paragraph{Irreducible incidence.}
+Sort a positive right eigenvector $w$ for eigenvalue two. Equal weights
+give even lengths. Otherwise the first edge leaving the minimum weights
+uses its whole row on a letter of weight $2w_1$. If
+$w_1<w_2<w_3=2w_1$, the middle row cannot use its own letter,
+so $2w_2=3w_1$. If $w_2=2w_1<w_3$, the middle row must reach the
+maximum, of weight $3w_1$ or $4w_1$. This gives the following small
+enumeration. Take each nonnegative integral row $z$ with
+$z\cdot w=2w_i$, retaining strong connectivity and
+$M^2\mathbf1\ne0=M^3\mathbf1$ modulo two.
+\begin{center}
+\begin{tabular}{@{}lrrl@{}}
+\toprule
+$w$ & Triples & Retained & Row multisets up to ties\\
+\midrule
+$(1,1,2)$ &144&2& $AB,C,ABC$\\
+$(1,2,2)$ &108&4& $B,AAC,A^4$ or $B,AAC,B^2$\\
+$(1,2,3)$ &56&0&\\
+$(1,2,4)$ &72&2& $B,C,A^8$ or $B,C,A^4B^2$\\
+$(2,3,4)$ &24&0&\\
+\bottomrule
+\end{tabular}
+\end{center}
+In the first row both $A,B$ are marked but occupy opposite stripes of
+$P_A$. In the others only $A$ is marked and $P_A=B$, requiring
+$d(h_A)=c(h_B)=1$. The stripe constraint gives $P_B=ACA$ or $C$,
+both with $c(h_B)=0$.
+
+\subsection{Sharpness}
+
+Full projection now forces $U=\ker p(S)$ for
+$p=X^2,X(X+1)$ or $(X+1)^2$, since the first two bits determine
+each solution. Together with the rank-one cases and the free first bit
+this proves the list and the alphabet lower bounds.
+
+For the zero space take $A\to A$. Repeated zero inputs eventually keep
+one letter of any nonempty word, whereas repeated ones erase it. In the
+six remaining cases take $C\to\varepsilon$. For the pulse alone this
+suffices. The two rank-one suffixes use $B\to C$ or $A\to AAC$ and
+initial words $BB$ or $AAC$, respectively. Combining both rules realizes
+class VI. For V take $A\to B,B\to C$ with words $BB,A^4$.
+For VII take $A\to BBC,B\to AA$ with words $AA,BBC$.
+In each case the one-letter word $C$ is a separate basis vector alongside the listed words.
+Indeed $BB$ and $A^4$ in the chain give one and two delays of the
+pulse, $AAC$ reproduces itself on either stripe, and in the final example
+$AA$ and $BBC$ alternate on either stripe. Duplicating a letter with
+its original production preserves the spectrum by identification.
+
+\section{Recognizing the spectrum}\label{sec:decision}
+Given $P$, the algorithm returns a row of Theorem~\ref{th:main}. This also decides membership for a mask $m=uv^\infty$ with finite $u,v$ and $v\ne\varepsilon$. Test $q(S)m=0$ on the first $|u|+|v|$ bits of the residual stream, which repeats with period $|v|$ from $|u|$ onward. Arbitrary bit queries would not suffice even for class I, since a single one could lie beyond every queried position.
+
+We give the reduction here. The case proofs and finite calculations in the attached supplement are part of the proof. Start with \texttt{Complete.md}.
+
+\subsection{Pruning and finite tests}
+Call a component \emph{critical} if its Perron root is two. Delete letters reaching a component with larger root, or reaching two distinct critical components in series. Indeed, for a count row $v$ the expected count after $j$ independent fair inputs is $v(M/2)^j$. In the second case start with a positive left Perron row on the first component. After a fixed delay the second receives a fixed positive contribution at every step. Pairing with its positive right Perron vector gives linear growth. At least one initial letter is therefore unbounded and the whole component, with its predecessors, is unavailable. On an irreducible block $N$, the condition $\rho(N)\le2$ is equivalent to positivity of all proper principal minors of $2I-N$ and nonnegativity of its determinant. Necessity follows by strict Perron comparison, and sufficiency by expanding $\det((2+t)I-N)$ for $t>0$.
+
+There is also a binary obstruction. If $v$ counts a translating word then $vM^j\mathbf1=0$ modulo two for $j\ge1$, since the $2^j$ histories at level $j$ have the same length parity. A nonzero spectrum contains a pulse. Thus membership of $\mathbf1$ in the binary span of the first $n$ positive iterates $M^j\mathbf1$ forces class I.
+
+If all components are strictly subcritical, expected length tends to zero, so some history reaches the empty word. Without an eraser this forces I. Indeed a nonempty word with zero mask stays nonempty under both inputs, contradicting decay. An odd word with pulse mask would have a nonempty successor on input zero.
+
+With an eraser there are at most two remaining live indices. Adjacent pairs of erasers can be dropped from any production without changing its ordered live stripes or its parity. For mutually dependent live indices both live productions are nonempty, so boundedness is equivalent to boundedness of the surviving token counts. The strictly subcritical coupled case reduces to elementary exclusions and 32 normalized tables. For triangular dependencies the section equations give the answer directly.
+
+\subsection{Critical components}
+For a critical irreducible pair the diagonal entries $u,v$ belong to $\{0,1\}$. Its positive off-diagonal entries $s,t$ satisfy $st=(2-u)(2-v)$. This leaves five matrices up to exchange. With an eraser, recording both ordered live stripes and the flip gives 388 profiles in total. The finite tests combine upper bounds from prefix permutations with lower bounds from finite closures of pairs consisting of a block and a remaining mask. A failed witness search supplies no exclusion.
+
+After smaller alphabets and erasure have been handled, the following alternatives exhaust the critical cases. Letters in the last column refer to the proof guide.
+\begin{center}\small
+\begin{tabular}{@{}p{.31\linewidth}p{.54\linewidth}c@{}}
+\toprule
+Component & Reduction & Files\\\midrule
+Proper closed component & Project a double-copy sink to an eraser and test accumulation on cycles, or analyze a closed pair. & B\\[3pt]
+Nonclosed singleton & Two self-copies above a lower subsystem, possibly with an incoming rule. & C\\[3pt]
+Nonclosed pair & Five incidence matrices over one copying sink. & D\\[3pt]
+Irreducible triple & Uniform length two, or 238 ordered tables up to renaming from the weight list in Section~\ref{sec:structure}. & E\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{Periodic displacements.}
+Many cases reduce in complemented bits to maps $g(n)=n+d_g(n)$ on the $2$-adic integers. Here $d_g$ has power-of-two period $K$ and rational values of odd denominator. Suppose the bounded tokens include $T(n)=n+1$ and a token $A$ of negative mean displacement. The positive monoid is then a group. Take a large power $A^b$ fixing residues modulo $K$ and clearing denominators. The product $(A^b T)^K$ is a negative integer shift, so $T^{-1}$ is available. For any token, a corresponding residue-fixing power multiplied over all its conjugates by $T^j$, $0\le j<K$, gives an integer shift. Cancelling that shift supplies its inverse.
+
+Record the residue permutation, the displacement row with denominators cleared and a signed length. Choose a path to each permutation, using the empty path at the identity. For each edge extend the chosen path to its tail by that edge and subtract the chosen path to its head. This row difference, including length, represents a loop since composing two paths of equal permutation as $uv^{-1}$ subtracts their displacements at each original input. A reversed edge gives the negative difference. Summing along any signed loop telescopes, so the differences generate the full integer lattice over the identity.
+
+The last unit vector belongs to this lattice precisely when the gcd in Lemma~\ref{lem:stripe} is one. Replacing an inverse by a positive product changes length by an identity length. To test an action, remove a path to its permutation and test the residual row in the lattice projected off length. A translating mask has no bits beyond the first $\log_2 K$, as the displacements at $0$ and $-K$ agree. Appendix C gives the faster implementation.
+
+\paragraph{A split pair.}
+Let $P_C=C$ and suppose that each of $P_A,P_B$ contains one $A$ and one $B$ in opposite stripes. Let $p,q$ be the respective counts of $C$, with $p+q>0$. Write $i,i+a$ and $j,j+b$ for the zero-based positions of $A,B$ in the two rows. Put
+\[
+      D=a+2(j-i),\qquad e=b-a,\qquad K=2(D+p-q)+3e .
+\]
+The following rule illustrates the role of identity lengths. The rows are applied in order.
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Condition & Class\\\midrule
+$p-q$ even or $K\ne0$ & I\\
+$e=0$ & IV\\
+$\gcd(p+1,q+1)=1$ & II\\
+Otherwise & I\\\bottomrule
+\end{tabular}
+\end{center}
+Here is the mechanism behind the test (files D). There is one source letter per section, so the remaining runs of $C$ contract up to bounded additions. With $p=q$ both sources act as shifts by $-p$ in complemented coordinates. Identity lengths are multiples of $p+1$. If $p\ne q$, a nonzero spectrum would give a binary character counting sources modulo two (\texttt{ps\_equal.md}, \S1). Every identity would then have even source count. For equal parities of $p,q$ the first flip also forces an even shift count, ruling out a pulse. With opposite parity the affine slope for $e=0$ is $1+2(p-q)/D$. Only slope $-1$ can yield a nontrivial identity with sources, and the resulting reflection gives the all-ones suffix after adjustment by shifts.
+
+For $e\ne0$ the first slope discrepancy leaves only I and II. Suppose an odd identity exists. The slope test in \texttt{ps\_equal.md}, \S3.2 gives $4\mid e$ and $v_2(\lambda+1)=v_2(e)$ for $\lambda=1+2(p-q)/D$. Hence $K/e=D(\lambda+1)/e+3$ is a $2$-adic integer. Use the successive child choices of its first source as input bits. Modulo four each source has slope $-1$ and the change to trajectory coordinates has common slope $-D^{-1}$. With the past fixed, compare the next two input bits $00$ and $10$ in chronological order. The corresponding trajectory pair at source $r$ changes by $(-1)^r$ modulo four, starting at $r=0$. The carry or borrow gives the sibling identity of \texttt{Split.md}. The alternating sum of the indicators of a label change at a vertex equals, up to sign, the deviation from balanced counts at its sibling. If $2^j$ divides $K/e$ and all these deviations at every depth $\ge1$, the two child recursions give the same assertion for $2^{j+1}$. Hence $K=0$. If a pulse exists, every identity with $n_A,n_B$ source occurrences has length
+\[
+                         (q+1)n_A+(p+1)n_B .
+\]
+Thus the gcd test is necessary.
+
+Conversely, still with $p-q$ odd and $e\ne0$, $K=0$ gives a positive identity containing every token, with odd total length $L_0=p+q+2$. It allows inverses to be replaced by positive words without changing signed length modulo $L_0$. The relation argument in \texttt{KModule.md}, Sections 1--9, constructs a second relation with signed length $d(q+1)$, where $d\ne0$ divides $16(p-q)2^j$ for some $j\ge0$. If the gcd test holds then $L_0$ is coprime to $q+1$ and to $p-q=L_0-2(q+1)$. Lemma~\ref{lem:stripe} now gives the pulse. For instance $ACCBC,BCCCCA,C$ gives class II, while $ABC,ACCCCB,C$ gives class I.
+
+Together with the terminating reductions in files A--E this proves the decision assertion of Theorem~\ref{th:main}.
+
+\section{How long must a program be?}
+Fix an integer $L\ge0$. Take $P_E=\varepsilon$ and two other productions of length at most $L$. For each table and mask take the shortest bounded initial word, then maximize its length over tables and attainable masks. Denote the result by $F(L)$.
+
+\begin{theorem}[Erasing tables]
+$F(0)=1$, $F(1)=7$, $F(2)=9$, and
+\[
+                       F(L)=\max\{19,2L-3\}\qquad(L\ge3).
+\]
+\end{theorem}
+\begin{proof}
+By \eqref{eq:length} we need the largest finite suffix cost $d$. The survey in \texttt{survey\_eraser.py} gives $0,3,4$ at caps $0,1,2$. For larger caps the reductions in A and F give cost at most nine except for the reflection family below. The two competing lower bounds explain the shape of the formula.
+
+\paragraph{A nine-token pulse.}
+Take $P_A=ABE$, $P_B=AEA$. Write index words for token products. Let $W=AABAAABAB$, and put $P'=ABAABA$, $Q=BAABAA$, $J=AABAAB$. Direct selection gives
+\[
+ W=(P'Q,Q)_1,\qquad P'=(J,Q)_0,\qquad
+ Q=(J,P')_0,\qquad J=(P',Q)_0 ,
+\]
+where the subscript is the first flip and the entries are sections. The three root-fixing products stay within the list, so all three are bounded identities and $W$ realizes $\delta$. On six bits the only pulse products among the $1023$ binary index words of length at most nine are $W$ and its reversal. This exclusion (\texttt{check\_length18.py}) gives $d(\delta)=9$, hence $\ell(1\delta)=19$.
+
+\paragraph{Reflections.}
+In the exceptional family the lower token $T$ adds one in suitable coordinates. The upper token $R$ has flip $r$ and sections $T^{l_i}RT^{u_i}$ for $i=0,1$. The only possible nonzero suffix is $1^\infty$, and in that case the two equations give
+\[
+ R(n)=b-n,\quad b=-r+2(l_0-u_0),\quad
+ l_1-u_1=l_0-u_0+1-r.
+\]
+An odd number of reflections is necessary to obtain $-1-n$. Their total contribution to the intercept is $b$ and each shift contributes $1$ or $-1$. Placing all shifts on the appropriate side of one reflection is optimal. Thus
+\[
+ d(1^\infty)=1+|b+1|=1+|l_0+l_1-u_0-u_1|\le 1+M ,
+\]
+where $M=\sum_i(l_i+u_i)$. As $M\equiv1-r\bmod2$, the upper rule contains an odd number of erasers besides its two self-copies and the $M$ lower indices. Hence $M\le L-3$.
+
+Attain equality with $M=L-3$, $P_Y=EYE$, and $P_X=Y^MXXE$ for even $M$ or $EY^MXX$ for odd $M$. The upper token acts by $M-1-n$. The word $Y^{2M}XXE$ realizes $1^\infty$ and requires $2L-3$ letters. Taking the larger of the two costs proves the theorem.
+\end{proof}
+
+\section{What changes at four symbols}\label{sec:four}
+For any finite table a bounded word has only finitely many descendants. Feeding zeros thus shows that every mask is eventually periodic. There is no corresponding uniform bound on periods at four symbols.
+
+Use de Ferri\`ere's four clock letters \cite{Ferriere}, with the rules
+\[
+        I\to ezII,\qquad D\to DDez,\qquad z\to e,\qquad e\to\varepsilon .
+\]
+Identify a bit stream with $p(t)=\sum_{i\ge0}p_i t^i$ over $\F$ and put $y=1+t$. Here $t$ delays a stream, whereas $S$ removes its first bit.
+
+\begin{theorem}[Four symbols]\label{th:four}
+For this fixed table,
+\[
+       V(P)=\F[y,y^{-1}]
+       =\{m:m_{j+2^r}=m_j\text{ for some }r\ge0
+                      \text{ and all sufficiently large }j\}.
+\]
+For $m=au$ write $u=\sum_{i\in A}y^i$ with $A\subset\mathbb Z$ finite.
+Put $R=\max(A\cup\{0\})-\min(A\cup\{0\})$. Then
+\[
+                         \ell(m)=a+2|A|+4R .
+\]
+\end{theorem}
+\begin{proof}
+The two states of the $I$ cell are $ezII,eezII$ and those of the $D$ cell are $DDez,DDeze$. In each pair the first word has state zero. Direct selection of the stripes gives output $x+s$ on input $x$ in state $s$, with new state $x+s$ for $I$ and $x$ for $D$. Thus these blocks stay bounded. The four production tokens act by
+\[
+ h_I:p\mapsto y^{-1}p,\quad h_D:p\mapsto yp,\quad
+ h_z:p\mapsto p+1,\quad h_e:p\mapsto p.
+\]
+This is the power-series model of the lamplighter action \cite{GNS}. The passage to tokens in Lemma~\ref{lem:stripe} accounts for every possible initial word, including words with incomplete cells.
+
+Read a token product backwards. Start at zero on the integer line. Move right for $D$, left for $I$, and toggle the current site for $z$. At the end the map is
+$p\mapsto y^j p+\sum_{i\in A} y^i$, where $j$ is the final position and $A$ the sites toggled an odd number of times. A translation requires $j=0$. The Laurent expansion is unique because $y$ is transcendental over $\F$. Visiting both extremes and returning costs at least $2R$ moves. Traversing the interval and returning, with one toggle per required site, attains $2R+|A|$, the closed-walk case of the lamplighter word metric \cite[Prop.~3.2]{ClearyTaback}. Equation~\eqref{eq:length} gives the minimum.
+
+A Laurent polynomial in $y$ is a polynomial in $t$ divided by some power of $1+t$. Enlarge the denominator to $(1+t)^{2^r}=1+t^{2^r}$. This is precisely the condition of eventual periodicity with period dividing $2^r$, since multiplication by $1+t^{2^r}$ cancels the tail. Prepending or dropping a bit preserves that condition, so it describes the full spectrum as well as its suffixes.
+\end{proof}
+
+For example, the suffix of $(1000)^\infty$ is $t^3/(1+t^4)=y^{-1}+y^{-2}+y^{-3}+y^{-4}$. One shortest word is $(DDzz)^4 I^8 e$, of length $1+8+16=25$. Theorem~\ref{th:main} excludes that mask on three symbols. Hence four is the exact alphabet minimum both for this single signal and for an infinite bounded XOR spectrum.
+
+\section*{Proof guide and reproducibility}
+The attached \texttt{ClockSpectra-Proofs.zip} contains the case proofs and executable checks for this edition. Begin with \texttt{Complete.md}. The table omits \texttt{.md}.\par
+\noindent{\footnotesize\sffamily SHA-256\quad\texttt{\ProofDigest}}
+
+\begin{center}\small
+\begin{tabular}{@{}cl>{\raggedright\arraybackslash}p{.61\linewidth}@{}}
+\toprule
+& Topic & Proof files\\\midrule
+A & Pruning and erasure & \texttt{Recognition}, \texttt{Eraser}, \texttt{Triangular}\\
+B & Closed components & \texttt{sink\_closed}\\
+C & Singleton & \texttt{Singleton}, \texttt{sink\_odd}, \texttt{sink\_radix}, \texttt{Periodic}\\
+D & Source pairs & \texttt{TraceOdd}, \texttt{sink\_four}, \texttt{ps\_double}, \texttt{ps\_equal}, \texttt{Split}, \texttt{sink\_inverse} (Sections 1--2), \texttt{KModule}\\
+E & Irreducible triple & \texttt{irr\_proof}\\
+F & Length bounds & \texttt{Costs}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent\textbf{Finite parts of the proofs.}
+Run \texttt{python3 reproduce.py} with assertions enabled (Python 3.10+ and C++17). This includes all 388 critical eraser profiles, 238 irreducible representatives and 10,518,528 residue assignments. The second lift uses the quotient argument in \texttt{irr\_proof.md}, \S7.3. 
+
+\smallskip\noindent\textbf{Additional tests.}
+The optional \texttt{-{}-all} adds regressions, censuses and 1,024 four-letter examples. In particular, the 6,078 inverse profiles test the implementation of the arithmetic criterion. Its proof for arbitrary parameters is in \texttt{KModule.md}.
+
+\section*{Code and formal verification}
+The \href{https://github.com/nikat/ai-math-results/tree/a267bca718a1b9cbe8127aaad0b7d0c2efadb8eb/results/2-tag}{proof sources at the verified revision} use Lean 4.37.1 and its standard library.
+From \texttt{results/2-tag} run \texttt{lake build ClockSpectra} or run
+\texttt{make check} followed by \texttt{make replay} for the whole topic.
+\par\smallskip\noindent In \texttt{ClockSpectra}, see \texttt{classification} for the list,
+\texttt{Decision.classifyFinite\_correct} for the algorithm,
+\texttt{MaskInput.contains\_iff\_spectrum} for membership, \texttt{Cost.exact\_costs} for erasing tables
+and \texttt{Four.four\_symbols} for the four-letter table. The proof covers all finite rules on one to three letters without a length cutoff. It uses an explicit second lift and a separate algorithm for periodic displacements. Equivalence of the Python and Lean programs is outside its scope.
+
+\paragraph{Contributions and status.}
+OpenAI ChatGPT and Codex did most of the research work, including the proofs, formalization and writing. This edition incorporates an independent AI review of the first draft. The paper has not undergone human peer review.
+
+\small
+\begin{thebibliography}{9}
+\setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}
+\bibitem{ClearyTaback}
+S.~Cleary and J.~Taback.
+\href{https://doi.org/10.1093/qmath/hah030}{Dead end words in lamplighter groups and other wreath products}.
+\emph{Q.~J.~Math.} \textbf{56} (2005), 165--178.
+
+\bibitem{CockeMinsky}
+J.~Cocke and M.~Minsky.
+\href{https://doi.org/10.1145/321203.321206}{Universality of tag systems with $P=2$}.
+\emph{J.~ACM} \textbf{11} (1964), 15--20.
+
+\bibitem{DeMol}
+L.~De~Mol.
+\href{https://doi.org/10.3233/FI-2010-257}{Solvability of the halting and reachability problem for binary $2$-tag systems}.
+\emph{Fund. Inform.} \textbf{99} (2010), 435--471.
+
+\bibitem{Ferriere}
+L.~de Ferri\`ere.
+\href{https://github.com/wraitii/tag-systems/blob/036871664d88f11c25dac57dd04065dcdbe771f2/paper/six-symbol-tag.tex}{A universal six-symbol $2$-tag system with cycle detection}.
+Manuscript and \href{https://github.com/wraitii/tag-systems/blob/036871664d88f11c25dac57dd04065dcdbe771f2/paper/clock_obstruction.tex}{companion note on three-letter clocks},
+revision \texttt{036871664d88}.
+
+\bibitem{GNS}
+R.~I.~Grigorchuk, V.~V.~Nekrashevich and V.~I.~Sushchanskii.
+\href{https://pi.math.cornell.edu/~justin/Limited2Cornell/auto_dyn_grp.pdf}{Automata, dynamical systems, and groups}.
+\emph{Proc. Steklov Inst. Math.} \textbf{231} (2000), 128--203.
+
+\bibitem{Eight}
+N.~Miropolskiy.
+Eight symbols suffice for universal $2$-tag evaluation with natural halting.
+\href{https://aixiv.online/pdf/2612.11085v1}{aiXiv:2612.11085v1} (2026).
+
+\bibitem{SavchukSidki}
+D.~M.~Savchuk and S.~N.~Sidki.
+\href{https://doi.org/10.1007/s10711-016-0154-4}{Affine automorphisms of rooted trees}.
+\emph{Geom. Dedicata} \textbf{183} (2016), 195--213.
+\end{thebibliography}
+\end{document}
