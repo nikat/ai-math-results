@@ -7,7 +7,7 @@ A table on at most three letters realizes one of seven bounded XOR spectra. The 
 <!-- editions:start -->
 | Collection | Date | Manuscript | Main theorem in Lean | Archives |
 | --- | --- | --- | --- | --- |
-| [v2 · ClockSpectra](v2/README.md) | 29 December 2026 | [PDF](v2/ClockSpectra.pdf) · [LaTeX](v2/main.tex) · [Supplement](v2/ClockSpectra-Appendices.pdf) | Proved | [Zenodo](https://doi.org/10.5281/zenodo.25756187) |
+| [v2 · ClockSpectra](v2/README.md) | 29 December 2026 | [PDF](v2/ClockSpectra.pdf) · [LaTeX](v2/main.tex) · [Supplement](v2/ClockSpectra-Appendices.pdf) | Proved | [Zenodo](https://doi.org/10.5281/zenodo.25756187) · [Hexagon 2612.11329v1](https://hexagonmath.org/abs/2612.11329v1) |
 <!-- editions:end -->
 
 ## Lean development

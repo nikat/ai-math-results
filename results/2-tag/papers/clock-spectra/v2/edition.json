@@ -83,6 +83,11 @@
       "name": "Zenodo",
       "id": "10.5281/zenodo.25756187",
       "url": "https://doi.org/10.5281/zenodo.25756187"
+    },
+    {
+      "name": "Hexagon",
+      "id": "2612.11329v1",
+      "url": "https://hexagonmath.org/abs/2612.11329v1"
     }
   ],
   "contributions": "research-summary.md",
