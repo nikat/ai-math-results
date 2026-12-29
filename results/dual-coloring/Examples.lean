@@ -83,6 +83,10 @@ open Uniform
 #eval check "RAM input and save" Machine.inputSteps
 #eval check "RAM build, map, fold and caps" Machine.loopSteps
 #eval check "RAM dense mask order" Machine.denseSteps
+#eval check "word RAM overflow and clipped lookup" Bounded.Tests.overflow
+#eval check "word RAM power and division registers" Bounded.Tests.registers
+#eval check "word RAM nested reservation and reduction" Bounded.Tests.nested
+#eval check "word RAM scalar mask decoding" Bounded.Tests.masks
 
 def checkTrial (label : String) (G : Graph) (n k : Nat) (expected : Bool)
     (drop : Option Nat := none) : IO Unit := do

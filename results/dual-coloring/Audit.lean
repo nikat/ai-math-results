@@ -117,3 +117,35 @@ import DualColoring
 #print axioms DualColoring.Uniform.Machine.Real.change
 #print axioms DualColoring.Uniform.Machine.Real.factor
 #print axioms DualColoring.Uniform.Machine.Real.residual
+
+#print axioms DualColoring.Uniform.Bounded.uniform_word_ram
+#print axioms DualColoring.Uniform.Bounded.expanded_uniform_ram
+#print axioms DualColoring.Uniform.Bounded.VM.simulate
+#print axioms DualColoring.Uniform.Bounded.VM.loop_steps
+#print axioms DualColoring.Uniform.Bounded.VM.budget
+#print axioms DualColoring.Uniform.Bounded.VM.control_words
+#print axioms DualColoring.Uniform.Bounded.VM.Scalar.drive_eq
+#print axioms DualColoring.Uniform.Bounded.VM.Scalar.Expanded.finish
+#print axioms DualColoring.Uniform.Bounded.Heap.eval_spec
+#print axioms DualColoring.Uniform.Bounded.Heap.decode_spec
+#print axioms DualColoring.Uniform.Bounded.Heap.Raw.view_save
+#print axioms DualColoring.Uniform.Bounded.Heap.input_spec
+#print axioms DualColoring.Uniform.Bounded.fixed
+#print axioms DualColoring.Uniform.Bounded.Real.solver
+#print axioms DualColoring.Uniform.Bounded.Real.generate
+#print axioms DualColoring.Uniform.Bounded.correct_checked
+#print axioms DualColoring.Uniform.Bounded.Word.log_trace
+#print axioms DualColoring.Uniform.Bounded.VM.Scalar.NoLog.simulate
+#print axioms DualColoring.Uniform.Bounded.uniform_word_ram_no_log
+#print axioms DualColoring.Uniform.Bounded.uniform_sampler
+#print axioms DualColoring.Uniform.Bounded.sampled_uniform_word_ram
+#print axioms DualColoring.Uniform.Bounded.standard_word_ram
+
+#print axioms DualColoring.Uniform.Bounded.VM.Scalar.Controller.one_step
+#print axioms DualColoring.Uniform.Bounded.VM.Scalar.Controller.every_step
+#print axioms DualColoring.Uniform.Bounded.VM.Scalar.Controller.finish
+#print axioms DualColoring.Uniform.Bounded.VM.Scalar.readBank_encode
+#print axioms DualColoring.Uniform.Bounded.VM.Scalar.Controller.Image.faithful
+#print axioms DualColoring.Uniform.Bounded.on_tapes
+#print axioms DualColoring.Uniform.Bounded.tape_budget
+#print axioms DualColoring.Uniform.Bounded.word_ram_trial
