@@ -45,7 +45,13 @@
     "repository": "https://github.com/nikat/ai-math-results",
     "sha": "ea217aa888bdbe3d7e23be4c8d443b1a250b33ff"
   },
-  "archives": [],
+  "archives": [
+    {
+      "name": "Zenodo",
+      "id": "10.5281/zenodo.25756205",
+      "url": "https://doi.org/10.5281/zenodo.25756205"
+    }
+  ],
   "ai_contribution": "OpenAI ChatGPT and Codex did most of the research work, including the phase rule, the credit argument, the search for constants, the Lean formalization and the manuscript, under the direction of Nikita Miropolskiy.",
   "contributions": "research-summary.md",
   "license": "CC-BY-4.0"
