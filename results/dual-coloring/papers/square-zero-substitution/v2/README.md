@@ -13,3 +13,7 @@ The [first edition](../v1/README.md) counted transitions with exact natural numb
 The main declaration is `DualColoring.Uniform.Bounded.word_ram_trial`. This edition cites [proof revision 42acd93e678f37e581e7ea95f0e2476331cd7632](https://github.com/nikat/ai-math-results/tree/42acd93e678f37e581e7ea95f0e2476331cd7632/results/dual-coloring).
 
 OpenAI ChatGPT and Codex did most of the research work, including the algebraic construction, proof development, Lean formalization, testing and writing, under the direction of Nikita Miropolskiy.
+
+| Archive | Revision of this work | Files |
+| --- | --- | --- |
+| [Zenodo](https://doi.org/10.5281/zenodo.25734560) | [10.5281/zenodo.25734560](https://doi.org/10.5281/zenodo.25734560) | Tagged collection snapshot with the paper and Lean proofs |
