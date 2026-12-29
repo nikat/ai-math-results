@@ -1,0 +1,43 @@
+{
+  "title": "Dual Coloring by square-zero substitution",
+  "label": "DualColoring",
+  "date": "2026-12-29",
+  "authors": [
+    {
+      "name": "Nikita Miropolskiy",
+      "orcid": "0009-0002-7493-5514"
+    }
+  ],
+  "summary": "Two fixed programs decide whether an n-vertex graph has a coloring with at most n-k colors. The first computes the sample width. The second runs the square-zero substitution algorithm on a word-addressed heap. Lean bounds the combined transition count and random bits by (n+2)^D times 2^k and the physical width by k+D(floor(log2(n+2))+1)+3 bits for a single constant D. Every no-instance is rejected and the probability of missing a yes-instance is strictly below 1/128.",
+  "manuscript": {
+    "pdf": "DualColoring.pdf",
+    "tex": "main.tex",
+    "pages": 8
+  },
+  "supplements": [],
+  "lean": {
+    "imports": [
+      "DualColoring"
+    ],
+    "main_theorem": "DualColoring.Uniform.Bounded.word_ram_trial",
+    "declarations": [
+      "DualColoring.Uniform.Bounded.fixed",
+      "DualColoring.Uniform.Bounded.VM.budget",
+      "DualColoring.Uniform.Bounded.Word.log_trace",
+      "DualColoring.Uniform.Bounded.VM.Scalar.Controller.Image.faithful",
+      "DualColoring.Uniform.Bounded.standard_word_ram",
+      "DualColoring.Uniform.Bounded.tape_budget",
+      "DualColoring.Uniform.Bounded.on_tapes",
+      "DualColoring.Uniform.Bounded.word_ram_trial"
+    ]
+  },
+  "formalization": "full",
+  "proof_commit": {
+    "repository": "https://github.com/nikat/ai-math-results",
+    "sha": "42acd93e678f37e581e7ea95f0e2476331cd7632"
+  },
+  "archives": [],
+  "ai_contribution": "OpenAI ChatGPT and Codex did most of the research work, including the algebraic construction, proof development, Lean formalization, testing and writing, under the direction of Nikita Miropolskiy.",
+  "contributions": "research-summary.md",
+  "license": "CC-BY-4.0"
+}
