@@ -6,7 +6,7 @@ namespace Grundy.Pack
 set_option autoImplicit false
 set_option maxHeartbeats 3000000
 
-theorem window_and_sharp (L : Int) (hl : 3 ≤ L) (ht : L ≤ 49) (ho : L%2=1) :
+theorem window_and_sharp (L : Int) (hl : 3 ≤ L) (ht : L ≤ 41) (ho : L%2=1) :
     Window L ∧ Witness L := by
   have use_table (t : Tree) (h : Verified L t) (v : corners L.toNat t = true) :
       Window L ∧ Witness L :=
@@ -51,14 +51,6 @@ theorem window_and_sharp (L : Int) (hl : 3 ≤ L) (ht : L ≤ 49) (ho : L%2=1) :
   · subst L; exact use_table board39 verified39 values39
   by_cases e41 : L = 41
   · subst L; exact use_table board41 verified41 values41
-  by_cases e43 : L = 43
-  · subst L; exact use_table board43 verified43 values43
-  by_cases e45 : L = 45
-  · subst L; exact use_table board45 verified45 values45
-  by_cases e47 : L = 47
-  · subst L; exact use_table board47 verified47 values47
-  by_cases e49 : L = 49
-  · subst L; exact use_table board49 verified49 values49
   omega
 end Grundy.Pack
 

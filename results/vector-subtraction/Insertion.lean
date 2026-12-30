@@ -12,7 +12,7 @@ set_option maxHeartbeats 1600000
 abbrev Score := Int → Axis → Axis → Nat
 
 def Law (F : Score) : Prop :=
-  ∀ L : Int, 49 ≤ L → ∀ x y : Axis, x.ok L → y.ok L →
+  ∀ L : Int, 41 ≤ L → ∀ x y : Axis, x.ok L → y.ok L →
    (legal L x y → F L x y = mex (F L (x.prev L) y) (F L x (y.prev L))
                                        (F L (x.prev L) (y.prev L))) ∧
    (¬legal L x y → F L x y = 4)
@@ -24,11 +24,16 @@ def Expand (F : Score) (L : Int) : Prop :=
   ∀ (x y : Axis) (c : Int), x.ok L → y.ok L → 0 ≤ c → c+7 ≤ L →
     x.gap c 7 → y.gap c 7 → Agree F L c x y
 
-def rank (L : Int) (x y : Axis) : Nat := (x.idx L + y.idx L + 20).toNat
+-- The rank belongs to the larger record, independently of the cut.
+def rank (L : Int) (x y : Axis) : Nat := (L + x.idx L + y.idx L + 20).toNat
+
+def Contracts (F : Score) (L : Int) (x y : Axis) : Prop :=
+  ∀ c : Int, 0 ≤ c → c+9 ≤ L → x.gap c 9 → y.gap c 9 →
+    F L x y = F (L-2) (x.drop c) (y.drop c)
 
 variable {L c : Int} {F : Score} {x y : Axis}
 
-theorem above_low (hL : L ≥ 49) (hx : x.ok L) (hy : y.ok L)
+theorem above_low (hL : L ≥ 41) (hx : x.ok L) (hy : y.ok L)
     (h : 0 ≤ coord L y x) : -10 < x.idx L := by
   have a := Axis.bounds hL hx
   have b := Axis.bounds hL hy
@@ -39,93 +44,86 @@ theorem above_low (hL : L ≥ 49) (hx : x.ok L) (hy : y.ok L)
   rw [h0] at h
   omega
 
--- First prove all long insertions for a given rank, using only smaller ranks.
-theorem long_step (laws : Law F) (hL : L ≥ 49) (N : Nat)
-    (ih : ∀ x y c, Axis.ok L x → Axis.ok L y → 0 ≤ c → c+7 ≤ L →
-      Axis.gap c 7 x → Axis.gap c 7 y → rank (L+2) (x.lift c) (y.lift c) < N →
-      Agree F L c x y)
-    (hx : x.ok L) (hy : y.ok L) (hc : 0 ≤ c) (he : c+8 ≤ L)
-    (gx : x.gap c 8) (gy : y.gap c 8) (hr : rank (L+2) (x.lift c) (y.lift c) = N) :
-    Agree F L c x y := by
-  have a := Axis.still gx
-  have b := Axis.still gy
-  have xl := Axis.lift_ok hx hc a
-  have yl := Axis.lift_ok hy hc b
-  have hL' : L+2 ≥ 49 := by omega
-  have he' : c+7 ≤ L := by omega
-  have e := legal_lift hL hx hy hc he' a b
-  have l := laws L hL x y hx hy
-  have r := laws (L+2) hL' _ _ xl yl
-  unfold Agree
-  by_cases h : legal L x y
-  · have hi := above_low hL hx hy h.2
-    have hj := above_low hL hy hx h.1
-    obtain ⟨px,gpx,ex⟩ := Axis.before hx hL hc he gx hi
-    obtain ⟨py,gpy,ey⟩ := Axis.before hy hL hc he gy hj
-    have bx := (Axis.bounds hL' (Axis.lift_ok px hc gpx)).2.2.1
-    have by' := (Axis.bounds hL' (Axis.lift_ok py hc gpy)).2.2.1
-    have xi := (Axis.prev_coord (L+2) (x.lift c)).2
-    have yi := (Axis.prev_coord (L+2) (y.lift c)).2
-    rw [← ex] at xi
-    rw [← ey] at yi
-    unfold rank at hr
-    have h1 := ih _ _ _ px hy hc he' gpx b (by unfold rank; omega)
-    have h2 := ih _ _ _ hx py hc he' a gpy (by unfold rank; omega)
-    have h3 := ih _ _ _ px py hc he' gpx gpy (by unfold rank; omega)
-    unfold Agree at h1 h2 h3
-    rw [l.1 h, r.1 (e.mp h), h1, h2, h3, ex, ey]
-  · rw [l.2 h, r.2 (mt e.mpr h)]
+-- A legal record has all three predecessors inside the square, though
+-- some may be illegal. Each one has strictly smaller rank.
+theorem legal.predecessors {P : Axis → Axis → Prop} (h : legal L x y)
+    (hl : 41 ≤ L) (hx : x.ok L) (hy : y.ok L)
+    (smaller : ∀ u v : Axis, u.ok L → v.ok L → rank L u v < rank L x y → P u v) :
+    P (x.prev L) y ∧ P x (y.prev L) ∧ P (x.prev L) (y.prev L) := by
+  have hi := above_low hl hx hy h.2
+  have hj := above_low hl hy hx h.1
+  have px := can_prev hx hl hi
+  have py := can_prev hy hl hj
+  have i := (Axis.prev_coord L x).2
+  have j := (Axis.prev_coord L y).2
+  exact ⟨smaller _ _ px hy (by unfold rank; omega), smaller _ _ hx py (by unfold rank; omega),
+    smaller _ _ px py (by unfold rank; omega)⟩
 
-theorem smaller_square (base : Expand F (L-2)) (hL : L ≥ 51)
-    (hx : x.ok L) (hy : y.ok L) (hc : 0 ≤ c) (he : c+7 ≤ L)
-    (gx : x.gap c 7) (gy : y.gap c 7) :
-    ∃ (u v : Axis) (d : Int), u.ok L ∧ v.ok L ∧ 0 ≤ d ∧ d+8 ≤ L ∧
-      u.gap d 8 ∧ v.gap d 8 ∧ u.lift d = x.lift c ∧ v.lift d = y.lift c ∧
-      F L x y = F L u v := by
-  obtain ⟨d,hd,hed,dx,dy⟩ := free_window hL x y
-  by_cases disj : d+10 ≤ c ∨ c+7 ≤ d
-  · obtain ⟨px,ax,ex⟩ := Axis.drop_ok hx hd dx hed
-    obtain ⟨py,ay,ey⟩ := Axis.drop_ok hy hd dy hed
-    obtain ⟨bx,kx,fx⟩ := Axis.square dx gx disj
-    obtain ⟨by',ky,fy⟩ := Axis.square dy gy disj
-    have c1 : 0 ≤ cut1 c d := by unfold cut1; split <;> omega
-    have ec1 : cut1 c d + 7 ≤ L-2 := by unfold cut1; split <;> omega
-    have c2 : 0 ≤ cut2 c d := by unfold cut2; split <;> omega
-    have ec2 : cut2 c d + 8 ≤ L := by unfold cut2; split <;> omega
-    have lx := Axis.lift_ok px c1 bx
-    have ly := Axis.lift_ok py c1 by'
-    have h1 := base _ _ _ px py hd (by omega) ax ay
-    have h2 := base _ _ _ px py c1 ec1 bx by'
-    unfold Agree at h1 h2
-    rw [show L-2+2 = L by omega] at lx ly h1 h2
-    rw [ex,ey] at h1
-    exact ⟨_,_,_,lx,ly,c2,ec2,kx,ky,fx,fy,h1.symm.trans h2⟩
-  · have ax : x.gap d 8 := by unfold Axis.gap sep at dx ⊢; omega
-    have ay : y.gap d 8 := by unfold Axis.gap sep at dy ⊢; omega
-    exact ⟨x,y,d,hx,hy,hd,by omega,ax,ay,Axis.coincide dx gx disj,Axis.coincide dy gy disj,rfl⟩
+theorem rank_drop (hl : 41 ≤ L) (hx : x.ok L) (hy : y.ok L) (d : Int) :
+    rank (L-2) (x.drop d) (y.drop d) < rank L x y := by
+  have ax := (Axis.bounds hl hx).2.2.1
+  have ay := (Axis.bounds hl hy).2.2.1
+  have dx := Axis.idx_drop hx d
+  have dy := Axis.idx_drop hy d
+  unfold rank
+  omega
 
-theorem step (laws : Law F) (hL : L ≥ 51) (base : Expand F (L-2)) : Expand F L := by
-  suffices aux : ∀ N : Nat, ∀ (x y : Axis) (c : Int), x.ok L → y.ok L → 0 ≤ c →
-      c+7 ≤ L → x.gap c 7 → y.gap c 7 → rank (L+2) (x.lift c) (y.lift c) = N →
-      Agree F L c x y from fun x y c hx hy hc he gx gy => aux _ x y c hx hy hc he gx gy rfl
-  intro N
-  induction N using Nat.strongRecOn with
-  | ind N ih =>
-    intro x y c hx hy hc he gx gy hr
-    obtain ⟨u,v,d,hu,hv,hd,hed,du,dv,eu,ev,eq⟩ :=
-      smaller_square base hL hx hy hc he gx gy
-    have H := long_step laws (by omega : L ≥ 49) N
-      (fun x' y' c' h1 h2 h3 h4 g1 g2 lt => ih _ lt _ _ _ h1 h2 h3 h4 g1 g2 rfl)
-      hu hv hd hed du dv (by rw [eu,ev,hr])
-    unfold Agree at H ⊢
-    rw [eq,H,eu,ev]
+/-- A single strong induction covers both the three predecessors and the
+two possible first contractions. The latter only need the smaller rank
+of the record, never equality of its value with the original one. -/
+theorem contraction_of_base (laws : Law F) (base : Expand F 41)
+    (hl : 43 ≤ L) (ho : L%2 = 1) (hx : x.ok L) (hy : y.ok L) : Contracts F L x y := by
+  induction eq : rank L x y using Nat.strongRecOn generalizing L x y with
+  | ind n ih =>
+    subst n
+    intro c hc he cx cy
+    obtain ⟨xc,ax,undoX⟩ := Axis.drop_ok hx hc cx he
+    obtain ⟨yc,ay,undoY⟩ := Axis.drop_ok hy hc cy he
+    by_cases first : L = 43
+    · subst L
+      have h := base _ _ _ xc yc hc (by omega) ax ay
+      change F 41 _ _ = F 43 _ _ at h
+      rw [undoX,undoY] at h
+      exact h.symm
+    obtain ⟨d,hd,hf,dx,dy,rx,ry⟩ := reserve_window (by omega : 45 ≤ L) x y
+    have small : 43 ≤ L-2 := by omega
+    have large : 41 ≤ L := by omega
+    obtain ⟨xd,gx,fx⟩ := Axis.drop_ok hx hd dx (by omega)
+    obtain ⟨yd,gy,fy⟩ := Axis.drop_ok hy hd dy (by omega)
+    -- Establish just the auxiliary comparison by the local rule.
+    have long : F L x y = F (L-2) (x.drop d) (y.drop d) := by
+      have e := legal_lift (by omega : L-2 ≥ 41) xd yd hd (by omega) gx gy
+      rw [show L-2+2 = L by omega,fx,fy] at e
+      have a := laws L large x y hx hy
+      have b := laws (L-2) (by omega) _ _ xd yd
+      by_cases h : legal L x y
+      · obtain ⟨pi,pj,pij⟩ := h.predecessors (P := Contracts F L) large hx hy
+          (fun _ _ hu hv lt => ih _ lt hl ho hu hv rfl)
+        obtain ⟨ux,tx⟩ := Axis.prev_drop hd hf dx rx
+        obtain ⟨uy,ty⟩ := Axis.prev_drop hd hf dy ry
+        have bound : d+9 ≤ L := by omega
+        rw [a.1 h, b.1 (e.mpr h), pi d hd bound ux dy,
+          pj d hd bound dx uy, pij d hd bound ux uy, tx, ty]
+      · rw [a.2 h, b.2 (mt e.mp h)]
+    by_cases far : c+2 ≤ d ∨ d+2 ≤ c
+    case neg => rwa [Axis.same_drop cx dx far, Axis.same_drop cy dy far]
+    -- Compare the two smaller records without assuming equality at c.
+    have after (k : Int) (u : (x.drop k).ok (L-2)) (v : (y.drop k).ok (L-2)) :=
+      ih _ (rank_drop large hx hy k) small (by omega) u v rfl
+    obtain ⟨ux,vx,tx⟩ := Axis.two_drops cx dx far
+    obtain ⟨uy,vy,ty⟩ := Axis.two_drops cy dy far
+    have a := after c xc yc (dn c d) (by unfold dn; omega) (by unfold dn; omega) ux uy
+    have b := after d xd yd (dn d c) (by unfold dn; omega) (by unfold dn; omega) vx vy
+    rw [long, a, b, tx, ty]
 
-theorem insertion_of_base (laws : Law F) (base : Expand F 49) (n : Nat) :
-    Expand F (49 + 2*(n : Int)) := by
-  induction n with
-  | zero => simpa using base
-  | succ n ih =>
-    apply step laws (by omega)
-    rwa [show 49 + 2*((n+1 : Nat) : Int) - 2 = 49 + 2*(n : Int) by omega]
+theorem insertion_of_base (laws : Law F) (base : Expand F 41)
+    (hl : 41 ≤ L) (ho : L%2 = 1) : Expand F L := by
+  intro x y c hx hy hc he gx gy
+  obtain ⟨ax,ex⟩ := Axis.lift_gap gx
+  obtain ⟨ay,ey⟩ := Axis.lift_gap gy
+  have h := contraction_of_base laws base (by omega : 43 ≤ L+2) (by omega)
+    (Axis.lift_ok hx hc gx) (Axis.lift_ok hy hc gy) c hc (by omega) ax ay
+  rw [show L+2-2=L by omega,ex,ey] at h
+  exact h.symm
 
 end Grundy

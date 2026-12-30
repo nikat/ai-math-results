@@ -4,22 +4,22 @@ set_option autoImplicit false
 set_option maxHeartbeats 1700000
 
 def nx (l : Nat) := 2*l-1
-def side (l : Nat) := max (6*l+10) (4*l+20)
-def pitch (l : Nat) := if l = 49 then 101 else nx l
-def Fits (l d : Nat) : Prop := 3 ≤ l ∧ l ≤ 51 ∧ nx l ≤ d ∧ d ≤ 101
+def side (l : Nat) := 6*l+11
+def pitch (l : Nat) := if l = 41 then 85 else nx l
+def Fits (l d : Nat) : Prop := 3 ≤ l ∧ l ≤ 43 ∧ nx l ≤ d ∧ d ≤ 85
 
 def rect (d xl xr yl yr : Nat) :=
   (copies d (seg xl xr) 7 &&& seg (yl*d) (yr*d))
 def allXY (d xl xr yl yr : Nat) :=
   copies (sq d) (rect d xl xr yl yr) 9
 
-theorem rect_bit {d x y : Nat} (hx : x < d) (hy : y < d) (hd : d ≤ 101)
+theorem rect_bit {d x y : Nat} (hx : x < d) (hy : y < d) (hd : d ≤ 85)
     (a b c e : Nat) :
     (rect d a b c e).testBit (x+y*d) = decide (a ≤ x ∧ x < b ∧ c ≤ y ∧ y < e) := by
   rw [rect,Nat.testBit_and,copies_bit _ _ _ _ _ hx (by omega),seg_bit,chunk_seg hx]
   simp [Bool.and_assoc]
 
-theorem allXY_bit {d x y j : Nat} (hx : x < d) (hy : y < d) (hd : d ≤ 101)
+theorem allXY_bit {d x y j : Nat} (hx : x < d) (hy : y < d) (hd : d ≤ 85)
     (hj : j < 512) (a b c e : Nat) :
     (allXY d a b c e).testBit (pos d j x y) = decide (a ≤ x ∧ x < b ∧ c ≤ y ∧ y < e) := by
   rw [allXY,pos,copies_bit _ _ _ _ _ (inside hx hy) hj,rect_bit hx hy hd]
@@ -42,7 +42,7 @@ def live (l d i : Nat) :=
 variable {d b x y i j l w : Nat}
 
 theorem wallX_bit (hb : 0 < b) (hx : x < b) (hbd : b ≤ d) (hy : y < d)
-    (hd : d ≤ 101) (hj : j < w) (u : Nat) :
+    (hd : d ≤ 85) (hj : j < w) (u : Nat) :
     (wallX d b w u).testBit (pos d j x y) = decide (u ≤ x+b*j) := by
   have hx' : x < d := by omega
   have h := inside hx' hy

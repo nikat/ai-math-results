@@ -4,62 +4,69 @@
 
 ## Sharp periodicity in T(2, 4m+1)
 
-For every integer $m\ge 1$, write $b=4m+1$. A move in the nonnegative quadrant subtracts $(2,b)$, $(b,2)$ or $(b+2,b+2)$. Let $G$ be its Sprague–Grundy function and put
+[Second edition](papers/sharp-periodicity/v2/README.md) · [First edition](papers/sharp-periodicity/v1/README.md)
+
+For $m\ge1$, put $L=2m+1$ and $b=4m+1$. From a position $(x,y)$ in the nonnegative quadrant, subtract $(2,b)$, $(b,2)$ or $(b+2,b+2)$, staying in the quadrant. Let $G$ be the Sprague–Grundy function. Write
 
 $$
-p=4b+2,\qquad r=b(b+1)+4,\qquad q=p+r.
+p=4b+2,\quad r=b(b+1)+4,\quad q=p+r,\quad s=b-2,\quad W=r-p=(b-1)s.
 $$
 
-| Identity | Domain |
+| Equality | Exact domain of the uniform assertion |
 |---|---|
-| $G(x+p,y+r)=G(x,y)$ | $y\ge x+2$ |
-| $G(x+q,y+q)=G(x,y)$ | $x\ge p$ and $0\le y-x<r-p+2$ |
+| $G(x+p,y+r)=G(x,y)$ for all $y-x\ge E$ | $E\ge2$ |
+| $G(x+q,y+q)=G(x,y)$ for all $x\ge X_0$ and $0\le y-x\le D$ | $X_0\ge\tau(D)$ |
 
-This proves the $a=2$ case of Conjecture 3 in [Chakrawar, Hexagon 2611.01142v1](https://hexagonmath.org/pdf/2611.01142v1). The second identity there starts at $p+q$. Here it already starts at $p$.
+Every nonnegative integer cap $D$ is allowed. We have $\tau(0)=0$. For $D>0$, let $ks<D\le(k+1)s$. If $k=0$, set $n=a=0$. Otherwise write $k=n(b-1)+a$ with $1\le a\le b-1$. Then
 
-Both lower bounds are necessary for these shifts, with the width of the second band fixed. For $z=(b+2)(2m+1)+b-1$, the first shift changes the value at $(z,z+1)$ from 1 to 3. The second changes the value at $(p-1,r)$ from 2 to 3. We make no claim about the shortest shift vectors.
+$$
+\tau(D)=np+2a+(b+2)c(a),\qquad
+c(a)=\begin{cases}
+0 & a=0,\\
+1 & 1\le a<L-1,\\
+2 & L-1\le a\le b-1.
+\end{cases}
+$$
 
-## Check the proof
+Thus $\tau(D+W)=\tau(D)+p$ for $D>0$. At $D=W+1$, the exact threshold is $p$, a whole period earlier than the bound $p+q$ in the $a=2$ case of [Chakrawar’s Conjecture 3](https://hexagonmath.org/pdf/2611.01142v1). The result concerns these two shifts. It leaves the shortest vectors open.
 
-Use the version in [lean-toolchain](lean-toolchain), Lean 4.19.0. Lake has no external package dependencies. The following commands run from the topic directory.
+For $b=5$, $q=56$ and $W=12$. The diagonal threshold jumps from 0 to 9 at $D=4$, reaches 22 at $D=13$ and rises to 31 at $D=16$.
+
+## Check and use the proof
+
+Use the pinned [Lean 4.19.0](lean-toolchain) and Python 3.10 or later. There are no Lake package dependencies. From this directory run
 
 ```sh
-lake build
 make check
 make replay
 ```
 
-The build generates and checks all finite witnesses locally. There is no download of tables. The second command also runs the usage examples, five negative controls and a count of the test domain. The last command independently replays the entire proof closure over Init and Std in a separate process. The [verification guide](VERIFICATION.md) describes the trust boundary, cost and scope. Python 3 is used only for the independent counts. To see them without building Lean, run `make quick`.
-
-## Use the result
+The first command builds the proof and runs examples, negative controls, counts, two exhaustive checks of contractions and direct computations in physical coordinates. The second command verifies the transitive proof dependencies in a fresh kernel environment over Init and Std. Python supplies no premises to Lean. See [VERIFICATION.md](VERIFICATION.md) for the exact scope.
 
 ```lean
 import GrundyPeriodicity
 open Grundy
 
-example (G : Nat → Nat → Nat) (hG : IsSG 101 G) (x y : Nat) (h : x+2 ≤ y) :
-    G (x+406) (y+10306) = G x y :=
-  (periodicity_nat 25 (by decide) G hG).1 x y h
+example (G : Nat → Nat → Nat) (hG : IsSG 5 G) (x₀ : Nat) :
+    (∀ x y, x₀ ≤ x → x ≤ y → y ≤ x+16 → G (x+56) (y+56) = G x y) ↔ 31 ≤ x₀ :=
+  diagonal_thresholds 1 (by decide) G hG 16 x₀
 ```
 
 | Declaration in the Grundy namespace | Meaning |
 |---|---|
-| `periodicity_nat` | Both shifts for every function satisfying the mex characterization on natural coordinates |
-| `periodicity` | The corresponding identities for the explicit recursion on integer coordinates |
-| `conjecture3_a2` | Consequence with the original bound $p+q$ |
-| `sharpness_nat`, `sharpness` | Four boundary values in the two formulations |
-| `thresholds` | Necessary and sufficient lower bounds for these shifts |
-| `sg_isSG`, `sg_unique` | The explicit recursion satisfies the game specification and determines the unique function |
-| `insertion`, `gap_six` | Insertion lemma and failure at gap six, available via `import GrundyInsertion` |
-
-The main statements are in [GrundyPeriodicity.lean](GrundyPeriodicity.lean). [Example.lean](Example.lean) demonstrates the first size and a case beyond the finite window base.
+| `diagonal_thresholds`, `diagonalStart`, `diagonalStart_period` | The exact threshold for every band, its formula and its law under an increase by $W$ |
+| `periodicity_nat`, `sharpness_nat`, `thresholds` | The two periods on the original band, four explicit failures and the two threshold equivalences |
+| `periodicity`, `sharpness`, `conjecture3_a2` | Corresponding results for the integer recursion, including the conjectured bounds |
+| `sg_isSG`, `sg_unique` | The recursion satisfies the game specification and determines the unique function |
+| `two_edges` | Two tests on a finite square imply both global comparisons in move coordinates |
+| `contraction`, `insertion`, `gap_six_all` | The inverse gap rules and their sharpness at every stated odd size, via `import GrundyInsertion` |
 
 ## Proof map
 
-1. Set $L=2m+1$ and express each position as $(X,Y)+i(2,b)+j(b,2)$ with $0\le X,Y<b$. In these coordinates each move decreases one or both indices by one. [Coordinates.lean](Coordinates.lean) proves coverage and bounds. [Game.lean](Game.lean) and [NatGame.lean](NatGame.lean) link the recursion to the mex property on legal moves.
-2. In [Boxes.lean](Boxes.lean) the finite window has $-10\le i,j<\max(6L,4L+10)$. The shifts in index coordinates are $(2L,2)$ and $(2L+2,2L+2)$. [WindowBase.lean](WindowBase.lean) establishes both identities there, and the sharpness witnesses, for $m=1,\ldots,24$.
-3. To enlarge a board by two, record the marks $L-\lfloor X/2\rfloor$, $L-\lfloor Y/2\rfloor$ and the residues of the two indices modulo $L$, using zero for negative indices. Inserting in an interval of length seven with no interior mark preserves the value. [Insertion.lean](Insertion.lean) proves the induction on size and on the rank of a position. [Base.lean](Base.lean) verifies the starting step $49\to51$.
-4. [Transport.lean](Transport.lean) and [Transfer.lean](Transfer.lean) remove two slots from a longer free interval so both positions of each comparison fit the same insertion. Five intervals of length eleven with disjoint integer interiors suffice for four marks. [Sharpness.lean](Sharpness.lean) transports the four witnesses.
-5. [Reduction.lean](Reduction.lean) proves the specialization of Chakrawar's Theorem 12 to $a=D=2$ and $X_0=p$ for the explicit recursion. [Global.lean](Global.lean) proves its three hypotheses. [Core.lean](Core.lean) assembles the mathematical implications. The main module supplies the checked bases.
+1. [Game.lean](Game.lean) and [NatGame.lean](NatGame.lean) connect the recursion to the mex characterization on legal moves. [Coordinates.lean](Coordinates.lean) represents a point as $(X,Y)+i(2,b)+j(b,2)$ with $0\le X,Y<b$.
+2. [Global.lean](Global.lean) proves two boundary tests suffice. At equal translated index sums it takes the diagonal comparison first. [Bands.lean](Bands.lean) finds the exact threshold on each step of the first period and carries successes and failures to all widths.
+3. [Geometry.lean](Geometry.lean), [Cuts.lean](Cuts.lean) and [Insertion.lean](Insertion.lean) show that any free interval of length nine contracts by two on odd boards $L\ge43$. Inversion allows insertion in length seven at $L\ge41$. [GrundyInsertion.lean](GrundyInsertion.lean) proves the counterexample family for shorter gaps.
+4. [Transfer.lean](Transfer.lean) and [Sharpness.lean](Sharpness.lean) use the gap rules to propagate both positive tests and all failures. [WindowBase.lean](WindowBase.lean) and [Base.lean](Base.lean) discharge the finite inputs over 21 boards.
+5. [GrundyPeriodicity.lean](GrundyPeriodicity.lean) states the unconditional results. [Example.lean](Example.lean) gives examples inside and beyond the finite base.
 
-The reduction and natural-coordinate interface can be compared with the author's [ThreeReduceD.lean](https://github.com/ChakrawarShubham/leaper-subtraction-games-lean/blob/8288c79f97f5d23dcd1bed6519f38bd6ecc74734/lean/src/ThreeReduceD.lean) and [ThreeDefs.lean](https://github.com/ChakrawarShubham/leaper-subtraction-games-lean/blob/8288c79f97f5d23dcd1bed6519f38bd6ecc74734/lean/src/ThreeDefs.lean). The proof is self-contained over the Lean distribution.
+The earlier three-strip theorem `reduceD` remains available in [Reduction.lean](Reduction.lean) for the first edition. Replay rejects any dependence on it in the second edition's proof.

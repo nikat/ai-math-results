@@ -36,7 +36,7 @@ theorem xBound (h : Off L X) : X.toNat < nx L.toNat := by
   unfold nx
   omega
 
-theorem mask_spec (hl : 3 ≤ L) (ht : L ≤ 51) (hx : Off L X) (hy : Off L Y)
+theorem mask_spec (hl : 3 ≤ L) (ht : L ≤ 43) (hx : Off L X) (hy : Off L Y)
     (hi : Box L i) (hj : Box L j) :
     (live L.toNat (pitch L.toNat) (i+10).toNat).testBit (addr L X Y j) = true ↔
       DeadFree L X Y i j := by
@@ -58,7 +58,7 @@ theorem index_rules (hl : 3 ≤ L) (X Y i j : Int) :
   · intro h
     rw [if_pos (by omega)]
 
-theorem raw_bits (hl : 3 ≤ L) (ht : L ≤ 51) (r : HasLaw L t)
+theorem raw_bits (hl : 3 ≤ L) (ht : L ≤ 43) (r : HasLaw L t)
     (hx : Off L X) (hy : Off L Y) (hi : Box L i) (hj : Box L j) :
     (t.get (i+10).toNat).bits (addr L X Y j) = tag (atIndex L X Y i j) := by
   generalize hn : (i+j+20).toNat = n
@@ -88,7 +88,7 @@ theorem raw_bits (hl : 3 ≤ L) (ht : L ≤ 51) (r : HasLaw L t)
           aa, bb, ab,active,rule.1 ok]
     · rw [Bool.eq_false_iff.mpr (mt me.mp ok),inactive,rule.2 ok]
 
-theorem read_spec (hl : 3 ≤ L) (ht : L ≤ 51) (r : HasLaw L t)
+theorem read_spec (hl : 3 ≤ L) (ht : L ≤ 43) (r : HasLaw L t)
     (hx : Off L X) (hy : Off L Y) (hi : Box L i) (hj : Box L j) :
     sampleAt L.toNat t X.toNat Y.toNat (i+10).toNat (j+10).toNat = atIndex L X Y i j := by
   have rule := index_rules hl X Y i j

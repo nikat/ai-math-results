@@ -4,7 +4,7 @@ import Sharpness
 namespace Grundy
 set_option autoImplicit false
 
-theorem periodicity_if (hb : Expand game 49) (hw : SmallWindows)
+theorem periodicity_if (hb : Expand game 41) (hw : SmallWindows)
     (m : Int) (hm : 1 ≤ m) :
     let b := 4*m+1
     let p := 4*b+2
@@ -12,10 +12,10 @@ theorem periodicity_if (hb : Expand game 49) (hw : SmallWindows)
     Periodic b p r := by
   have e : 4*m+1 = 2*(2*m+1)-1 := by omega
   have hl : 3 ≤ 2*m+1 := by omega
-  apply global_window hl e rfl _ (all_windows hb hw _ hl (by omega))
+  apply global_window hl e rfl _ (all_windows hb hw _ hl (by omega)).tests
   rw [show 4*m+1+1 = 2*(2*m+1) by omega]
 
-theorem sharpness_if (hb : Expand game 49) (hw : SmallSharp)
+theorem sharpness_if (hb : Expand game 41) (hw : SmallSharp)
     (m : Int) (hm : 1 ≤ m) :
     let b := 4*m+1
     let p := 4*b+2
