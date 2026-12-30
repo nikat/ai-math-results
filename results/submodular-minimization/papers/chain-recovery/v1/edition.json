@@ -1,0 +1,49 @@
+{
+  "title": "Recovering all submodular minimizers from a maximal chain",
+  "label": "Sharp query constant",
+  "date": "2026-12-30",
+  "authors": [
+    {
+      "name": "Nikita Miropolskiy",
+      "orcid": "0009-0002-7493-5514"
+    }
+  ],
+  "summary": "Given an inclusion-maximal chain of submodular minimizers with k strict steps, a deterministic algorithm recovers the entire minimizing family in (1/4 + o(1))k² additional exact value queries. This constant is sharp for every prescribed chain, even for randomized algorithms required to finish correctly within their budget with any fixed positive probability on each input. For worst-input expected cost and success probability at least s, the sharp constant is s/4.",
+  "manuscript": {
+    "pdf": "main.pdf",
+    "tex": "main.tex",
+    "pages": 7
+  },
+  "supplements": [],
+  "lean": {
+    "imports": [
+      "ChainRecovery"
+    ],
+    "main_theorem": "ChainRecovery.quarter",
+    "declarations": [
+      "ChainRecovery.Legal.group_iff",
+      "ChainRecovery.edge_bound",
+      "ChainRecovery.approx_columns",
+      "ChainRecovery.Tuning.paid_rect",
+      "ChainRecovery.upper_blocks_known",
+      "ChainRecovery.upper_blocks_explicit",
+      "ChainRecovery.upper_blocks",
+      "ChainRecovery.Hard.score_submod",
+      "ChainRecovery.Hard.finite_lower",
+      "ChainRecovery.lower_explicit",
+      "ChainRecovery.lower_blocks_explicit",
+      "ChainRecovery.lower_blocks",
+      "ChainRecovery.expected_lower_blocks",
+      "ChainRecovery.expected_upper_blocks"
+    ]
+  },
+  "formalization": "full",
+  "proof_commit": {
+    "repository": "https://github.com/nikat/ai-math-results",
+    "sha": "eb1a4cdee9307cd457685e393411c83863a44a30"
+  },
+  "archives": [],
+  "ai_contribution": "OpenAI ChatGPT and Codex did most of the research work under the direction of Nikita Miropolskiy. They developed the adaptive grouping algorithm, the graph argument, the matching lower bound and the prescribed-chain reduction, and wrote the Lean proofs, finite checks and manuscript.",
+  "contributions": "research-summary.md",
+  "license": "CC-BY-4.0"
+}

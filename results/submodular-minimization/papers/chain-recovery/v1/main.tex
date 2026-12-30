@@ -1,0 +1,538 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype}
+\usepackage[margin=25mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage{xcolor}
+\definecolor{ink}{RGB}{15,67,100}
+\usepackage[colorlinks=true,linkcolor=ink,citecolor=ink,urlcolor=ink]{hyperref}
+\hypersetup{pdfauthor={Nikita Miropolskiy},
+  pdftitle={Recovering all submodular minimizers from a maximal chain}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\E}{\mathbb E}
+\newcommand{\F}{\mathcal F}
+\newcommand{\ind}{\mathbf 1}
+\setlength{\emergencystretch}{1.5em}
+\raggedbottom
+\title{Recovering all submodular minimizers\\from a maximal chain}
+\author{\href{https://orcid.org/0009-0002-7493-5514}{Nikita Miropolskiy}}
+\date{30 December 2026 \quad $\cdot$ \quad Version 1}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+A maximal chain of minimizing sets identifies the elements that always
+move together. How many more queries reveal every implication between
+these blocks? For a real-valued submodular function and a supplied chain
+with \(k\) strict steps, we give a deterministic adaptive algorithm using
+\((1/4+o(1))k^2\) exact value queries. The constant is sharp for every
+prescribed chain, even if the algorithm need only finish correctly within
+its budget with fixed positive probability on each input. For worst-input
+expected cost and success probability at least \(s\), the sharp constant
+is \(s/4\). The algorithm chooses group tests from previously recovered
+rows of the implication matrix. A bound on the number of triangles
+controls the remaining individual tests. The lower bound encodes entire
+matchings in three-valued tables. Lean verifies the query bounds.
+\end{abstract}
+
+\section{The problem and the sharp constant}
+
+Let \(V\) be a finite set. A value query at \(S\subseteq V\) returns the
+exact real number \(f(S)\). We assume submodularity,
+\[
+ f(S\cap T)+f(S\cup T)\le f(S)+f(T) \qquad (S,T\subseteq V).
+\]
+Write \(\F\) for the family of all minimizing sets. The input supplies a chain
+\[
+ D_0\subsetneq D_1\subsetneq\cdots\subsetneq D_k,\qquad D_i\in\F,
+\]
+maximal under insertion of members of \(\F\). Equivalently, every member
+of \(\F\) comparable by inclusion with all \(D_i\) is already in the chain.
+We must return a description that decides membership in \(\F\) exactly.
+We count further value queries, allowing arbitrary adaptivity and
+unrestricted computation. The cost of obtaining a chain from an arbitrary
+oracle is a separate question. Even one given chain member already solves
+the task of finding one minimizer.
+
+\begin{theorem}\label{thm:main}
+For every supplied chain with \(k\) strict steps, the following bounds
+hold uniformly in the ambient set and in the choice of the chain.
+\begin{enumerate}
+\item A deterministic algorithm recovers \(\F\) using at most
+\((1/4+o(1))k^2\) queries as \(k\to\infty\).
+\item Fix \(0<s\le1\). Suppose a randomized algorithm has probability
+at least \(s\) on each input of returning the correct family within \(q\)
+queries. With \(p=\lfloor k^2/4\rfloor\),
+\begin{equation}\label{eq:cap}
+ q\ \ge\ p-1-2\sqrt{p(k+1)\log(1/s)}.
+\end{equation}
+In particular \(q\ge(1/4-o(1))k^2\).
+\item For the same per-input success requirement with no query cap, the
+optimal worst-input expected cost is \((s/4+o(1))k^2\). One fixed input
+for the given chain forces expected cost at least \(s(p+1)-1\).
+\end{enumerate}
+\end{theorem}
+
+Both lower bounds allow the common minimum value to be given in advance.
+For the chain of all prefixes of a permutation of \(k\) elements they
+already hold with range contained in \(\{0,1,2\}\).
+The expectation in part 3 counts every query, including those on
+unsuccessful runs. Part 2 places no restriction on runs outside the
+joint event of success within the budget. The two notions of cost thus
+give different constants when \(s<1\).
+
+\paragraph{Comparison.}
+A classical example of learning implications from tight sets is the
+partial order of a polymatroid extreme point~\cite{bct}.
+Peng and Wu~\cite[Proposition~21]{pw} recover a family from terminal
+prefix values in \(\binom{k}{2}\) additional queries and at most
+\(\lceil\log_2 k\rceil\) rounds. Our algorithm halves the leading query
+constant and makes sequential decisions within and between rows.
+We give no comparable bound on rounds. Peng and Wu~\cite[Theorem~22]{pw}
+also proved the expected lower bound \(s(p+1)-1\) for the prefix chain,
+using a reference table and single-entry changes. We extend that
+construction to simultaneous changes indexed by matchings. This yields
+the full constant \(1/4\) under a budget at every fixed positive success
+probability. We give both arguments below and transfer them to each
+prescribed strict chain.
+
+\section{Blocks and implications}\label{sec:blocks}
+
+Submodularity implies that \(\F\) is closed under intersection and union.
+Indeed both terms on the left of the submodular inequality are at least
+the minimum. If \(S\in\F\), then \(S\cap D_0\) and \(S\cup D_k\) are
+comparable with the entire chain. Maximality gives
+\(D_0\subseteq S\subseteq D_k\). For \(0\le i<k\) write
+\(C_i=D_{i+1}\setminus D_i\). The minimizing set
+\[
+ D_i\cup(S\cap D_{i+1})
+\]
+lies between consecutive chain members, so equals one of them. Thus
+\(S\) contains all of \(C_i\) or none of it.
+
+Let \(W=\{0,\ldots,k-1\}\) and define
+\[
+ E(I)=D_0\cup\bigcup_{i\in I} C_i,\qquad g(I)=f(E(I)) \qquad(I\subseteq W).
+\]
+Expansion preserves intersections and unions. Consequently \(g\) is
+submodular, a query to \(g\) takes one query to \(f\), and every prefix
+of \(W\) minimizes \(g\). The minimizing sets of \(g\) expand to exactly
+\(\F\). Below we work on \(W\). We may query \(g(\varnothing)\) once
+to learn the common minimum \(m\). If \(k=0\) the family is simply
+\(\{D_0\}\).
+
+Write \(i\succeq j\) if every minimizer of \(g\) containing \(i\)
+contains \(j\). This relation is reflexive and transitive. The prefix
+ending at \(i\) shows that \(i\succeq j\) implies \(j\le i\). Put
+\[
+ X_i=\{j<i:i\succeq j\}.
+\]
+The intersection of all minimizers containing \(i\) is
+\(\{i\}\cup X_i\). Hence \(I\subseteq W\) is minimizing exactly when
+\(X_i\subseteq I\) for every \(i\in I\). Indeed such a set is a union
+of these least minimizers, and the empty set also minimizes. The rows
+\(X_i\), together with the supplied chain, suffice as output.
+
+\begin{lemma}\label{lem:hit}
+Given the rows \(X_x\) for \(x<i\), one query determines whether
+\(X_i\cap H\ne\varnothing\) for any \(H\subseteq W\).
+\end{lemma}
+\begin{proof}
+Query the set
+\[
+ A(i,H)=\{i\}\cup\{x<i:(\{x\}\cup X_x)\cap H=\varnothing\}.
+\]
+Every earlier label in \(A(i,H)\) brings all its consequences by
+transitivity. If \(X_i\) misses \(H\), so does \(\{x\}\cup X_x\)
+for each \(x\in X_i\). Thus \(A(i,H)\) is minimizing. A hit \(x\)
+is itself omitted from \(A(i,H)\), so then the value exceeds \(m\).
+\end{proof}
+
+Learn the rows in increasing order. At row \(i\) first partition the
+labels into groups, choosing the partition using only preceding rows.
+Test each group by Lemma~\ref{lem:hit}. Let \(Y_i\) be the union of
+groups with a hit. Thus \(X_i\subseteq Y_i\). Process members of
+\(Y_i\) smaller than \(i\) in decreasing order. When considering \(h\),
+infer \(h\in X_i\) if a previously confirmed \(j\in X_i\) satisfies
+\(h\in X_j\). Otherwise test \(\{h\}\). This determines the row exactly.
+Write \(P_i\) for the labels tested individually, including negative
+tests. Since a possible witness \(j\) would satisfy \(h<j<i\), we have
+\begin{equation}\label{eq:skip}
+ P_i\subseteq Y_i,\qquad
+ h\in P_i\ \Longrightarrow\
+ \text{there is no }j\in X_i\text{ with }h\in X_j.
+\end{equation}
+
+\section{Bounding the number of individual tests}\label{sec:graph}
+
+The individual tests include pairs that turn out to be unrelated.
+To control these negative answers we will choose groups so that, on any
+rectangle of rows and columns, few tests survive unless the rectangle
+also contains many true implications. For a matrix of sets \(M_i\subseteq W\)
+write
+\[
+ M(R,S)=\sum_{i\in R}|M_i\cap S| \qquad(R,S\subseteq W).
+\]
+
+\begin{lemma}\label{lem:graph}
+Suppose \(P_i\subseteq\{0,\ldots,i-1\}\) satisfies \eqref{eq:skip}.
+If \(L,e\ge0\) satisfy
+\begin{equation}\label{eq:rect}
+ P(R,S)\le L X(R,S)+e \qquad\text{for every }R,S\subseteq W,
+\end{equation}
+then \(\sum_i|P_i|\le k^2/4+3(L+1)e\).
+\end{lemma}
+
+\begin{proof}
+Draw an edge from \(i\) to every \(j\in P_i\). All edges point down
+in the given order. Each undirected triangle is counted once in
+\[
+ T=\sum_i P(P_i,P_i)\le ke+L\sum_i X(P_i,P_i).
+\]
+The last sum counts triples with \(j,h\in P_i\) and \(h\in X_j\).
+Fixing \(h\) instead of \(i\) identifies it as \(\sum_h P(R_h,S_h)\), where
+\[
+ R_h=\{i:h\in P_i\},\qquad S_h=\{j:h\in X_j\}.
+\]
+By \eqref{eq:skip} we have \(X(R_h,S_h)=0\).
+A second application of \eqref{eq:rect} gives \(T\le (L+1)ke\).
+
+Let \(d_i\) be the undirected degrees and \(a=\sum_i|P_i|\) the edge count.
+For each edge the sum of its endpoint degrees is at most \(k\) plus
+the number of common neighbors. Summing over the edges counts each
+triangle three times in the latter term. For \(k>0\),
+\[
+ 4a^2/k\le \sum_i d_i^2\le ka+3T.
+\]
+The first inequality follows by expanding
+\(\sum_i(d_i-2a/k)^2\ge0\). When \(a>k^2/4\) the difference
+\(4a^2/k-ka=(4a/k)(a-k^2/4)\) is at least \(k(a-k^2/4)\).
+Thus \(a\le k^2/4+3T/k\). The cases \(a\le k^2/4\) and \(k=0\)
+are immediate.
+\end{proof}
+
+\section{Choosing groups before the row is known}\label{sec:groups}
+
+Fix an integer \(L\ge2\). Set
+\begin{equation}\label{eq:parameters}
+ \delta=\frac1{L(L+1)^2},\quad N=\delta^{-2},\quad B=2^N,\quad
+ b=LB,\quad \rho=(L+1)\delta .
+\end{equation}
+Split the columns into at most \(k/b+1\) nonempty parts, each of size
+at most \(b\). Work independently within each part \(C\), writing
+\(c=|C|\). For every subset \(S\subseteq C\) start with weight one.
+At the start of a row normalize the current weights to a probability
+law \(\mu\) on \(2^C\). There is no sampling. The law records which sets
+are most in need of an accurate estimate. Our construction combines a
+squared-error argument of the kind used for weak matrix
+regularity~\cite{fk} with multiplicative weights~\cite{ahk}. We prove
+the required estimates directly.
+
+\begin{lemma}\label{lem:columns}
+For any such law \(\mu\) there are nonnegative functions \(u_j\) on
+\(2^C\), one for each \(j\in C\), with at most \(B\) distinct functions,
+such that, writing \(z_j(S)=\ind_{\{j\in S\}}\),
+\begin{equation}\label{eq:approx}
+ \E_\mu\left|\sum_{j\in I}(z_j(S)-u_j(S))\right|\le\delta c
+       \qquad\text{for every } I\subseteq C.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Start all functions at zero. While some \(I\) violates \eqref{eq:approx},
+put \(d(S)=\sum_{j\in I}(z_j(S)-u_j(S))\) and let \(\sigma(S)\) be
+\(1\) for \(d(S)\ge0\) and \(-1\) otherwise. For \(j\in I\) replace
+\(u_j(S)\) by
+\[
+ \max\{0,u_j(S)+\delta\sigma(S)\}.
+\]
+The potential \(\E_\mu\sum_{j\in C}(z_j(S)-u_j(S))^2\) starts at most
+\(c\). Before truncation the decrease is
+\(2\delta\E_\mu|d(S)|-\delta^2|I|>\delta^2c\). Truncation can only
+help because \(z_j\ge0\). Hence at most \(N\) updates suffice. Each
+old class of identical functions splits into at most two classes
+according to membership in \(I\). This proves the bound \(2^N\).
+\end{proof}
+
+\paragraph{The group tests.}
+Within each class of identical functions split the labels into groups
+of size \(L\) and at most one smaller group. This uses at most \(c/L+B\)
+groups. Test each with Lemma~\ref{lem:hit}, even allowing labels
+\(j\ge i\) in a group. These labels can never cause a hit. Keep every
+member of every group with a hit, as specified in Section~\ref{sec:blocks}.
+Each such group contributes at least one true entry. Consequently, for
+every \(S\subseteq C\),
+\[
+ \sum_{j\in Y_i\cap C}u_j(S)\ \le\ L\sum_{j\in X_i\cap C}u_j(S).
+\]
+With \([x]_+=\max\{x,0\}\) define
+\[
+ a_i(S)=\frac{[|Y_i\cap S|-L|X_i\cap S|]_+}{c}.
+\]
+This lies in \([0,1]\). Applying \eqref{eq:approx} to \(Y_i\cap C\)
+and \(X_i\cap C\) gives \(\E_\mu a_i(S)\le(1+L)\delta=\rho\).
+Indeed the numerator is bounded by the absolute error for the first
+set plus \(L\) times that for the second. The bound holds for every
+possible row \(X_i\). The tests were selected before any entry of that
+row was known.
+
+\paragraph{Updating the weights.}
+Finish the row by the individual tests and inferences. Now \(X_i\)
+is known exactly. Multiply each weight by \(1+a_i(S)\). The total
+weight grows by a factor at most \(1+\rho\). For any fixed \(S\),
+its final weight is at most the total. Hence
+\[
+ \frac12\sum_{i\in W}a_i(S)
+ \le\sum_{i\in W}\log(1+a_i(S))
+ \le c\log 2+k\log(1+\rho)
+ \le c+k\rho .
+\]
+Here \(x/(1+x)\le\log(1+x)\le x\) for \(x\ge0\), by bounding
+\(1/(1+t)\) on \(0\le t\le x\). Since the penalties are nonnegative
+and \(P_i\subseteq Y_i\), for all \(R\subseteq W\) and \(S\subseteq C\),
+\[
+ P(R,S)\le L X(R,S)+2c(c+k\rho).
+\]
+Use this with the intersection of an arbitrary column set with each
+part, and sum over the parts. Their sizes sum to \(k\) and are at most
+\(b\), proving \eqref{eq:rect} with
+\begin{equation}\label{eq:error}
+ e=2bk+2\rho k^2.
+\end{equation}
+
+\paragraph{Cost.}
+The number of group tests per row is at most
+\(k/L+B(k/b+1)=2k/L+B\). By Lemma~\ref{lem:graph} and
+\eqref{eq:error}, the total, with \(m\) given, is at most
+\begin{align}
+ \frac{k^2}{4}+3(L+1)e+\frac{2k^2}{L}+Bk
+ &=\left(\frac14+\frac8L\right)k^2+
+   \bigl(1+6L(L+1)\bigr)2^{(L(L+1)^2)^2}k .
+ \label{eq:upper}
+\end{align}
+Otherwise add one query for \(m\). Break all ties by the given order and
+use an \(L\) minimizing the right side over \(2\le L\le k+2\). For
+any accuracy first take a sufficiently large fixed \(L\), then take
+\(k\) large enough for the linear term. The chosen bound is at least as
+good. This proves part 1 of Theorem~\ref{thm:main}.
+
+The constants in \eqref{eq:upper} are large. One can use rational
+arithmetic for the grouping procedure and enumerate the subsets of each
+part. Only equality with the common minimum matters in the oracle
+replies. The purpose of the construction is to obtain the leading
+query constant.
+
+\section{Many simultaneous changes to a three-valued table}\label{sec:matching}
+
+We first work on the prefix chain of \(W\). Partition \(W=A\sqcup B_0\)
+with \(B_0\) the first \(b_0=\lfloor k/2\rfloor\) labels and
+\(a_0=|A|=k-b_0\), so \(p=a_0b_0\). Use the reference table of
+Peng and Wu~\cite[Theorem~22]{pw},
+\[
+ x_S=|S\cap A|,\qquad y_S=|B_0\setminus S|,\qquad
+ g_0(S)=\min\{x_S,y_S,2\}.
+\]
+For \(a\in A\) and \(b\in B_0\), put
+\(T_{ab}=(B_0\setminus\{b\})\cup\{a\}\). For any matching
+\(M\subseteq A\times B_0\) lower \(g_0(T_{ab})=1\) to zero for
+every \((a,b)\in M\), leaving other values unchanged. Denote the
+result by \(g_M\). Every prefix minimizes every such table. The family
+of minimizers identifies \(M\) by membership of the sets \(T_{ab}\).
+
+\begin{lemma}\label{lem:submod}
+Each \(g_M\) is submodular.
+\end{lemma}
+\begin{proof}
+For \(I=S\cap U\) and \(J=S\cup U\) we must show
+\(g_M(I)+g_M(J)\le g_M(S)+g_M(U)\).
+Both counts \(x,y\) are modular, with \(x\) increasing and \(y\)
+decreasing. For \(g_0\), choose a term attaining the minimum at each
+of \(S,U\). If these terms coincide, modularity suffices. If they
+differ, a term \(x\) bounds \(g_0(I)\), a term \(y\) bounds \(g_0(J)\),
+and a constant term \(2\) can be used at either end. This also proves
+the desired inequality when neither \(S\) nor \(U\) was lowered.
+
+Suppose just \(S\) was lowered and abbreviate \(g=g_M\). Then
+\(x_S=y_S=1\), \(g(I)\le x_I\le1\) and \(g(J)\le y_J\le1\).
+Moreover \(g(I)<y_I\). Equality would give \(x_I=y_I=1\), forcing
+\(I=S\) by inclusion, whereas \(g(S)=0\). Similarly \(g(J)<x_J\).
+Using integrality,
+\[
+ g(I)+g(J)\le\min\{2,x_I+x_J-1,y_I+y_J-1\}=g(U).
+\]
+Finally if \(S,U\) are distinct lowered sets, the matching has distinct
+endpoints on both sides. Thus \(I\subseteq B_0\subseteq J\), giving
+zero on the left. Equal sets give equality.
+\end{proof}
+
+\subsection{Correct recovery within a budget}\label{sec:budget}
+
+Consider all matchings of size \(t\). Their number is
+\(\binom{a_0}{t}\binom{b_0}{t}t!\), by choosing the two sets of
+endpoints and a bijection. Each query with a varying answer tests
+membership of a single edge in \(M\).
+
+Fix the random seed. Stop after \(q\) queries, reuse answers to repeated
+tests, and suppress tests with a fixed reply. Pad each terminating path
+by negative answers to length \(q\). No two different leaves share a
+padded record because their paths diverge at a test. Each record has
+at most \(t\) positive bits and can decode at most one matching
+correctly. Therefore summing success probabilities over the matchings gives
+\begin{equation}\label{eq:count}
+ s\binom{a_0}{t}\binom{b_0}{t}t!
+ \le \sum_{r=0}^t\binom{q}{r}\le\binom{q+t}{t}.
+\end{equation}
+For the last inequality, extend each \(r\)-subset of the first \(q\)
+positions by the first \(t-r\) positions of a disjoint \(t\)-set.
+The argument only uses linearity for a finite sum of success indicators.
+
+For integers \(t\ge1\) put \(u=[a_0+1-t]_+[b_0+1-t]_+\).
+Multiply \eqref{eq:count} by \(t!\) and bound each falling product by
+the extremes of its factors to obtain
+\[
+ s\,u^t\le(q+t)^t .
+\]
+If \(t>b_0\), then \(u=0\) and the bound is automatic.
+Deleting up to \(t-1\) labels on each side loses at most \(k(t-1)\)
+edges, so \(p-k(t-1)\le u\le p\). Write \(H=\log(1/s)\ge0\).
+Since \(s^{1/t}=\exp(-H/t)\ge1-H/t\),
+\[
+ q+t\ge u-uH/t\ge p-k(t-1)-pH/t.
+\]
+Set \(r=\sqrt{pH/(k+1)}\) and \(t=\lfloor r\rfloor+1\). We have
+\((k+1)t\le(k+1)(r+1)\) and \(pH/t\le(k+1)r\). Substitution gives
+\eqref{eq:cap}. In particular the loss from \(p\) is \(O_s(k^{3/2})\)
+for fixed \(s>0\).
+
+\subsection{Expected cost}\label{sec:expected}
+
+Consider the reference table and its \(p\) single-edge alternatives.
+For fixed coins, every alternative whose changed entry is unqueried on
+the reference path produces the very same replies and output. At most
+one table among those alternatives and the reference table itself can
+be decoded correctly. Each further correct answer requires a distinct
+query on the reference path. Taking expectations, the number of
+queries on the reference table has mean at least \(s(p+1)-1\).
+This is the single-change argument of~\cite[Theorem~22]{pw}.
+
+Conversely, with probability \(s\) run the deterministic algorithm and
+otherwise return any answer immediately. This gives success at least
+\(s\) on every input and expected cost at most \((s/4+o(1))k^2\).
+The same upper strategy works on every supplied chain.
+
+\section{A lower bound for each prescribed chain}\label{sec:embedding}
+
+Fix the actual sets \(D_0,\ldots,D_k\) supplied to the algorithm.
+To turn any prefix-chain instance \(g\) into an instance on this
+chain, choose a representative \(v_i\in C_i\) for each block. Define
+\[
+ R(S)=\{i:v_i\in S\},\qquad
+ F(S)=g(R(S))+\bigl|S\mathbin{\triangle}E(R(S))\bigr|.
+\]
+Each exact query to \(F\) can be answered with one query to \(g\),
+since the Hamming distance term is known.
+
+Both \(R\) and \(E\) preserve intersections and unions. The Hamming
+distance between two sets is submodular as a function of the pair,
+with intersection and union taken in each coordinate. Indeed the
+discrepancy between bits \(a,b\) is \(a+b-2ab\). The product is
+supermodular, since it indicates that both bits are present.
+Summing over the labels proves the assertion. It follows that \(F\)
+is submodular.
+
+Since \(R(E(I))=I\), we have \(F(E(I))=g(I)\). Each set \(S\) different
+from \(E(R(S))\) has a strictly larger value than this expansion.
+Thus the minimizers of \(F\) are exactly the expansions of minimizers
+of \(g\). All the \(D_i\) minimize \(F\). Any set of indices comparable
+with all prefixes is itself a prefix, as seen by taking its largest
+element when it is nonempty. Hence the prescribed chain is maximal for \(F\).
+
+After simulating a solver for \(F\), test membership of expansions to
+decode the family for \(g\). If the solver accepts any set that is
+not an expansion, report the empty family instead. This last case is
+wrong for both problems, and in every other case correctness is
+equivalent. The simulation preserves cost and the success event for
+each seed. It transfers both lower bounds, including the fixed input
+for expected cost. The Hamming distance term can enlarge the range of
+the embedded oracle. The common minimum remains zero on all embedded
+hard instances. This completes the proof of Theorem~\ref{thm:main}.
+
+\section{Code and formal verification}
+
+The Lean 4.37.1 development uses exact real-valued query trees. A deterministic
+tree is fixed before specifying the hidden table. The supplied chain
+indexes the tree. Its output is an implication matrix, decoded using
+the known blocks. The lower bound allows any output type with a decoder.
+Random seeds index deterministic trees. The expectation interface
+requires monotonicity, preservation of constants and finite additivity
+on integrable observables. The success indicators and, for the expected
+bound, the query counts are taken to be integrable. An infinite expected
+cost already satisfies the lower bound.
+
+All declarations below are in the namespace \texttt{ChainRecovery}.
+The main theorem \texttt{quarter} combines the deterministic upper bound
+and the randomized lower bound under a query budget. The asymptotic
+bounds use explicit quantifiers over positive tolerances and dimensions.
+
+\begin{center}
+\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Claim & Lean declaration\\
+\midrule
+Single query for a group & \texttt{Legal.group\_iff}\\
+Triangle and edge bound & \texttt{edge\_bound}\\
+Weighted approximation & \texttt{approx\_columns}\\
+Simultaneous rectangle estimate & \texttt{Tuning.paid\_rect}\\
+Finite budget with known minimum & \texttt{upper\_blocks\_known}\\
+Finite budget including the first query & \texttt{upper\_blocks\_explicit}\\
+Uniform upper bound & \texttt{upper\_blocks}\\
+Submodularity of the matching tables & \texttt{Hard.score\_submod}\\
+Counting and the budget lower bound & \texttt{Hard.finite\_lower}, \texttt{lower\_explicit}\\
+Prescribed chain lower bounds & \texttt{lower\_blocks\_explicit}, \texttt{lower\_blocks}\\
+Expected cost & \texttt{expected\_lower\_blocks}, \texttt{expected\_upper\_blocks}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+From the topic directory run \texttt{make check} to build the proofs with
+the pinned Mathlib revision and inspect the axioms. Run \texttt{make replay}
+for the finite examples. No external result on submodular
+minimization, matrix regularity or graph extremal bounds is assumed.
+The accompanying finite computations illustrate the construction.
+The proofs are independent of their outputs.
+
+\noindent\href{https://github.com/nikat/ai-math-results/tree/eb1a4cdee9307cd457685e393411c83863a44a30/results/submodular-minimization}{Source and verification scripts for this edition.}
+
+\paragraph{Contributions.}
+OpenAI ChatGPT and Codex did most of the research work under the
+direction of Nikita Miropolskiy. They developed the adaptive grouping
+algorithm, the graph argument, the matching lower bound and the
+prescribed-chain reduction, and wrote the Lean proofs, finite checks
+and manuscript.
+
+\begin{thebibliography}{9}
+
+\bibitem{bct}
+R.~E. Bixby, W.~H. Cunningham and D.~M. Topkis.
+\href{https://doi.org/10.1287/moor.10.3.367}{The partial order of a polymatroid extreme point}.
+\emph{Mathematics of Operations Research} 10 (1985), 367--378.
+
+\bibitem{pw}
+Q.~Peng and P.~Wu.
+\href{https://hexagonmath.org/pdf/2612.07698v1}{Deterministic near-linear adaptive depth for strongly polynomial submodular minimization}.
+Hexagon 2612.07698v1, 2026.
+
+\bibitem{fk}
+A.~Frieze and R.~Kannan.
+\href{https://doi.org/10.1007/s004930050052}{Quick approximation to matrices and applications}.
+\emph{Combinatorica} 19 (1999), 175--220.
+
+\bibitem{ahk}
+S.~Arora, E.~Hazan and S.~Kale.
+\href{https://doi.org/10.4086/toc.2012.v008a006}{The multiplicative weights update method: a meta-algorithm and applications}.
+\emph{Theory of Computing} 8 (2012), 121--164.
+
+\end{thebibliography}
+\end{document}
