@@ -19,19 +19,13 @@ variable {d c u z H R e : ℝ}
 
 private theorem cKernel_one (hu : u ≤ 1) : cKernel 1 u = ψ (1+2*u) 1 := by
   unfold cKernel ψ debt
-  rw [ite_eq_left hu, min_eq_right (by norm_num [B,V])]
+  rw [ite_eq_left hu]
   ring_nf
 
 private theorem debt_mono (R : ℝ) (hdz : d ≤ z) : debt 1 R d ≤ debt 1 R z := by
   unfold debt
   apply max_le_max_left
   linarith only [mul_le_mul_of_nonneg_left hdz Bpos.le]
-
-private theorem debt_small (hu : 1/2 ≤ u) (hd : d ≤ s) : debt 1 (1+2*u) d = 0 := by
-  unfold debt
-  apply max_eq_left
-  norm_num [B, V, s] at *
-  linarith
 
 private theorem far_old (hu : u ≤ 1) (hd : 0 ≤ d) (hd1 : d ≤ 1)
     (hc : mB 1 d < B*c) : cKernel 1 u ≤ oldScore 1 (1+2*u) d c := by
@@ -42,135 +36,97 @@ private theorem far_old (hu : u ≤ 1) (hd : 0 ≤ d) (hd1 : d ≤ 1)
   have hdebt := debt_mono (1+2*u) hd1
   unfold oldScore W cKernel
   rw [ite_eq_right hmark, min_eq_right hc.le, min_eq_right hb, min_eq_right ht,
-    ite_eq_left hu, min_eq_right (by norm_num [B, V])]
+    ite_eq_left hu]
   unfold bB
   linarith only [hdebt]
 
 private theorem near_old (hu : 1/2 ≤ u) (hc : B*c ≤ mB 1 d) (hz : (c+d)/2 ≤ 1/2) :
     0 ≤ oldScore 1 (1+2*u) d c := by
   have hmark : mark 1 (1+2*u) d c := ⟨hc, by linarith⟩
-  have hp : 0 ≤ pD 1 d := p_nonneg zero_le_one
   have ht : c ≤ tD 1 d := by
     unfold tD
     exact le_trans (by norm_num [s]; linarith) (le_max_left _ _)
   unfold oldScore W
   rw [ite_eq_left hmark, min_eq_left hc, min_eq_left ht]
-  linarith only [min_le_left (B*c) (bB 1 d), hp]
-
-private theorem bB_before (hd : 0 ≤ d) (hd1 : d ≤ 1) (hdc : d ≤ c)
-    (hz : 1/2 ≤ (c+d)/2) : bB 1 d ≤ B*c := by
-  rcases le_total (2*d) 1 with h | h
-  · exact (bB_small zero_lt_one hd hd1 h).trans
-      (mul_le_mul_of_nonneg_left (by linarith) Bpos.le)
-  · rw [bB_large zero_lt_one hd hd1 h]
-    norm_num [B]
-    linarith
+  linarith only [min_le_left (B*c) (bB 1 d)]
 
 /-- The lower bound treats equality at the deadline as a missed visit. -/
 private def middle (z d u : ℝ) : ℝ :=
   B*(2*z-d) - mB 1 d + B - 1 - max (2*z-d-tD 1 d) 0 -
     (if u ≤ z then tD 1 d - (2*z-d) + 2*u + debt 1 (1+2*u) d else 0)
 
-private theorem middle_le (hd : 0 ≤ d) (hd1 : d ≤ 1) (hdc : d ≤ c)
-    (hc : B*c ≤ mB 1 d) (hz : 1/2 ≤ (c+d)/2) :
+private theorem middle_le (hd : 0 ≤ d) (hc : B*c ≤ mB 1 d) :
     middle ((c+d)/2) d u ≤ oldScore 1 (1+2*u) d c := by
-  have hb := bB_before hd hd1 hdc hz
+  have hb := min_le_right (B*c) (bB 1 d)
   have hmin : min c (tD 1 d) = c - max (c - tD 1 d) 0 := by
     rcases le_total c (tD 1 d) with h | h
     · rw [min_eq_left h, max_eq_right (sub_nonpos.mpr h), sub_zero]
     · rw [min_eq_right h, max_eq_left (sub_nonneg.mpr h)]
       ring
   unfold middle oldScore W
-  rw [show 2*((c+d)/2)-d = c by ring, min_eq_left hc, min_eq_right hb, hmin]
-  unfold bB
+  rw [show 2*((c+d)/2)-d = c by ring, min_eq_left hc, hmin]
+  unfold bB at hb ⊢
   by_cases h : u ≤ (c+d)/2
   · rw [ite_eq_left h]
     by_cases hm : mark 1 (1+2*u) d c
     · rw [ite_eq_left hm]
       have ht : d ≤ tD 1 d := le_max_right _ _
       have hp : 0 ≤ debt 1 (1+2*u) d := le_max_left _ _
-      linarith only [hp, ht, hd, hm.2]
+      linarith only [hp, ht, hd, hm.2, hb]
     · rw [ite_eq_right hm]
-      exact le_of_eq (by ring)
+      linarith only [hb]
   · have hm : mark 1 (1+2*u) d c := ⟨hc, by linarith⟩
     rw [ite_eq_right h, ite_eq_left hm]
-    exact le_of_eq (by ring)
+    linarith only [hb]
 
-private theorem middle_low (hu : 1/2 ≤ u) (hd : d ≤ s) :
+/-- Below the cap switch there is no debt. The two relevant positive
+parts are bounded separately, with no interpolation between kernels. -/
+private theorem middle_low (hu : 1/2 ≤ u) (hd : B*d ≤ B-1-V) (hdz : d ≤ z) :
     aKernel z u ≤ middle z d u := by
   have hm : mB 1 d ≤ (2*B-1-V) - B*d := by
     unfold mB
     rw [mul_one (2*B-1-V)]
-    apply max_le
-    · norm_num [B, V, s] at *
-      linarith only [hd]
-    · exact min_le_right _ _
-  have ht : tD 1 d = 2*s-d := by
+    exact max_le (by linarith only [hd]) (min_le_right _ _)
+  have hz : debt 1 (1+2*u) d = 0 := by
+    unfold debt
+    apply max_eq_left
+    norm_num [B,V] at hd ⊢
+    linarith
+  have h₀ := le_max_right (z-s) 0
+  have h₁ := le_max_left (z-s) 0
+  have ht : tD 1 d ≤ 2*max (z-s) 0 - 2*(z-s) + (2*z-d) := by
     unfold tD
-    rw [mul_one, max_eq_left (by linarith only [hd])]
-  have hm' : max (2*z-d-(2*s-d)) 0 = 2*max (z-s) 0 := by
-    rw [mul_max_of_nonneg _ _ (by norm_num : (0:ℝ) ≤ 2), mul_zero,
-      show 2*(z-s) = 2*z-d-(2*s-d) by ring]
+    apply max_le <;> linarith only [hdz,h₀,h₁]
+  have hb := le_max_left (2*s*1-d) d
+  change 2*s*1-d ≤ tD 1 d at hb
   unfold aKernel middle
-  rw [ht, hm', debt_small hu hd]
+  rw [hz]
   by_cases h : u ≤ z
   · rw [ite_eq_left h, ite_eq_left h]
-    linarith only [hm]
+    have hv : max (2*z-d-tD 1 d) 0 ≤
+        2*max (z-s) 0 - 2*(z-s) + (2*z-d) - tD 1 d := by
+      apply max_le <;> linarith only [ht,h₁]
+    linarith only [hm,hv]
   · rw [ite_eq_right h, ite_eq_right h]
-    linarith only [hm]
+    have hv : max (2*z-d-tD 1 d) 0 ≤ 2*max (z-s) 0 := by
+      apply max_le <;> linarith only [hb,h₀,h₁]
+    linarith only [hm,hv]
 
-/-- The penalty is a positive part of an affine function and vanishes at s. -/
-private theorem debt_mix (hu : 1/2 ≤ u) (hsd : s ≤ d) (hdz : d ≤ z) :
-    (z-s)*debt 1 (1+2*u) d ≤ (d-s)*debt 1 (1+2*u) z := by
-  have hs : B*(1+s)-(1+2*u)*(B-V) ≤ 0 := by
-    norm_num [B, V, s] at *
-    linarith only [hu]
-  have hd : 0 ≤ d-s := sub_nonneg.mpr hsd
-  have hz : 0 ≤ z-s := sub_nonneg.mpr (hsd.trans hdz)
-  unfold debt
-  rw [mul_max_of_nonneg _ _ hz, mul_zero]
-  apply max_le
-  · exact mul_nonneg hd (le_max_left _ _)
-  · have h := mul_le_mul_of_nonneg_left
-      (le_max_right (0:ℝ) (B*(1+z)-(1+2*u)*(B-V))) hd
-    have h' := mul_nonpos_of_nonneg_of_nonpos (sub_nonneg.mpr hdz) hs
-    linarith only [h, h']
-
-private theorem base_mix (hsd : s ≤ d) (hdz : d ≤ z) :
-    (z-d)*(B*(2*z-1)+V) + (d-s)*min (B*(2*z-1)+V) (B*z-1)
-    ≤ (z-s)*(B*(2*z-d) - mB 1 d + B - 1) := by
-  have hd : 0 ≤ d-s := sub_nonneg.mpr hsd
-  have hz : 0 ≤ z-s := sub_nonneg.mpr (hsd.trans hdz)
-  have hA : B*(2*z-1)+V ≤ B*(2*z-s)-1 := by
-    norm_num [B, V, s]
-    linarith
-  unfold mB
-  rw [mul_one, mul_one, mul_one]
-  rcases le_total B (min ((2*B-2)-(B-2)*d) ((2*B-1-V)-B*d)) with h | h
-  · rw [max_eq_right h]
-    have h₁ := mul_le_mul_of_nonneg_left (min_le_left (B*(2*z-1)+V) (B*z-1)) hd
-    have h₂ := mul_le_mul_of_nonneg_left
-      (min_le_right ((2*B-2)-(B-2)*d) ((2*B-1-V)-B*d)) hz
-    linarith only [h₁,h₂]
-  · rw [max_eq_left h]
-    have h₁ := mul_le_mul_of_nonneg_left (min_le_right (B*(2*z-1)+V) (B*z-1)) hd
-    have h₂ := mul_le_mul_of_nonneg_left hA (sub_nonneg.mpr hdz)
-    linarith only [h₁,h₂]
-
-private theorem middle_high (hu : 1/2 ≤ u) (hsd : s ≤ d) (hdz : d ≤ z) :
-    (z-d)*aKernel z u + (d-s)*cKernel z u ≤ (z-s)*middle z d u := by
-  have ht : tD 1 d = d := max_eq_right (by linarith only [hsd])
-  have hmix := base_mix hsd hdz
-  unfold aKernel cKernel middle
-  rw [ht, max_eq_left (by linarith only [hdz,hsd] : 0 ≤ z-s),
-    max_eq_left (by linarith only [hdz] : 0 ≤ 2*z-d-d)]
+private theorem middle_high (hd : B-1-V ≤ B*d) (hdz : d ≤ z) :
+    cKernel z u ≤ middle z d u := by
+  have hs : s ≤ d := by norm_num [s,B,V] at hd ⊢; linarith
+  have ht : tD 1 d = d := max_eq_right (by linarith only [hs])
+  have hm : mB 1 d = B := by
+    unfold mB
+    rw [mul_one, max_eq_left (le_trans (min_le_right _ _) (by linarith only [hd]))]
+  have hp := mul_nonneg (show 0 ≤ B-2 by norm_num [B]) (sub_nonneg.mpr hdz)
+  unfold cKernel middle
+  rw [ht,hm,max_eq_left (by linarith only [hdz] : 0 ≤ 2*z-d-d)]
   by_cases h : u ≤ z
-  · rw [ite_eq_left h, ite_eq_left h, ite_eq_left h]
-    linarith only [hmix, debt_mix hu hsd hdz]
-  · rw [ite_eq_right h, ite_eq_right h, ite_eq_right h]
-    have hh := mul_nonneg (sub_nonneg.mpr hsd)
-      (show 0 ≤ debt 1 (1+2*u) z from le_max_left _ _)
-    linarith only [hmix,hh]
+  · rw [ite_eq_left h, ite_eq_left h]
+    linarith only [hp,hdz,debt_mono (1+2*u) hdz]
+  · rw [ite_eq_right h, ite_eq_right h]
+    linarith only [hp,show 0 ≤ debt 1 (1+2*u) z from le_max_left _ _]
 
 namespace Law
 
@@ -192,13 +148,13 @@ theorem old_score (hd : 0 ≤ d) (hd1 : d ≤ 1) (hdc : d ≤ c)
     have hA := ha hz hz1
     rw [← l.avg_aKernel] at hA
     refine le_trans ?_ (l.avg_mono (f := middle ((c+d)/2) d)
-      fun _ _ _ => middle_le hd hd1 hdc hm hz)
-    rcases le_or_gt d s with h | h
-    · exact hA.trans (l.avg_mono fun _ hu _ => middle_low hu h)
-    · have hC := hc (h.le.trans hdz) hz1
+      fun _ _ _ => middle_le hd hm)
+    rcases le_total (B*d) (B-1-V) with h | h
+    · exact hA.trans (l.avg_mono fun _ hu _ => middle_low hu h hdz)
+    · have hs : s ≤ d := by norm_num [s,B,V] at h ⊢; linarith
+      have hC := hc (hs.trans hdz) hz1
       rw [← l.avg_cKernel] at hC
-      exact l.avg_mix (sub_nonneg.mpr hdz) (sub_nonneg.mpr h.le)
-        (sub_pos.mpr (h.trans_le hdz)) hA hC (fun _ hu _ => middle_high hu h.le hdz)
+      exact hC.trans (l.avg_mono fun _ _ _ => middle_high h hdz)
   · rw [← l.avg_cKernel] at h1
     exact h1.trans (l.avg_mono fun _ _ hu => far_old hu hd hd1 (lt_of_not_ge hm))
 
@@ -283,12 +239,6 @@ private theorem scale_mB (hH : 0 < H) (d : ℝ) : mB H (H*d) = H*mB 1 d := by
   rw [mul_max_of_nonneg _ _ hH.le, mul_min_of_nonneg _ _ hH.le]
   ring_nf
 
-private theorem scale_pD (hH : 0 < H) (d : ℝ) : pD H (H*d) = H*pD 1 d := by
-  unfold pD
-  rw [mul_min_of_nonneg _ _ hH.le, mul_max_of_nonneg _ _ hH.le,
-    mul_min_of_nonneg _ _ hH.le]
-  ring_nf
-
 private theorem scale_tD (hH : 0 < H) (d : ℝ) : tD H (H*d) = H*tD 1 d := by
   unfold tD
   rw [mul_max_of_nonneg _ _ hH.le]
@@ -297,7 +247,7 @@ private theorem scale_tD (hH : 0 < H) (d : ℝ) : tD H (H*d) = H*tD 1 d := by
 private theorem scale_W (hH : 0 < H) (d c : ℝ) : W H (H*d) (H*c) = H*W 1 d c := by
   have hb : bB H (H*d) = H*bB 1 d := by
     unfold bB
-    rw [scale_mB hH, scale_pD hH]
+    rw [scale_mB hH]
     ring
   unfold W
   rw [scale_mB hH, scale_tD hH, hb, mul_add, mul_sub,
@@ -315,7 +265,7 @@ theorem scale_oldScore (hH : 0 < H) (R d c : ℝ) :
     rw [mul_max_of_nonneg _ _ hH.le]
     ring_nf
   unfold oldScore
-  rw [scale_W hH, scale_pD hH, scale_tD hH, hx]
+  rw [scale_W hH, scale_tD hH, hx]
   by_cases h : mark 1 R d c
   · rw [ite_eq_left h, ite_eq_left (hm.mpr h)]
     ring

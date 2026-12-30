@@ -2,46 +2,10 @@ module
 
 public import OnlineTRP.Initial
 
-/-! Extend a curve with a piece of constant first-moment slope. -/
+/-! Join cumulative moments, and specialize to a constant first-moment slope. -/
 @[expose] public section
 noncomputable section
 namespace OnlineTRP.Certificate
-
-private theorem affine_le {x y z u v : ℝ} (xy : x < y) (xz : x ≤ z) (zy : z ≤ y)
-    (h : u*x + v ≤ 0) (k : u*y + v ≤ 0) : u*z + v ≤ 0 := by
-  apply nonpos_of_mul_nonpos_right _ (sub_pos.mpr xy)
-  linarith only [mul_nonpos_of_nonneg_of_nonpos (sub_nonneg.mpr zy) h,
-    mul_nonpos_of_nonneg_of_nonpos (sub_nonneg.mpr xz) k]
-
-private theorem T_eq {z : ℝ} (hz : cut ≤ z) : T z = B*z-1 := by
-  apply min_eq_right
-  unfold cut at hz
-  unfold B V
-  linarith
-
-private theorem interpolate {x y z p m : ℝ} (hx : cut ≤ x) (hy : y ≤ 1)
-    (xy : x < y) (xz : x ≤ z) (zy : z ≤ y)
-    (h : J₀ x ≤ T x - m) (k : J₀ y ≤ B*y-1 - (m+p*(y-x))) :
-    J₀ z ≤ T z - (m+p*(z-x)) := by
-  rw [T_eq hx] at h
-  rw [T_eq (hx.trans xz)]
-  unfold J₀
-  split
-  next hw =>
-    have hs := X_le (zy.trans hy)
-    have h₁ := (D_le (xy.le.trans hy) hw hs).trans h
-    have h₂ := (D_le hy hw hs).trans k
-    unfold D at h₁ h₂ ⊢
-    have aux := affine_le (u := B*F₀ (X z)-B+p)
-      (v := V*F₀ (X z)-(B-V)*L₀ (X z)+1+m-p*x) xy xz zy
-      (by linarith only [h₁]) (by linarith only [h₂])
-    linarith only [aux]
-  next =>
-    have h₁ := (J_nonneg (xy.le.trans hy)).trans h
-    have h₂ := (J_nonneg hy).trans k
-    have aux := affine_le (u := -B+p) (v := 1+m-p*x) xy xz zy
-      (by linarith only [h₁]) (by linarith only [h₂])
-    linarith only [aux]
 
 private theorem log_step {x y p t : ℝ} (ht : 0 < t) (hp : 0 < p)
     (hx : t ≤ x) (hxy : x < y) (f l : ℝ) :
@@ -73,27 +37,28 @@ private theorem right {F : ℝ → ℝ} {x z : ℝ} {g : ℝ → ℝ} (h : x ≤
   · exact ite_eq_right hl.not_ge
 
 set_option maxHeartbeats 800000 in
-theorem extend {x f g l m y f' g' l' m' p j u v : ℝ}
+/-- Add a pair of increments vanishing at the join. The old-score constraint
+uses only the upper bound on the first moment and monotonicity of the mass.
+The debt constraint is supplied on the whole new interval. -/
+theorem appendCurve {x f g l m y f' g' l' m' : ℝ}
     (hc : Good x f g l m) (hxy : x < y) (hy : y ≤ 1)
-    (hp : 0 < p) (hp' : p ≤ B)
-    (hj : J₀ y ≤ j) (hc' : m' + j ≤ B*y-1)
-    (hlog : u ≤ Real.log (y/x)) (hlog' : Real.log (y/x) ≤ v)
-    (hf : f' ≤ f + p/2*u) (hg : g + p/2*v ≤ g')
-    (hl : l' ≤ l + p*(y-x)) (hm : m+p*(y-x) ≤ m')
+    (u v : ℝ → ℝ) (hu : u x = 0) (hv : v x = 0)
+    (hs' : ValidSteps u v x y)
+    (cap : ∀ z, x ≤ z → z ≤ y → J₀ z + v z ≤ B*(z-x))
+    (hf : f' ≤ f + u y) (hg : g + u y ≤ g')
+    (hl : l' ≤ l + v y) (hm : m + v y ≤ m')
     (hq : q ≤ x ∨ y < q ∨ (y = q ∧ g' ≤ 721/1000 ∧ 871/1000 ≤ l')) :
     Good y f' g' l' m' := by
   obtain ⟨c⟩ := hc
   have hx := c.range.1
   have hs := le_trans (show s ≤ cut by norm_num [s,cut]) hx
   have hhalf : 1/2 < x := lt_of_lt_of_le (by norm_num [s]) hs
-  have x0 : 0 < x := lt_trans (by norm_num) hhalf
-  let F := splice c.F x (fun z => p/2*Real.log (z/x))
-  let L := splice c.L x (fun z => p*(z-x))
+  let F := splice c.F x u
+  let L := splice c.L x v
   have keep (z : ℝ) (hz : z ≤ x) : F z = c.F z ∧ L z = c.L z :=
     ⟨left hz,left hz⟩
   have grow (z : ℝ) (hz : x ≤ z) :
-      F z = c.F x + p/2*Real.log (z/x) ∧ L z = c.L x+p*(z-x) :=
-    ⟨right hz (by simp [div_self x0.ne']),right hz (by simp)⟩
+      F z = c.F x + u z ∧ L z = c.L x + v z := ⟨right hz hu,right hz hv⟩
   have step : ValidSteps F L (1/2) y := by
     apply ValidSteps.glue (b := x)
     · intro a b ha hab hb
@@ -101,19 +66,17 @@ theorem extend {x f g l m y f' g' l' m' p j u v : ℝ}
       obtain ⟨fb,lb⟩ := keep b hb
       rw [fa,la,fb,lb]
       exact c.steps a b ha hab hb
-    · intro a b ha hab _
+    · intro a b ha hab hb
       obtain ⟨fa,la⟩ := grow a ha
       obtain ⟨fb,lb⟩ := grow b (ha.trans hab.le)
       rw [fa,la,fb,lb]
-      exact log_step x0 hp ha hab _ _
+      simpa only [Step, add_lt_add_iff_left, add_sub_add_left_eq_sub] using hs' a b ha hab hb
   have bounds : f' ≤ F y ∧ F y ≤ g' ∧ l' ≤ L y ∧ L y ≤ m' := by
     obtain ⟨fy,ly⟩ := grow y hxy.le
     rw [fy,ly]
     obtain ⟨f₁,f₂,l₁,l₂⟩ := c.bounds
-    have hp2 : 0 ≤ p/2 := by linarith
-    exact ⟨hf.trans (add_le_add f₁ (mul_le_mul_of_nonneg_left hlog hp2)),
-      (add_le_add f₂ (mul_le_mul_of_nonneg_left hlog' hp2)).trans hg,
-      hl.trans (by linarith),by linarith⟩
+    exact ⟨hf.trans (add_le_add f₁ le_rfl), (add_le_add f₂ le_rfl).trans hg,
+      hl.trans (add_le_add l₁ le_rfl), (add_le_add l₂ le_rfl).trans hm⟩
   refine ⟨⟨F,L,⟨hx.trans hxy.le,hy⟩,?_,?_,step,?_,?_,?_,bounds⟩⟩
   · intro z hz hz'
     rw [(keep z (hz'.trans hx)).1,(keep z (hz'.trans hx)).2]
@@ -131,9 +94,8 @@ theorem extend {x f g l m y f' g' l' m' p j u v : ℝ}
     unfold A₀ at hA ⊢
     rw [max_eq_left (sub_nonneg.mpr hs)] at hA
     rw [max_eq_left (sub_nonneg.mpr (hs.trans h.le)),(grow z h.le).2]
-    linarith only [hA,
-      mul_nonneg (show 0 ≤ 2*B-2-p by linarith only [hp', show 2 ≤ B by norm_num [B]])
-        (sub_nonneg.mpr h.le),
+    linarith only [hA, cap z h.le hz', J_nonneg (hz'.trans hy),
+      mul_nonneg (show 0 ≤ B-2 by norm_num [B]) (sub_nonneg.mpr h.le),
       mul_nonneg (sub_nonneg.mpr (hs.trans h.le)) (sub_nonneg.mpr hF.le),
       mul_nonneg (sub_nonneg.mpr h.le) hxF.le]
   · intro z hz hz'
@@ -141,15 +103,33 @@ theorem extend {x f g l m y f' g' l' m' p j u v : ℝ}
     · rw [(keep z h).2]
       exact c.late z hz h
     rw [(grow z h.le).2]
-    apply interpolate hx hy hxy h.le hz' (c.late x hs le_rfl)
-    have hL := bounds.2.2.2
-    rw [(grow y hxy.le).2] at hL
-    linarith only [hL, hj, hc']
+    linarith only [c.late x hs le_rfl, J_nonneg (hxy.le.trans hy), cap z h.le hz']
   · intro hqy
     rcases hq with h|h|⟨rfl,hg',hl'⟩
     · rw [(keep q h).1,(keep q h).2]
       exact c.fresh h
     · exact (h.not_ge hqy).elim
     · exact ⟨bounds.2.1.trans hg',hl'.trans bounds.2.2.1⟩
+
+set_option maxHeartbeats 800000 in
+theorem extend {x f g l m y f' g' l' m' u v : ℝ}
+    (hc : Good x f g l m) (hxy : x < y) (hy : y ≤ z₀)
+    (hlog : u ≤ Real.log (y/x)) (hlog' : Real.log (y/x) ≤ v)
+    (hf : f' ≤ f + B/2*u) (hg : g + B/2*v ≤ g')
+    (hl : l' ≤ l + B*(y-x)) (hm : m+B*(y-x) ≤ m')
+    (hq : q ≤ x ∨ y < q ∨ (y = q ∧ g' ≤ 721/1000 ∧ 871/1000 ≤ l')) :
+    Good y f' g' l' m' := by
+  have hx : cut ≤ x := hc.elim fun c => c.range.1
+  have x0 := lt_of_lt_of_le (show 0 < cut by norm_num [cut]) hx
+  have hp2 := half_pos Bpos
+  refine appendCurve hc hxy (hy.trans (by norm_num [z₀]))
+    (fun z => B/2*Real.log (z/x)) (fun z => B*(z-x))
+    (by simp [div_self x0.ne']) (by simp) ?_ ?_
+    (hf.trans (add_le_add le_rfl (mul_le_mul_of_nonneg_left hlog hp2.le)))
+    ((add_le_add le_rfl (mul_le_mul_of_nonneg_left hlog' hp2.le)).trans hg) hl hm hq
+  · intro a b ha hab _
+    simpa only [zero_add] using log_step x0 Bpos ha hab 0 0
+  · intro z _ hz
+    rw [J_zero (hz.trans hy),zero_add]
 
 end OnlineTRP.Certificate

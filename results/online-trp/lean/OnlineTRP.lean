@@ -87,10 +87,10 @@ theorem online_competitive {X : Type*} [PseudoMetricSpace X]
       (∀ i ∈ jobs, I.Witnessed n i ((I.run n).P.srv i) ((I.run n).P.time i)) ∧
       ∀ Q : Route J k, Q.Valid jobs I.τ I.δ →
         (∑ i ∈ jobs, w i * (I.run n).P.time i) ≤
-          (3376866 / 1000000 : ℝ) * (∑ i ∈ jobs, w i * Q.time i) ∧
+          (33768656 / 10000000 : ℝ) * (∑ i ∈ jobs, w i * Q.time i) ∧
         ∀ V : J → Set ℝ, I.Covers n V →
           (∑ i ∈ jobs, w i * I.firstService V i) ≤
-            (3376866 / 1000000 : ℝ) * (∑ i ∈ jobs, w i * Q.time i) := by
+            (33768656 / 10000000 : ℝ) * (∑ i ∈ jobs, w i * Q.time i) := by
   let I := Instance.ofMetric o pos jobs w a hk hw ha
   obtain ⟨n,hd,hv,hc⟩ := metric_competitive o pos jobs w a hk hw ha
   refine ⟨I.causal,I.executable,n,hd,hv,?_,?_⟩
