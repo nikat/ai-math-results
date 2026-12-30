@@ -1,0 +1,60 @@
+{
+  "title": "Sharp periodicity in the vector subtraction games T(2, 4m+1)",
+  "label": "Grundy2",
+  "date": "2026-12-30",
+  "authors": [
+    {
+      "name": "Nikita Miropolskiy",
+      "orcid": "0009-0002-7493-5514"
+    }
+  ],
+  "summary": "For every m ≥ 1 and D ≥ 0 we determine the exact lower threshold on x for the diagonal period of the Sprague–Grundy function of T(2, 4m+1) throughout 0 ≤ y−x ≤ D. For positive D, increasing D by r−p increases the threshold by p. In the band of Chakrawar’s Conjecture 3 the threshold is p. The slanted period has sharp margin 2. Two boundary tests, a contraction argument and 21 finite tables give a self-contained Lean proof.",
+  "manuscript": {
+    "pdf": "main.pdf",
+    "tex": "main.tex",
+    "pages": 9
+  },
+  "supplements": [],
+  "lean": {
+    "imports": [
+      "GrundyPeriodicity",
+      "GrundyInsertion"
+    ],
+    "main_theorem": "Grundy.diagonal_thresholds",
+    "declarations": [
+      "Grundy.IsSG",
+      "Grundy.sg_isSG",
+      "Grundy.sg_unique",
+      "Grundy.periodicity_nat",
+      "Grundy.thresholds",
+      "Grundy.diagonalStart",
+      "Grundy.diagonalStart_period",
+      "Grundy.sharpness_nat",
+      "Grundy.conjecture3_a2",
+      "Grundy.two_edges",
+      "Grundy.first_band",
+      "Grundy.first_failure",
+      "Grundy.band_steps",
+      "Grundy.diagonal_spec",
+      "Grundy.contraction_of_base",
+      "Grundy.contraction",
+      "Grundy.insertion",
+      "Grundy.gap_six_all",
+      "Grundy.all_windows",
+      "Grundy.all_witnesses",
+      "Grundy.Cert.finite_windows",
+      "Grundy.Cert.finite_sharp",
+      "Grundy.Cert.checked",
+      "Grundy.gap_six_base"
+    ]
+  },
+  "formalization": "full",
+  "proof_commit": {
+    "repository": "https://github.com/nikat/ai-math-results",
+    "sha": "ccf59c616e0badcb378679b03f4c12f414764440"
+  },
+  "archives": [],
+  "ai_contribution": "OpenAI ChatGPT and Codex did most of the research work, including the threshold formula, the proof, the Lean formalization, the finite certificates and the manuscript. Nikita Miropolskiy selected the family, checked initial instances and directed the work.",
+  "contributions": "research-summary.md",
+  "license": "CC-BY-4.0"
+}

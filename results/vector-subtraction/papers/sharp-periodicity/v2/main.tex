@@ -1,0 +1,628 @@
+\documentclass[12pt,a4paper]{article}
+% Avoid path- and time-dependent PDF metadata when rebuilding with pdfLaTeX.
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\ifdefined\pdfinfoomitdate\pdfinfoomitdate=1\fi
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[margin=26mm,top=24mm,bottom=25mm,headheight=14pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,xcolor}
+\usepackage{hyperref}
+\definecolor{ink}{rgb}{0.08,0.22,0.34}
+\definecolor{teal}{rgb}{0.02,0.39,0.40}
+\hypersetup{colorlinks=true,linkcolor=teal,citecolor=teal,urlcolor=teal,
+pdftitle={Sharp periodicity in the vector subtraction games T(2, 4m+1)},
+pdfauthor={Nikita Miropolskiy}}
+\newtheorem{thm}{Theorem}
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{prop}[thm]{Proposition}
+\newtheorem{cor}[thm]{Corollary}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\DeclareMathOperator{\mex}{mex}
+\newcommand{\code}[1]{{\small\ttfamily #1}}
+\newcommand{\sA}{\mathsf A}
+\newcommand{\sB}{\mathsf B}
+\newcommand{\tight}{\setlength{\abovedisplayskip}{7pt}\setlength{\belowdisplayskip}{7pt}}
+\pagestyle{myheadings}
+\markboth{}{\small\normalfont\textsc{Nikita Miropolskiy}\hfill Sharp periodicity in \(T(2,4m+1)\)\qquad}
+\setlength{\parskip}{3pt}
+\setlength{\parindent}{1.3em}
+\setlength{\emergencystretch}{1.5em}
+\raggedbottom
+\begin{document}
+\tight
+\thispagestyle{plain}
+\begin{center}
+{\color{ink}\LARGE\bfseries Sharp periodicity in the vector subtraction\\[4pt]
+games \(T(2,4m+1)\)\par}
+\vspace{11pt}
+{\large \href{https://orcid.org/0009-0002-7493-5514}{Nikita Miropolskiy}}\\[4pt]
+30 December 2026 \quad\textperiodcentered\quad Second edition
+\end{center}
+\begin{abstract}
+We determine exactly where the diagonal period of the Sprague--Grundy
+function of \(T(2,4m+1)\) starts in every band \(0\le y-x\le D\).
+The threshold is a staircase with an explicit translation law.
+Together with a sharp period off the diagonal, this proves the
+\(a=2\) case of Chakrawar's Conjecture~3. Two boundary tests suffice
+for each game. Shortening a gap between four marks transfers the tests
+between games. Lean verifies the proof, including all finite checks.
+\end{abstract}
+
+\section{The threshold for every width}
+Write \(\N=\{0,1,\ldots\}\). From \(P=(x,y)\in\N^2\) subtract
+\(u=(2,b)\), \(v=(b,2)\) or \(u+v\), staying in \(\N^2\).
+The least nonnegative integer missing from the legal option values
+(their \(\mex\)) defines \(G(P)\) uniquely by induction on \(x+y\).
+There are at most three options, so \(G(P)\le3\).
+
+For \(m\ge1\) put \(L=2m+1,\ b=4m+1=2L-1,\ h=b+2,\ s=b-2\). Set
+\[
+\begin{aligned}
+ w&=2L u+2v=(p,r), & p&=4b+2, & r&=b(b+1)+4,\\
+ Q&=(q,q), & q&=p+r=(2L+2)h, & W&=r-p=(b-1)s.
+\end{aligned}
+\]
+Define \(\tau(0)=0\). For \(D>0\) take the unique \(k\ge0\) such that
+\(ks<D\le(k+1)s\). Write \(k=n(b-1)+a\), with \(1\le a\le b-1\)
+if \(k>0\), and \(n=a=0\) if \(k=0\). Put
+\begin{equation}\label{formula}
+ \tau(D)=np+2a+h\,c(a),\qquad
+ c(a)=\begin{cases}
+ 0 & a=0,\\
+ 1 & 1\le a<L-1,\\
+ 2 & L-1\le a\le b-1 .
+ \end{cases}
+\end{equation}
+
+Write \(\sA(P)\) for the equality \(G(P+w)=G(P)\) and \(\sB(P)\)
+for \(G(P+Q)=G(P)\).
+\begin{thm}\label{main}
+For every integer \(m\ge1\) and \(E,D,X_0\in\N\),
+\begin{align}
+ \big[\sA(P)\text{ throughout }y-x\ge E\big]
+    &\iff E\ge2,\tag{A}\label{a}\\
+ \big[\sB(P)\text{ throughout }x\ge X_0,\ 0\le y-x\le D\big]
+    &\iff X_0\ge\tau(D).\tag{B}\label{b}
+\end{align}
+\end{thm}
+For \(D>0\) the formula gives \(\tau(D+W)=\tau(D)+p\).
+In particular \(\tau(W+1)=p\), one period earlier than the conjectured
+\(p+q\). Sharpness concerns these shifts.
+The shortest possible shifts remain a separate question.
+
+\newpage
+\section{Two boundary tests}\label{square}
+\paragraph{Context.}
+Larsson, Saha and Yokoo~\cite{LSY} studied outcome patterns
+in vector subtraction games. Here the shifts preserve all four values.
+In Chakrawar's Conjecture~3~\cite{C}, \(a=2\) forces
+\(4m<b<4m+2\). His vector \(2(b-ma)u+av\) becomes \(w\) and
+his margin \(a((2m+1)a-b)\) becomes 2. Here both periods follow
+directly from the game.
+
+\paragraph{Move coordinates.}
+Represent a point by a record \((X,Y;i,j)\) with
+\begin{equation}\label{loc}
+ P=(X,Y)+iu+jv=(X+2i+bj,Y+bi+2j),\quad 0\le X,Y<b,\quad i,j\in\Z .
+\end{equation}
+Indeed, divide \(y-x=sk+t\) and \(x-2k=hj+z\) with
+\(0\le t<s,\ 0\le z<h\). First try \((z,z+t;j+k,j)\).
+If \(z+t\ge b\), subtract \(u\) from the offset and increase \(i\)
+by one. Since then \(3\le z\le b+1\), both offsets are in range.
+The representation need not be unique. Always
+\[
+             d=y-x=Y-X+s(i-j),\qquad x=X+hj+2(i-j).
+\]
+
+A record has value \(F_L(X,Y;i,j)=G(P)\) if legal, meaning \(P\in\N^2\),
+and value 4 otherwise. Suppress the offsets when they stay fixed.
+At legal records
+\[
+ F_L(i,j)=\mex\{F_L(i-1,j),F_L(i,j-1),F_L(i-1,j-1)\}.
+\]
+The marker 4 cannot affect this mex. Put \(T=2L+2\).
+The slanted and diagonal comparisons \(\sA,\sB\) read
+\[
+ \sA(i,j)\colon F_L(i,j)=F_L(i+2L,j+2),\quad
+ \sB(i,j)\colon F_L(i,j)=F_L(i+T,j+T).
+\]
+Use the closed square \(-10\le i,j\le6L\). Its lower edges are illegal
+since \(b-1+12L-10b<0\).
+
+\begin{lem}[Two boundary tests]\label{edges}
+For every offset pair perform the following tests in the square.
+\begin{enumerate}
+\item Check \(\sA\) on legal records with \(d\ge2,\ i\le4L\)
+and either \(j\le0\) or \(i-j\le2\).
+\item Check \(\sB\) for \(0\le j\le4,\ 0\le i-j<R(j)\), where
+\[
+                    R(0)=2,\qquad R(1)=L,\qquad R(j)=2L\quad(j\ge2).
+\]
+\end{enumerate}
+Then \(\sA\) holds on every legal record with \(d\ge2\), and
+\(\sB\) holds whenever \(j\ge0,\ 0\le i-j<R(j)\).
+\end{lem}
+
+The tests include the target records in the square.
+Indeed \(d\ge2\) implies \(j\le i\) since \(Y-X\le b-1\).
+In the diagonal test \(i\le2L+3\), so \(i+T\le4L+5\le6L\).
+Symmetry under exchanging the two coordinates follows from the
+recurrence by induction. In particular we can orient \(\sB\) with
+the larger index first, exchanging the offsets as well.
+
+\newpage
+\section{The diagonal comparison goes first}\label{inductionEdges}
+The shifts \(w\) and \(Q\) commute. If three arrows in the diagram preserve the value, so does the fourth.
+\[
+\begin{array}{ccc}
+ U & \xrightarrow{\qquad\sA\qquad} & U+w\\[-2pt]
+ \sB\downarrow \phantom{\sB}&&\phantom{\sB}\downarrow\sB\\[-2pt]
+ U+Q & \xrightarrow{\qquad\sA\qquad} & U+w+Q
+\end{array}
+\]
+The diagonal step needs the right side at a predecessor. The slanted
+step needs the bottom side at the current point.
+\begin{proof}[Proof of Lemma~\ref{edges}]
+Induct on the sum of the two indices at the translated record.
+The ranks are \(i+j+T\) for \(\sA\) and \(i+j+2T\) for \(\sB\).
+Legal records have \(i+j\ge-1\) by \eqref{loc}. At each rank prove
+\(\sB\) first, including the extra case \(i-j=2L,\ j\ge5\).
+
+\emph{Diagonal comparison.}
+The second test handles \(j\le4\). Otherwise all predecessors
+have minimum index at least four and absolute index difference at
+most \(2L+1\). Orient each with the larger index first. For a difference
+less than \(2L\), use \(\sB\) at smaller rank. For a predecessor \(S\)
+of difference \(2L\) or \(2L+1\), put \(U=S-w\).
+Its indices are at least two and differ by two or three, so
+\(d(U)\ge2s-(b-1)=b-3\ge2\). At smaller ranks we have
+\[
+                  G(S)=G(U)=G(U+Q)=G(S+Q)
+\]
+by \(\sA,\sB,\sA\). All three option values thus match.
+Taking mex proves \(\sB\).
+
+\emph{Slanted comparison at the wall.}
+If \(x<h\), it suffices to take \(y\le3Lb\). For fixed \(x\),
+the value is constant when \(2y\ge bx\). Every subtraction preserves
+this inequality, so legality of a move depends only on its first
+coordinate. Induct on \(x\). At \(y=3Lb\) both points in \(\sA\)
+satisfy the inequality, since \(x\le2L,\ x+p\le10L,\ r=2Lb+4\).
+
+After capping \(y\) at \(3Lb\), we still have \(d\ge2\).
+Take a representation \eqref{loc}. Now \(i\ge j\) and \(x<h\) give
+\(j\le0\). Inverting \eqref{loc} gives
+\[
+ i=\frac{b(y-Y)-2(x-X)}{b^2-4}
+ \le 3L+\frac{12L+2b-2}{b^2-4}\le3L+3\le4L.
+\]
+The edge inequality excludes indices below \(-10\). The first test applies.
+
+\emph{Remaining slanted comparisons.}
+Let \(x\ge h\). If \(i-j\ge3\), each predecessor is legal and its
+index difference is at least two, so \(d\ge b-3\ge2\).
+Use \(\sA\) at smaller ranks and take mex. If \(0\le i-j\le2\),
+the first test handles \(i\le4L\).
+Otherwise put \(U=P-Q\). Its indices are at least \(2L-3\ge3\),
+and \(d(U)=d(P)\). Thus
+\[
+                  G(P)=G(U)=G(U+w)=G(P+w).
+\]
+The first two equalities use \(\sB,\sA\) at smaller ranks.
+For the last one, \(U+w\) has minimum index at least \(2L-1\ge5\)
+and index difference at most \(2L\). Its diagonal comparison was
+proved at this very rank.
+\end{proof}
+
+\newpage
+\section{Why the threshold is a staircase}\label{bands}
+\begin{proof}[Proof of Theorem~\ref{main}]
+Sections~\ref{gaps}--\ref{finite} establish the tests and all failure
+values used below. Lemma~\ref{edges} gives \eqref{a} for \(E\ge2\).
+For sharpness put \(z=Lh+b-1\). Two boundary examples are
+\begin{equation}\label{fail}
+\begin{aligned}
+ G(z,z+1)&=1, & G((z,z+1)+w)&=3,\\
+ G(p-1,r)&=2, & G((p-1,r)+Q)&=3.
+\end{aligned}
+\end{equation}
+The first pair excludes \(E\le1\).
+
+\emph{First period.}
+Take \(0\le a\le b-1\) and \(0\le d\le(a+1)s\).
+Choose \eqref{loc} with \(0\le i-j\le a+1\).
+Indeed any representation gives \(-1\le i-j\le a+2\).
+At the upper exception \(X-Y\ge s\), replace the record by
+\((X-s,Y+s;i-1,j+1)\). At the lower exception \(Y-X\ge s\),
+make the reverse change. The offsets stay in range.
+
+Write \(t=2a+h\,c(a)\). If \(x\ge t\), then \(j\ge c(a)\), since
+\[
+           x=X+hj+2(i-j)\le h(j+1)+2a-1 .
+\]
+Thus \(i-j\le a+1<R(j)\) and Lemma~\ref{edges} gives \(\sB\).
+For \(a>0\), a failure of \(\sB\) occurs at
+\begin{equation}\label{stepfail}
+           (b-1,2;\ a+c(a),c(a)-1).
+\end{equation}
+Its first coordinate is \(t-1\) and its difference is \(as+1\).
+This proves the exact threshold throughout \(as<D\le(a+1)s\).
+For \(a=0\) the threshold zero covers \(D=0\) as well.
+
+\emph{Further periods.}
+Increase \(k\ge1\) by \(b-1\), adding \(W\) to the difference cap
+and \(p\) to the claimed threshold. Differences through \(W+1\)
+are covered by the first period at \(x\ge p\).
+For larger differences subtract \(w\). The new point has difference
+at least two and its first coordinate meets the preceding threshold.
+By \(\sA\), this subtraction preserves the value both there and at
+its diagonal translate. Conversely, adding \(w\) to both points of
+the preceding failure preserves their distinct values. The failure
+therefore occurs at the next threshold minus one and difference
+\((k+b-1)s+1\). Induction gives \eqref{formula} for every width.
+\end{proof}
+
+For \(b=5\) we have \(w=(22,34)\) and \(q=56\).
+The first step is at \(D=4\). Adding \(W=12\) to this cap raises
+the threshold from 9 to 31.
+
+\begin{center}
+\setlength{\unitlength}{1pt}
+\begin{picture}(375,135)
+\small
+\put(20,16){\vector(1,0){332}}\put(20,16){\vector(0,1){111}}
+\put(365,16){\makebox(0,0){\(D\)}}
+\put(1,128){\makebox(0,0){\(\tau(D)\)}}
+\put(20,4){\makebox(0,0){0}}
+\put(88,4){\makebox(0,0){4}}\put(139,4){\makebox(0,0){7}}
+\put(190,4){\makebox(0,0){10}}\put(241,4){\makebox(0,0){13}}
+\put(292,4){\makebox(0,0){16}}
+{\color{black!28}\linethickness{0.5pt}
+\put(88,16){\line(0,1){27}}\put(139,16){\line(0,1){54}}
+\put(190,16){\line(0,1){60}}\put(241,16){\line(0,1){66}}
+\put(292,16){\line(0,1){93}}}
+{\color{teal}\linethickness{1.3pt}
+\put(20,16){\line(1,0){51}}\multiput(20,16)(17,0){4}{\circle*{4}}
+\put(88,43){\line(1,0){34}}\multiput(88,43)(17,0){3}{\circle*{4}}
+\put(139,70){\line(1,0){34}}\multiput(139,70)(17,0){3}{\circle*{4}}
+\put(190,76){\line(1,0){34}}\multiput(190,76)(17,0){3}{\circle*{4}}
+\put(241,82){\line(1,0){34}}\multiput(241,82)(17,0){3}{\circle*{4}}
+\put(292,109){\line(1,0){34}}\multiput(292,109)(17,0){3}{\circle*{4}}
+\put(46,28){\makebox(0,0){0}}\put(105,55){\makebox(0,0){9}}
+\put(156,82){\makebox(0,0){18}}\put(207,88){\makebox(0,0){20}}
+\put(258,94){\makebox(0,0){22}}\put(309,121){\makebox(0,0){31}}}
+\end{picture}
+\end{center}
+
+\newpage
+\section{Four marks and five gaps}\label{gaps}
+For \(L\ge41\) and a record \(S=(X,Y;i,j)\) in the square write
+\[
+ X=2(L-A)+e,\qquad Y=2(L-B)+f,\qquad e,f\in\{0,1\}.
+\]
+Then \(1\le A,B\le L\), with \(e=0\) if \(A=1\) and \(f=0\) if \(B=1\).
+For \(i\ge0\) write \(i=k_i L+\rho(i)\), where \(0\le k_i\le6\)
+and \(0\le\rho(i)<L\). Block 6 consists only of \(6L\). For \(i<0\) keep the signed index and put
+\(\rho(i)=0\). Treat \(j\) in the same way.
+
+Sort the four labelled marks \(A,B,\rho(i),\rho(j)\) with \(0,L\).
+The five gaps have total length \(L\), counting ties as zero.
+An integral interval \([c,c+g]\subseteq[0,L]\) is \emph{free} if it has
+no interior mark. For \(g>0\) it then lies in one gap.
+
+\paragraph{Changing one gap.}
+At a free \([c,c+g]\) with \(g\ge6\), \emph{insertion} adds two to \(L\)
+and every mark strictly to the right of \(c\). \emph{Contraction}
+subtracts two from the same quantities. Only the containing gap
+changes length. Keep labels, bits, blocks and signed negative indices.
+Insertion adds four to \(X\) if \(A\le c\) and zero otherwise. It adds
+\(2k_i\) to \(i\ge0\), plus two more if \(\rho(i)>c\).
+
+\begin{center}
+\setlength{\unitlength}{1pt}
+\begin{picture}(373,74)
+\put(0,52){\makebox(43,10)[l]{\(L=41\)}}
+\put(0,16){\makebox(43,10)[l]{\(L=43\)}}
+\put(56,56){\line(1,0){287}}
+\put(56,20){\line(1,0){301}}
+{\color{teal}\linethickness{2pt}
+\put(168,56){\line(1,0){91}}\put(168,20){\line(1,0){105}}}
+\multiput(56,56)(0,-36){2}{\circle*{4}}
+\multiput(105,56)(0,-36){2}{\circle*{4}}
+\multiput(168,56)(0,-36){2}{\circle*{5}}
+\multiput(259,56)(14,-36){2}{\circle*{5}}
+\multiput(308,56)(14,-36){2}{\circle*{4}}
+\multiput(343,56)(14,-36){2}{\circle*{4}}
+\small
+\put(56,66){\makebox(0,0){0}}\put(105,66){\makebox(0,0){7}}
+\put(168,66){\makebox(0,0){16}}\put(259,66){\makebox(0,0){29}}
+\put(308,66){\makebox(0,0){36}}\put(343,66){\makebox(0,0){41}}
+\put(56,9){\makebox(0,0){0}}\put(105,9){\makebox(0,0){7}}
+\put(168,9){\makebox(0,0){16}}\put(273,9){\makebox(0,0){31}}
+\put(322,9){\makebox(0,0){38}}\put(357,9){\makebox(0,0){43}}
+\put(218,38){\makebox(0,0){\color{teal}\(13\longleftrightarrow15\)}}
+\end{picture}
+
+{\small Every cut \(16\le c\le22\) gives this same pair of records.}
+\end{center}
+
+Insertion takes a free \([c,c+7]\) to a free \([c,c+9]\).
+Contracting the latter leaves right marks at least \(c+7\), so none
+crosses the cut or becomes 1. Left marks are at most \(c\le L-9\)
+on the larger board. Thus both records satisfy the offset and residue
+bounds. The operations are inverse even for cuts inside a longer gap.
+
+\paragraph{Distances and legality.}
+For marks \(t,t'\) and \(\lambda\in\Z\), the quantity \(\lambda L+t-t'\)
+is, up to sign, a sum of gaps with repetitions. At \(\lambda=0\) take
+the intervening gaps. For \(\lambda>0\) use \((\lambda-1)L+(L-t')+t\).
+For \(\lambda<0\) negate and exchange marks. In passing between free
+lengths seven and nine, a sum containing the changed gap keeps its
+sign and has magnitude at least seven on both boards. All other sums
+stay fixed.
+
+Two nonnegative indices give a legal point. Two negative ones give
+an illegal point. Suppose \(j=-n<0\) and \(i\ge0\). If \(i=0\) then \(x<0\).
+Otherwise \(y>0\) since \(b\ge81\) and \(n\le10\), and
+\[
+ x=2\big((k_i+1-n)L+\rho(i)-A\big)+n+e.
+\]
+The sign test \(x\ge0\) is unchanged since \(n+e\le11<14\).
+Exchanging the axes finishes the proof of legality preservation.
+
+\newpage
+\section{One induction for every cut}\label{induction}
+Write \(S_c\) for contraction at a specified cut \(c\).
+
+\begin{thm}[Contraction and insertion]\label{ins}
+For odd \(L\ge43\), every record \(S\) in the square and every free
+interval \([c,c+9]\) satisfy
+\[
+                         F_L(S)=F_{L-2}(S_c).
+\]
+Equivalently, at odd size \(K\ge41\), inserting two places into any
+free \([c,c+7]\) preserves the value. Both statements include the
+outside value 4.
+\end{thm}
+\begin{proof}
+The operations are inverse. Prove contraction for all cuts by strong
+induction on the rank of the larger record,
+\[
+                  L+(i+10)+(j+10)\in\N.
+\]
+A predecessor lowers the rank by one or two. Contraction lowers it by
+at least two since neither index increases. At \(L=43\), apply the
+\(41\to43\) comparison of Section~\ref{finite} to \(S_c\) and insert back.
+Illegal records have value 4 on both sides by Section~\ref{gaps}.
+
+\emph{A cut for the predecessors.}
+Suppose \(L\ge45\) and \(S\) is legal. A step could move a mark into
+\((c,c+9)\). Choose \(d\in\{0,\ldots,34\}\) so the offset marks
+avoid \((d,d+9)\) and the residues avoid \((d,d+10)\).
+The four marks exclude at most \(8+8+9+9=34\) of the 35 candidates.
+
+All predecessors belong to the square since the lower edges are
+illegal. Each has \([d,d+9]\) free, and contraction commutes with
+the step. A positive residue stays on the same side of the cut.
+At a positive block boundary, zero wraps to \(L-1\ge d+9\) in
+the preceding block. This contracts to \(L-3\), the last residue
+at size \(L-2\). The step \(0\to-1\) and negative indices are
+unchanged. Induction matches the three option values. Taking mex
+gives \(F_L(S)=F_{L-2}(S_d)\).
+
+\emph{The requested cut.}
+If \(|c-d|<2\), the two cuts have the same effect.
+Otherwise delete two places after each cut, moving the right cut
+two places left when the left deletion comes first. Both orders
+are possible. Distinct gaps keep their lengths when the other
+contracts. In a shared gap the two cuts span at least eleven places.
+The resulting record \(U\) is the same in both orders, since
+each mark loses two places per deletion to its left.
+Now \(L-2\ge43\), so induction at the two smaller records gives
+\[
+              F_{L-2}(S_d)=F_{L-4}(U)=F_{L-2}(S_c).\qedhere
+\]
+\end{proof}
+
+\begin{cor}\label{six}
+The lengths seven and nine are sharp at every stated size.
+\end{cor}
+\begin{proof}
+Let \(V_K(t)=(2K-2,2K-2;t,5K+t)\). At \(K=41\) the values
+of \(V_K(7)\) and \(V_{K+2}(9)\) are 3 and 2, respectively.
+Insertion at 9 preserves both formulas as \(K\) grows by two.
+Yet insertion at 1 in the free \([1,7]\) takes the first record
+to the second. Its inverse fails at length eight.
+\end{proof}
+
+\newpage
+\section{Moving both sides of a comparison}\label{periods}
+\begin{prop}\label{transport}
+For every odd \(L\ge3\) both tests in Lemma~\ref{edges} pass,
+\eqref{stepfail} fails the diagonal equality at every indicated step,
+and the four values in \eqref{fail} hold.
+\end{prop}
+\begin{proof}
+Section~\ref{finite} treats \(3,5,\ldots,41\). Suppose \(L\ge43\)
+and the assertions hold at size \(L-2\).
+
+\emph{Choosing a common cut.}
+In every test or failure \eqref{stepfail} either one residue
+is at most four or the two residues differ by at most two.
+For \(\sA\) the second index is nonpositive or the indices differ
+by at most two, in which case crossing a block boundary gives
+a residue of at most one. In the remaining comparisons \(0\le j\le4\).
+
+Let \(t\) be the larger residue. Take \(c\in\{6,\ldots,34\}\) with
+\[
+         A,B\notin(c,c+9),\qquad t\le c-2\ \text{or}\ t\ge c+11 .
+\]
+The exclusions cost at most \(8+8+12=28\) of 29 candidates.
+Each residue is therefore at most \(c-2\) or at least \(c+9\).
+Both can advance by two while keeping \([c,c+9]\) free.
+
+For \(\sA\), legality and \(i\ge j\) imply \(i\ge0\).
+For \(\sB\) and the failures both indices are nonnegative.
+Adding \(2L\) adds two blocks and contracts to adding \(2(L-2)\).
+An advance by two from a left residue ends at most at \(c\).
+A right residue \(z\) wraps exactly when \(z+2\ge L\),
+equivalently \((z-2)+2\ge L-2\), with identical remainder.
+A negative index advanced by two stays negative or reaches 0 or 1.
+Thus the same cut contracts the two records to a comparison
+with the correct smaller shift. Theorem~\ref{ins} preserves both values.
+
+\emph{The conditions persist.}
+Contraction preserves order by block and then residue. It fixes
+indices through four and respects block endpoints. Hence \(i\le4L\)
+and the tests against \(j,j+2,j+L,j+2L\) transfer whenever used.
+For \(j=0,1\), the radii are tested against 2 and \(L+1\).
+For \(\sA\), distinguish \(k=i-j\) equal to 0, equal to 1 or
+at least 2. In the last case \(d\ge b-3\ge2\) at both sizes.
+For \(k=0,1\) use
+\[
+                   d=2(kL+A-B)+f-e-3k .
+\]
+By Section~\ref{gaps} the quantity in parentheses stays fixed or
+keeps its sign with magnitude at least seven. Thus \(d\ge2\) persists.
+The failures have offsets \(b-1,2\) and either \(j=0,\ 2\le i<L\)
+or \(j=1,\ L+1\le i\le2L\). These conditions also transfer.
+
+Finally the two pairs in \eqref{fail} have records
+\[
+\begin{array}{ll}
+ (b-3,0;L+1,L) &\longrightarrow (b-3,0;3L+1,L+2),\\
+ (b-1,2;2L,1) &\longrightarrow (b-1,2;4L+2,2L+3).
+\end{array}
+\]
+All marks lie in \([0,3]\cup[L-1,L]\). Contraction at 3 gives
+the same formulas at size \(L-2\).
+\end{proof}
+
+\newpage
+\section{Finite certificates}\label{finite}
+\begin{prop}\label{base}
+For each odd \(L\) from 3 to 41 the two boundary tests pass,
+the comparisons in \eqref{stepfail} fail and the four values
+in \eqref{fail} hold. Insertion on every free \([c,c+7]\) preserves
+values from 41 to 43. The two records in Corollary~\ref{six} at
+\(K=41\) have values 3 and 2, respectively.
+\end{prop}
+\begin{proof}[Computer-assisted proof]
+For each odd \(L=3,5,\ldots,43\) construct a candidate table for
+the square of Section~\ref{square}. The following checks certify the
+tables and the required comparisons.
+
+\paragraph{Packing.}
+Set \(I=i+10,\ J=j+10\). For a fixed \(I\), store two natural numbers
+whose bits at position \(X+D'Y+(D')^2J\) encode the prescribed value.
+The pitch \(D'=b\) except that \(D'=85\) for \(L=41\), so that the
+last two boards align. Extra slots do not extend the offset domain.
+A separate mask \(M_I\) tests both physical coordinates for nonnegativity.
+\begin{center}
+\begin{tabular}{lccccc}
+\toprule
+Value & 0 & 1 & 2 & 3 & Outside\\
+\midrule
+First bit & 1 & 0 & 1 & 0 & 0\\
+Second bit & 0 & 1 & 1 & 0 & 0\\
+Legality & 1 & 1 & 1 & 1 & 0\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{Recurrence.}
+The previous row, the current row shifted left by \((D')^2\) bits and
+the previous row shifted likewise give the three options. Let \(H_a\)
+be the set of bit positions where some option equals \(a\), for \(a=0,1,2\).
+Neither 3 nor the outside marker passes any of these three tests. Set
+\[
+ U=M_I\cap H_0,\qquad V=U\cap H_1,\qquad Z=V\cap H_2 .
+\]
+The masks for values \(0,1,2,3\) must be \(M_I\setminus U\),
+\(U\setminus V\), \(V\setminus Z\), \(Z\), respectively.
+Check the two encoded planes against these masks.
+The illegal lower edges and induction on \(I+J\) now force
+each decoded value to equal \(F_L\).
+
+\paragraph{Comparisons.}
+For \(L\le41\) mask the two boundary domains and compare both planes
+and legality at the specified shifts. Check the failures and individual
+entries separately. For \(41\to43\), group free cuts by the sides
+of the four marks. Given the block numbers, each assignment fixes
+the change in the indices and offsets. Union the masks of cuts giving
+that assignment and compare the aligned planes and legality masks.
+The mask proofs cover every admissible cut, including block boundaries,
+the final index \(6L\) and negative indices.
+
+The elaborator generates the candidate rows. Lean proves each batch
+of Boolean tests equal to true by reflexivity after kernel reduction.
+A concatenation lemma fixes the total range. The kernel also checks
+the individual lookups.
+\end{proof}
+
+\newpage
+\section{Code and formal verification}\label{code}
+The \href{https://github.com/nikat/ai-math-results/tree/ccf59c616e0badcb378679b03f4c12f414764440/results/vector-subtraction}{Lean project}
+uses Lean 4.19.0 and its standard library. From its root run
+\code{make check} and \code{make replay} in order. The build
+generates every certificate locally. Replay checks the dependencies
+again over Init and Std, including the 21 boards and the comparison
+of sizes 41 and 43. It verifies that the periodicity proofs use
+Lemma~\ref{edges}. The only axioms reported are \code{propext},
+\code{Classical.choice} and \code{Quot.sound}.
+
+Import \code{GrundyPeriodicity} and \code{GrundyInsertion}.
+Names below are relative to \code{Grundy}. The natural-coordinate
+theorems apply to every function for which no legal option has
+the current value and every smaller nonnegative value occurs.
+
+\begin{center}
+\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Statement & Lean declaration\\
+\midrule
+Game and uniqueness & \code{IsSG}, \code{sg\_isSG}, \code{sg\_unique}\\
+Theorem~\ref{main}, \eqref{a} and the original band & \code{periodicity\_nat}, \code{thresholds}\\
+Theorem~\ref{main}, \eqref{b} and \eqref{formula} & \code{diagonal\_thresholds}, \code{diagonalStart}\\
+Translation law for \(\tau\) & \code{diagonalStart\_period}\\
+Equation~\eqref{fail} and conjectured bounds & \code{sharpness\_nat}, \code{conjecture3\_a2}\\
+Lemma~\ref{edges} and the first period & \code{two\_edges}, \code{first\_band}, \code{first\_failure}\\
+Further periods & \code{band\_steps}, \code{diagonal\_spec}\\
+Theorem~\ref{ins}, induction & \code{contraction\_of\_base}\\
+Theorem~\ref{ins} and Corollary~\ref{six} & \code{contraction}, \code{insertion}, \code{gap\_six\_all}\\
+Proposition~\ref{transport} from the finite inputs & \code{all\_windows}, \code{all\_witnesses}\\
+Proposition~\ref{base}, tests and failures & \code{Cert.finite\_windows}, \code{Cert.finite\_sharp}\\
+Proposition~\ref{base}, insertion and two values & \code{Cert.checked}, \code{gap\_six\_base}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{Scale.}
+The 21 squares contain \(2\,550\,147\,509\) indexed cells including
+outside markers. The tests compare \(33\,129\,840\) slanted and
+\(10\,631\,360\) diagonal pairs, with \(840\) further failures.
+The \(41\to43\) comparison covers \(1\,084\,031\,709\) distinct
+pairs of indexed records. Independent Python checks supply no premises to Lean.
+
+\paragraph{Contributions.}
+Nikita Miropolskiy selected the family, checked initial instances and
+directed the work. OpenAI ChatGPT and Codex did most of the research
+work, including the threshold formula, the proof, the Lean
+formalization, the finite certificates and the manuscript.
+
+\begin{thebibliography}{9}
+\small
+\bibitem{C}
+S.~H. Chakrawar.
+\emph{Nim-values of two-move and symmetric three-move vector subtraction
+games, with machine-checked proofs}.
+\href{https://hexagonmath.org/pdf/2611.01142v1}{Hexagon 2611.01142v1} (2026).
+\bibitem{LSY}
+U.~Larsson, I.~Saha and M.~Yokoo.
+\emph{Subtraction games in more than one dimension}.
+\href{https://arxiv.org/abs/2307.12458}{arXiv:2307.12458} (2023).
+\end{thebibliography}
+\end{document}
