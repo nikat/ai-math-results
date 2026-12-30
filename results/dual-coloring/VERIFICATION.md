@@ -4,6 +4,39 @@ The project contains paper proofs, Lean theorems in several computational models
 
 Use Python 3.10 or newer with assertions enabled, from the topic directory. The scripts need only the standard library.
 
+## Constructive trial with direct substitution
+
+[DualColoring.Direct.constructive](DualColoring/DirectTheorem.lean) quantifies over every [Input](DualColoring/Decision.lean). Its data consist of a symmetric loopless adjacency predicate, a list of distinct natural-number vertex identifiers and $k\le n$ for its length $n$. The [executable trial](DualColoring/DirectTheorem.lean) returns a value and a charge. Its result is either failure or an explicit list whose keys permute the given vertices. Reading colors from this list gives values below $n-k$ and separates every adjacent pair. The soundness and work clauses hold even for tapes outside the sampling experiment.
+
+For a yes-instance, fewer than $2^B/128$ of the $2^B$ Boolean tapes of length $B$ fail. All no-instances fail on every tape. With $\ell=1+\lfloor\log_2(k+1)\rfloor$,
+
+$$
+ B\le k(8+3\ell),\qquad
+ W\le 30000(n+1)^3+10^{13}(k+1)^7\ell^3\,2^k.
+$$
+
+Here $W$ is the charge of the program on the supplied bits. The expression bounds a single run including preprocessing, sampling, reconstruction and verification. The constants are generous envelopes.
+
+### What the program does
+
+1. [Peel and record](DualColoring/DirectFastPeel.lean) removes vertices below the palette bound and logs their remaining neighbors. Write $t$ for the saving still required, $M$ for the number of complement edges and $m$ for the number of their endpoints. The [schedule](DualColoring/DirectFastGraph.lean) handles empty inputs and an empty palette, rejects when there are too few edges, and takes disjoint pairs greedily when $M>(t-1)(2t-3)$. The [greedy proof](DualColoring/DirectGreedy.lean) charges deleted edges to the two endpoints. [Compression](DualColoring/DirectGraph.lean) leaves at most $2M$ vertices and preserves the edge count. The reduced graph uses its inherited order.
+2. [Sampling](DualColoring/DirectBits.lean) occurs exactly when the palette and $t$ are positive, $t\le M\le(t-1)(2t-3)$ and $t\le m$. Set $w(d)=1+\lfloor\log_2(128d)\rfloor$ for $d>0$. The exact cost in random bits is $B=t\,w(tM)\le2(t-1)w(t(t-1))$ there, and zero in the deterministic branches. [DirectCoins](DualColoring/DirectCoins.lean) proves that reading successive little-endian blocks sends the list of all Boolean tapes to the grid of independent draws with precisely the same order and multiplicities. The assignment lists occur only in proofs.
+3. [DirectFastSample](DualColoring/DirectFastSample.lean) computes all powers by advancing a vector of sample powers. Edge number $p$ receives $\sum_{j=1}^t Y_j^p$. [PowerSplit](DualColoring/PowerSplit.lean) isolates each full-support coefficient in a product of these sums. [PowerScore](DualColoring/PowerScore.lean) identifies its partition and proves the exact probability inequality using the sparse polynomial [finite-grid lemma](DualColoring/PowerGrid.lean). The degree is at most $tM$. The proof constructs the field by [quadratic extensions](DualColoring/Quadratic.lean), with [explicit enumeration](DualColoring/Supply.lean).
+4. [DirectCells](DualColoring/DirectCells.lean) tests a mask using only the earlier neighbors. The [coordinate inverse](DualColoring/DirectChange.lean), [monic pivot](DualColoring/DirectPivot.lean) and [replay proof](DualColoring/DirectCompile.lean) handle arbitrary scalar weights in the table, including zero weights. The [forward pass](DualColoring/DirectFastBuild.lean) caches each input, plan and output. The [decoder](DualColoring/DirectFastDecode.lean) tests one bit at a time, reusing the same samples. If the low half has zero top coefficient, the high half is retained by adding the full low arrays to the current arrays.
+5. [DirectProgram](DualColoring/DirectProgram.lean) reconstructs singletons and deleted vertices, then checks the colors. Its result agrees with the [mathematical experiment](DualColoring/DirectTrial.lean). [DirectOutput](DualColoring/DirectOutput.lean) proves the permutation of keys, so the default of the total lookup function has no effect on the graph.
+
+### What the work bound means
+
+[Uniform.Work](DualColoring/UniformBase.lean) pairs each value with a natural-number charge. Consecutive calls add their charges. Tests select a single branch. A metered list walk adds four units per element. Dense arrays, saved records and plans pass by handle. The model treats a vertex identifier, an index and an input adjacency test as scalar data or operations. It charges explicitly specified passes, including the cost of coding and array conversion.
+
+- [DirectCoding](DualColoring/DirectCoding.lean) proves that encoding or decoding an element of a field of order $2^b$ costs at most $32b$ by recursively joining or splitting coordinates. [DirectFast](DualColoring/DirectFast.lean) charges each conversion and uses the verified [ranked product](DualColoring/UniformProduct.lean). Its coded array routine charges at most $1080(t+1)^4 2^t$ before conversions. [UniformLazy](DualColoring/UniformLazy.lean) bounds the recursive arithmetic setup and one call together by $64b^3$. Field operations outside the ranked routine are scalar primitives at the same charged scale.
+- [DirectFastPlan](DualColoring/DirectFastPlan.lean) defines a common pass price $F2^t$ for mask formation, slicing, additions, record scans and products. It charges the actual saved-plan recursion and all pending changes. [DirectFastBuild](DualColoring/DirectFastBuild.lean) proves that the sum of the earlier-neighbor counts is exactly $M$. The [solver charge](DualColoring/DirectFastDecode.lean) is at most $64(t+1)(M+m+1)F2^t$ before the scalar multiplier. The [rate proof](DualColoring/DirectRate.lean) uses $F\le21000(k+1)^4$ and bounds the complete parameter term, including the initialization and sample powers.
+- The [graph schedule](DualColoring/DirectFastGraph.lean) builds the induced adjacency matrix before table operations. Its pass allowance is $4096(n+1)^3$. Degree scans, greedy filtering, bit reading and filling the finite output list have separate charges. [DirectTheorem](DualColoring/DirectTheorem.lean) bounds the graph total and combines it with the algebraic work.
+
+The theorem proves the charge of this executable graph and table algorithm. It gives no compiler certificate, physical entropy model, runtime guarantee for the Lean interpreter or Python, or bound on machine-word widths for this edition. The earlier fixed-program results below remain separate. All mathematical dependencies of the new theorem are proved in this project or Lean's standard library. No external fast-convolution, matching or polynomial identity testing theorem is assumed.
+
+Run `make examples` for the [executable cases](Examples.lean). In particular, a seven-vertex input exercises degree deletion, an isolated complement vertex, three 11-bit samples and recovery. A single nonzero bit gives a coloring, while an all-zero tape gives failure on the same graph. Another trial rejects an odd cycle. The [axiom audit](Audit.lean) includes the earlier machine theorems and the new constructive result.
+
 ## Bounded-word theorem
 
 [DualColoring.Uniform.Bounded.word_ram_trial](DualColoring/BoundedStandard.lean) fixes a preliminary program $s$, a decision program $c$ and exponents $e,d,D$ before quantifying over input sizes. The preliminary program computes $b$ from $n$ on an empty heap. The decision program takes $n,k$, a row-major $n$ by $n$ Boolean matrix and a tape of $n^2$ words. For $0\le k\le n$ the combined bound is
@@ -71,7 +104,7 @@ The [regressions](DualColoring/MachineExamples.lean) check five hand-written pro
 
 ### Reproduction
 
-Use the pinned Lean 4.26.0 toolchain. Only its standard library is needed. From the topic directory run the following commands.
+Use the pinned Lean 4.37.1 toolchain. Only its standard library is needed. From the topic directory run the following commands.
 
 ```sh
 lake clean
@@ -79,7 +112,7 @@ make lean
 make examples
 ```
 
-The [library root](DualColoring.lean) imports the proof modules. The word program example checks addition, multiplication, operand offsets and metering on all 16 pairs of the four-element field. The [axiom reports](Audit.lean) include the end-to-end decision theorem and the separate results on field construction, coefficient tables and interpolation. The [examples](Examples.lean) execute deterministic trials. They include the empty graph, degree peeling, a zero palette, a complete graph, two disjoint complement edges, a vanishing positive evaluation, the six-vertex replay regression and two evaluations of the seven-vertex cancellation example. The tests use the constructed field and can take some time. Eight further trials check the compact uniform algorithm and its budget. The direct algorithm runs at orders zero and one. A separate test compares every entry of both generated tables and the exact loop charge at order one. The recursive algorithm runs on a four-cycle. At $n=1024$ only field arithmetic at order $2^{32}$ is tested. The proofs do not depend on these tests.
+The [library root](DualColoring.lean) imports the proof modules. The word program example checks addition, multiplication, operand offsets and metering on all 16 pairs of the four-element field. The [axiom reports](Audit.lean) include the end-to-end decision theorem and the separate results on field construction, coefficient tables and interpolation. The [examples](Examples.lean) execute deterministic trials. They include the empty graph, degree peeling, a zero palette, a complete graph, two disjoint complement edges, a vanishing positive evaluation, the six-vertex replay regression and two evaluations of the seven-vertex cancellation example. The tests use the constructed field and can take some time. Eight further trials check the compact uniform algorithm and its budget. The earlier direct uniform decision algorithm runs at orders zero and one. A separate test compares every entry of both generated tables and the exact loop charge at order one. The recursive algorithm runs on a four-cycle. At $n=1024$ only field arithmetic at order $2^{32}$ is tested. The proofs do not depend on these tests.
 
 ### What the reference decision theorem says
 

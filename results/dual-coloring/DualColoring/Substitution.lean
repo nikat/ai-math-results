@@ -191,7 +191,7 @@ theorem factor_cons (i : ι) (indices : List ι) (b : ι → R) :
       P.stage i (b i) ∘ P.factor indices (P.stage i (b i) ∘ b) := by
   unfold factor
   unfold prepare
-  rw [List.map_cons, plan, List.map_map]
+  simp only [List.map_cons, plan, List.map_map]
   rfl
 
 theorem factor_end (indices : List ι) (b : ι → R) : IsEndo P.scalar (P.factor indices b) :=

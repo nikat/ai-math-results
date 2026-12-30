@@ -186,14 +186,14 @@ theorem dispatch_spec (n k : Word w) (s : State w) :
     case' cons f _ =>
       cases f
       case' resume a _ _ _ _ => cases a
-  case' loop _ a _ _ _ _ _ =>
-    rw [dispatch,Scalar.next]
-    split <;> cases a
+  case' loop _ a _ _ i _ _ =>
+    by_cases hi : i=0 <;> cases a <;> simp only [dispatch.eq_def,Scalar.next.eq_def,hi,↓reduceIte]
   case decode =>
     simp only [dispatch,Scalar.next,degree,decodeStep]
     split
     · simp only [Block.result,Block.ticks,Gate.run]
-      split <;> exact ⟨rfl,by simp only [Block.ticks]; decide⟩
+      split <;> rename_i h <;> (first | erw [ite_eq_left h] | erw [ite_eq_right h]) <;>
+        exact ⟨rfl,by simp only [Block.ticks]; decide⟩
     · exact ⟨rfl,by simp only [Block.ticks]; decide⟩
   all_goals
     simp only [dispatch,Scalar.next,Block.result,Block.ticks,degree,cap_result,cap_ticks]

@@ -128,7 +128,7 @@ private theorem read_active (hi : i < t)
         bit (!(G w).adj (node (J w) t) (node (J w) i)) := by
     simp only [bit, decide_eq_true_eq, early w i hi, node, if_neg (Nat.ne_of_lt hi),
       ↓reduceIte, Bool.not_eq_true', slotLeaf]
-    split <;> split <;> simp_all [zero_mul, one_mul, mul_zero]
+    split <;> split <;> simp_all [zero_mul, one_mul] <;> grind
   simp only [eq]
   exact (Build.gather (y := fun _ u => bit (decide (u < v)))
     (fun w => leaf_bound (J w) hi) (inc i hi) (fun _ _ => Has.lit A _)).bind

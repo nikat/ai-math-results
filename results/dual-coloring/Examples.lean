@@ -138,3 +138,43 @@ def largeField : Bool :=
 #eval check "recursive field at n = 1024" largeField
 
 end DualColoring.Examples
+
+namespace DualColoring.Examples
+
+/-- Run the complete metered coloring program on individual bits. -/
+def checkDirect (name : String) (X : Input) (expected : Bool)
+    (tape : List Bool := []) : IO Unit := do
+  let a := Direct.execute X tape
+  let answer := match a.val with
+    | none => !expected
+    | some out => expected && out.length == X.n &&
+      X.vertices.all (fun i => (out.map Prod.fst).contains i) &&
+      Direct.check X.graph X.vertices X.r (Direct.Fast.lookup out)
+  check name (answer && Direct.fairBits X == tape.length && a.cost ≤ Direct.budget X.n X.k)
+
+#eval checkDirect "direct empty input" (instanceOf empty 0 0 (by decide)) true
+#eval checkDirect "direct empty palette" (instanceOf empty 3 3 (by decide)) false
+#eval checkDirect "direct peel and restore" (instanceOf empty 5 2 (by decide)) true
+#eval checkDirect "direct too few edges" (instanceOf complete 4 2 (by decide)) false
+#eval checkDirect "direct greedy pairs" (instanceOf cycleFour 4 2 (by decide)) true
+
+/-- Vertex 6 peels. Vertex 5 has no complement edge afterwards. The other
+five vertices form a triangle and a disjoint edge in the complement. -/
+def mixed := instanceOf (fromComplement
+  ([(0,1),(0,2),(1,2),(3,4)] ++ (List.range 6).map (·,6))) 7 4 (by decide)
+
+def oddCycle := instanceOf (fromComplement
+  [(0,1),(1,2),(2,3),(3,4),(4,0)]) 5 3 (by decide)
+
+#eval check "binary pushforward"
+  ((Direct.coins 6).map (Direct.blocks 2 3) == Direct.tapes 2 3)
+#eval check "active branch uses three 11-bit samples"
+  (Direct.shape mixed == (3,11) && Direct.blocks 11 3 (true :: List.replicate 32 false) == [1,0,0])
+#eval checkDirect "direct single nonzero bit and full reconstruction" mixed true
+  (true :: List.replicate 32 false)
+#eval checkDirect "direct zero evaluation on a yes-instance" mixed false
+  (List.replicate 33 false)
+#eval checkDirect "direct odd cycle obstruction" oddCycle false
+  (true :: List.replicate 32 false)
+
+end DualColoring.Examples
