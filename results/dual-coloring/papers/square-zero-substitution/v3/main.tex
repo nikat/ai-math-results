@@ -1,0 +1,422 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm}
+\usepackage[margin=25mm,headheight=14pt,headsep=6mm,footskip=12mm]{geometry}
+\usepackage{xcolor,booktabs,fancyhdr,microtype}
+\definecolor{ink}{HTML}{163D57}
+\definecolor{accent}{HTML}{00675D}
+\usepackage[colorlinks=true,urlcolor=accent,citecolor=accent,linkcolor=ink,
+  pdfauthor={Nikita Miropolskiy},pdftitle={Dual Coloring by square-zero substitution}]{hyperref}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{ink}Nikita Miropolskiy}
+\fancyhead[R]{\small\color{ink}Dual Coloring by square-zero substitution}
+\fancyfoot[R]{\small\thepage}
+\fancyfoot[L]{\small\color{ink}30 December 2026\quad\textbullet\quad Third edition}
+\renewcommand{\headrulewidth}{0.3pt}
+\fancypagestyle{first}{\fancyhead{}\renewcommand{\headrulewidth}{0pt}}
+\newcommand{\field}{\mathbb F}
+\newcommand{\lean}[1]{\texttt{\small #1}}
+\newcommand{\heading}[1]{\par\medskip\noindent\textbf{\color{ink}#1}\quad}
+\newcommand{\topc}{\operatorname{top}}
+\newcommand{\wt}{\operatorname{wt}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\setlength{\parindent}{1.15em}
+\setlength{\parskip}{1.8pt}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\begin{document}
+\thispagestyle{first}
+{\noindent\large\color{accent}\textsc{Parameterized algorithms}\par}
+\vspace{4mm}
+{\noindent\LARGE\bfseries\color{ink}Dual Coloring by square-zero substitution\par}
+\vspace{3mm}
+{\noindent\large Nikita Miropolskiy\quad
+\href{https://orcid.org/0009-0002-7493-5514}{\small 0009-0002-7493-5514}\par}
+\vspace{3mm}
+\begin{abstract}
+Can a graph on $n$ vertices be colored with $n-k$ colors?
+We give a randomized algorithm that returns a coloring on success.
+A direct substitution evaluates all choices at a vertex, with a scalar
+polynomial proving that every pivot works. Power sums encode the edges
+using only $O(k\log(k+1))$ fair bits. The same evaluation recovers the
+color classes. Lean verifies the complete trial, its one-sided error
+below $1/128$, and its work in a graph and table model.
+\end{abstract}
+
+\section{The result and the small graph}
+Set $r=n-k$ and $\ell=1+\lfloor\log_2(k+1)\rfloor$. The input consists of a
+list of distinct vertices, a symmetric loopless adjacency test and $0\le k\le n$.
+
+\begin{theorem}\label{main}
+One trial returns either failure or a list giving each vertex exactly one color
+in $\{0,\ldots,r-1\}$, with different colors at adjacent vertices. If an
+$r$-coloring exists, the fraction of failing tapes is strictly below $1/128$.
+The trial uses at most $k(8+3\ell)$ independent fair bits and has charged work
+in the model of Sections~\ref{work}--\ref{bounds} at most
+\[
+             30000(n+1)^3 + 10^{13}(k+1)^7\ell^3\,2^k .
+\]
+\end{theorem}
+The two terms separate the input graph from the exponential computation.
+The constants are conservative. We give all mathematical arguments here.
+
+\heading{Peeling.}
+For $r=0$ accept exactly when $n=0$. Otherwise repeatedly delete
+a vertex of current degree below $r$. Any coloring of the remainder
+extends by reinsertion in reverse order, since fewer than $r$ colors are
+forbidden at each step. An empty remainder needs no search.
+If $N>0$ vertices survive, then $N>r$. Set $t=N-r\le k$.
+Their complement $H$ has maximum degree at most $t-1$.
+
+\heading{Counting edges.}
+The desired classes are cliques of $H$. A partition has gain equal to its
+order minus its number of parts. We may ask for gain exactly $t$, since
+splitting off a singleton reduces any excess gain one unit at a time.
+In each part join its largest vertex to the others. These stars use
+one edge per unit of gain. Write $M=|E(H)|$. If $M<t$, report failure.
+If $M>(t-1)(2t-3)$, take $t$ disjoint edges greedily. A choice removes
+at most $2t-3$ edges including itself, so even after $t-1$ choices an edge
+remains. The pairs and all other vertices as singletons suffice.
+
+In the remaining case, set aside the isolates as forced singletons.
+The $m\le 2M$ endpoints keep their original order. If $m<t$, report
+failure. Only now do we draw any bits. Thus $t\ge3$ and
+$t\le M\le(t-1)(2t-3)$. Any fixed ordering works.
+
+\heading{Example.}
+For the complete bipartite graph with sides of sizes three and two,
+take $k=3$. Its complement consists of a triangle and an edge.
+We have $t=3$, $M=4$, and a unique partition of gain three.
+Section~\ref{bits} gives three samples of eleven bits each.
+A single nonzero sample and two zeros already suffice here.
+
+\newpage
+\section{A product for all partitions}
+Work over a field $\field$ of characteristic two with distinct vertex labels
+$a_u$. Section~\ref{bits} constructs the field. Number the $M$ edges
+bijectively from $1$ to $M$. For now give each edge $vu$ a scalar $y_{vu}$.
+In the commutative algebra
+\[
+ B=\field[e_0,\ldots,e_{t-1}]/(e_0^2,\ldots,e_{t-1}^2),
+ \qquad L(X)=\sum_{i=0}^{t-1}X^i e_i,\qquad L_u=L(a_u),
+\]
+each element squares to the square of its constant term. Indeed cross terms
+cancel in pairs and each nonempty squarefree monomial squares to zero.
+An element is stored by its $2^t$ coefficients. Write $\topc$ for the
+coefficient of $e_0\cdots e_{t-1}$.
+
+For each vertex $v$, let $U_v$ be its earlier neighbors in the remaining
+complement. In ascending order, compute
+\begin{equation}\label{recurrence}
+ h_v=\sum_{\substack{Q\subseteq U_v\\ Q\text{ a clique}}}
+                  \prod_{u\in Q} y_{vu} L_u h_u,
+ \qquad P=\prod_v h_v .
+\end{equation}
+The empty choice gives the only constant term, so $h_v^2=1$.
+For a part $C$ with largest vertex $v$, put
+$\wt(C)=\prod_{u\in C\setminus\{v\}} y_{vu}L_u$.
+
+\begin{lemma}\label{parts}
+$P$ is the sum of $\prod_{C\in\Pi}\wt(C)$ over all clique partitions $\Pi$.
+\end{lemma}
+\begin{proof}
+Process parts by decreasing largest vertex. Let $W$ be the product of
+weights of the parts already fixed and let $A$ be the remaining vertices.
+Maintain that $W L_u=0$ for each unavailable earlier neighbor $u$ of a
+vertex in $A$. This holds initially with $W=1$ and every vertex available.
+
+Expand $h_v$ at $v=\max A$ in $T=W\prod_{x\in A}h_x$. A choice meeting
+an unavailable vertex contributes zero. For each remaining choice $Q$,
+the two occurrences of $h_u$ at every $u\in Q$ multiply to one. Its entire
+contribution, with $C=\{v\}\cup Q$, is
+\[
+                W\,\wt(C)\prod_{x\in A\setminus C}h_x .
+\]
+The invariant persists because $L_u^2=0$ for $u\in Q$, and $v$ is later
+than every vertex left. Induction to $A=\varnothing$ gives one branch for
+each partition. No step cancels a zero divisor.
+\end{proof}
+
+\heading{Exactly the required gain.}
+A term of gain $g$ has $g$ linear factors and can contribute to $\topc(P)$
+only for $g=t$. The $t$ leaves then have distinct labels. For any list
+$b_0,\ldots,b_{t-1}$,
+\[
+       \topc\!\left(\prod_i L(b_i)\right)=\prod_{i<j}(b_i+b_j).
+\]
+For a direct proof put $a=b_0$ and
+$E_i=e_i+a e_{i+1}+\cdots+a^{t-1-i}e_{t-1}$.
+The product of the $E_i$ equals that of the $e_i$, by triangularity
+and the square-zero relations. We have $L(a)=E_0$ and
+\[
+         L(b)=E_0+(a+b)\sum_{i=1}^{t-1} b^{i-1}E_i .
+\]
+Multiplication by $E_0$ removes the first summand. Induction on the
+remaining generators, starting with the empty product, gives the formula.
+In particular the coefficient is nonzero for distinct labels.
+
+
+\newpage
+\section{Power sums and the exact random tape}\label{bits}
+For a positive integer $d$ let $w(d)$ be the least $c$ with $2^c>128d$.
+Put $c=w(tM)$ and $q=2^c$. We use $t$ independent uniform draws from
+a fixed list of $q$ distinct field elements. Give edge number $p$ the weight
+\begin{equation}\label{powers}
+                  y_{vu}=Y_1^p+\cdots+Y_t^p .
+\end{equation}
+All weights are evaluated once. The polynomial argument below describes
+the distribution of the resulting scalar $\topc(P)$.
+
+\begin{lemma}\label{detector}
+The polynomial $\topc(P)$ in the $Y_j$ has total degree at most $tM$.
+It is nonzero exactly when there is a partition of gain $t$.
+\end{lemma}
+\begin{proof}
+Only partitions of gain $t$ contribute, each through a product of $t$
+power sums, by Lemma~\ref{parts}. Fix such a partition and order its star
+edge numbers as $p_1,\ldots,p_t$. In the monomial
+$Y_1^{p_1}\cdots Y_t^{p_t}$ every variable occurs. All edge numbers are
+positive and there are only $t$ factors. Exactly one factor must therefore
+have supplied each variable, and its exponent identifies that factor.
+There is exactly one such choice. The edges determine the partition
+because their connected components, including the remaining singletons,
+are precisely its parts. Thus no other partition contributes to this
+monomial. Its coefficient is the nonzero product of pair sums on the
+previous page. The degree bound follows from $p_j\le M$.
+\end{proof}
+
+\heading{Counting failures.}
+A nonzero polynomial of total degree at most $D$ vanishes on at most
+a $D/q$ fraction of a product grid with $q$ distinct points per coordinate.
+For one variable, a root $a$ removes a factor $X-a$ since each
+$X^j-a^j$ is divisible by $X-a$. In several variables take the highest
+power $j$ of the first variable with nonzero coefficient. This coefficient
+has degree at most $D-j$ in the others, so by induction it vanishes on
+at most a $(D-j)/q$ fraction of their grid. Otherwise at most $j$ of the
+$q$ first coordinates work. A nonzero constant has no roots.
+The miss fraction is therefore at most $tM/q<1/128$ on a yes-instance.
+
+\heading{Constructing the field.}
+Start with two elements and $d=1$, outside the image of $x\mapsto x^2+x$.
+Adjoin $\theta$ with $\theta^2=\theta+d$ using polynomial arithmetic
+modulo this relation. The product of $x+y\theta$ and $x+y+y\theta$ is
+$x^2+xy+dy^2$. It cannot vanish for a nonzero pair, since $y=0$ would force $x=0$ and
+$y\ne0$ would give $(x/y)^2+x/y=d$. This gives an inverse. The next parameter
+$d\theta$ stays outside the image because the upper coordinate of
+$(x+y\theta)^2+(x+y\theta)$ is $y^2+y$. Stop when the order reaches $q$.
+Successive orders square, so the final order $2^b$ lies in $[q,q^2]$.
+Enumerate pairs lexicographically. Use the first $m$ entries for labels
+and the first $q$ for samples, since $m\le2M<q$.
+
+\heading{Fair bits.}
+A $c$-bit block indexes the sample list bijectively, least significant
+bit first. We use $tc$ bits. Since $tM\le2k^3$ and $k<2^\ell$,
+$c\le8+3\ell$. There is also a sharper comparison at fixed $t$.
+Put $a=w(t(t-1))$. For $t\ge4$,
+$2^{2\lfloor a/2\rfloor}\ge2^{a-1}>64t(t-1)>(2t-3)^2$.
+Hence $c\le a+\lfloor a/2\rfloor$ and $tc\le 3ta/2\le2(t-1)a$.
+For $t=3$, $M\le6$ gives $tc\le36<40=2(t-1)a$.
+All deterministic branches use zero bits.
+
+\newpage
+\section{Direct substitution and recovery}
+Fix $v$ and write $U_v=(u_0,\ldots,u_{j-1})$, where $j<t$.
+Build one table, testing the masks for clique membership,
+\[
+ f_v=\sum_{\substack{I\subseteq\{0,\ldots,j-1\}\\
+                  \{u_i:i\in I\}\text{ a clique}}}
+              \prod_{i\in I} y_{vu_i}e_i .
+\]
+Masks using any later position have zero coefficient.
+Equation~\eqref{recurrence} asks for the simultaneous substitution
+$e_i\mapsto g_i=L_{u_i}h_{u_i}$ for $i<j$. Keep every other generator
+fixed. The weights belong to the input table. They may all vanish.
+
+\heading{A single coordinate.}
+A substitution of a zero-constant element for a generator respects its
+square-zero relation. Write the current target as $w=A+e_i B'$ with
+$A,B'$ free of $e_i$, and put $\beta=[1]B'$. If $\beta\ne0$, the two
+maps fixing every other generator and acting by
+\begin{equation}\label{inverse}
+ e_i\longmapsto A+e_i B',
+ \qquad
+ e_i\longmapsto (e_i+A)B'/\beta^2
+\end{equation}
+are inverse. Both images have zero constant term. Both maps fix $A,B'$,
+and the composites fix $e_i$ by $(B')^2=\beta^2$ and $A+A=0$.
+
+\begin{lemma}
+Start with the targets $g_i$. At each position save the first map
+in~\eqref{inverse} for the current target, then apply its inverse to
+every later target. Every pivot is nonzero. Applying the saved maps
+in reverse order performs the desired simultaneous substitution.
+\end{lemma}
+\begin{proof}
+After $i$ successful steps let $R_i$ be the composite of the inverses
+already applied. It takes $g_h$ to $e_h$ for $h<i$ and fixes every $e_h$
+for $h\ge i$. The scalar polynomial
+\[
+                      p_i(X)=[e_i] R_i(L(X))
+\]
+is monic of degree $i$, since generators from $i$ onwards are unchanged.
+All maps preserve constant terms. Thus multiplying $R_i(L(a_u))$ by
+$R_i(h_u)$ preserves its linear coefficients, as the two constant terms
+are zero and one. In particular $p_i(a_{u_h})=[e_i]R_i(g_h)=0$ for $h<i$.
+These $i$ roots are distinct. Factoring them successively yields
+\[
+              \beta=p_i(a_{u_i})=\prod_{h<i}(a_{u_i}+a_{u_h})\ne0.
+\]
+The inverse at step $i$ sends $R_i(g_i)$ to $e_i$ and leaves the earlier
+outputs fixed. This proves the induction from $R_0=\mathrm{id}$.
+The saved maps applied in reverse order give $R_j^{-1}$.
+\end{proof}
+
+\heading{Recovering a coloring.}
+Keep each $f_v$, its saved maps and $h_v$. Start with $T=P$ and report
+failure if $\topc(T)=0$. Otherwise retain the full array $T$ of the
+invariant in Lemma~\ref{parts}. For $v=\max A$ form $D=T h_v$ once.
+On the current input table $f$, initially $f_v$, process the $j$ mask
+bits in order. At bit $i$ set $f_0=f|_{e_i=0}$, replay the maps on
+$f_0$, and multiply the result by $D$ to obtain $T_0$. If $\topc(T_0)\ne0$
+keep $(f_0,T_0)$. Otherwise keep $(f+f_0,T+T_0)$. Linearity gives precisely
+the opposite half, including every lower coefficient. After $j$ tests
+one mask remains. Its nonzero contribution avoids unavailable leaves.
+Lemma~\ref{parts} restores the invariant on the smaller set. At exhaustion
+the gain is $t$. Restore isolates and deleted vertices and check all
+output colors and edges.
+
+
+\newpage
+\section{Table products and work units}\label{work}
+The formal program returns a value and a charge. Sequential calls add
+charges and a conditional pays for the branch taken. A metered list walk
+adds four units per item to the body charges. Graph vertices and indices
+are scalar data. Adjacency tests in the input, reads from dense arrays
+and passing a handle have unit scale. Scans, mask operations, field
+conversions and graph passes have the allowances below. The theorem measures work in this
+model. Timing the Lean interpreter or bounding machine transitions after
+compilation would require a separate analysis.
+
+\heading{Ranked multiplication.}
+Put $d=t+1$ and $Z=2^t$. The product of two tables at mask $I$ sums
+the products at ordered disjoint masks with union $I$. We include the
+ranked subset algorithm~\cite{bhkk} and its proof. For input $f$ store
+\[
+          F_j(I)=\sum_{\substack{J\subseteq I\\|J|=j}} f(J)
+                         \qquad(0\le j\le t).
+\]
+Start each coefficient in its own rank column. For each bit, add the
+entry without that bit to the entry with it. By induction the processed
+bits are exactly those allowed to be absent in the contributing submasks.
+Form the corresponding columns for the second input. At each mask
+multiply the two rank polynomials through degree $t$ and repeat the same
+subset sums on the output columns. At $I$ a pair with union $U\subseteq I$
+now occurs $2^{|I\setminus U|}$ times. In characteristic two only
+$U=I$ survives. Rank $|I|$ then forces disjointness.
+
+The ranked routine charges up to $64d^2$ overhead per mask for a column
+traversal. A bit update costs $64d^2+16$, and a rank product entry costs
+at most $4+d(32d^2+48)$. Including column initialization, $t$ updates
+and control gives at most $300d^3 Z$ per transformed column, hence
+$320d^4 Z$ per collection of $d$ columns. Two input collections, one
+output collection and the final diagonal scan fit in $1080d^4 Z$.
+
+\heading{Coding and the common pass price.}
+At a quadratic step over a field of order $a$, encode a pair with
+coordinate indices $i,j$ by $ai+j$. Quotient and remainder undo this.
+The two recursive calls share a charge of 16 for local work, with 8
+at a bit. Hence each direction costs at most $32b$ per element by induction.
+Packing or unpacking one table costs at most $(32b+4+64d^2)Z$, including
+flattening or rebuilding the coefficient tree. Two packs, a zero code,
+the ranked routine and one unpack fit in $P_0 Z$, where
+\[
+ P_0=1080d^4+4(32b+4+64d^2),\qquad
+ F=P_0+512\big((m+1)^2+(M+1)d+1\big).
+\]
+We use $\Phi=FZ$ as a common upper bound for one pass. It includes
+slicing, additions or a scan of the saved records. For the input table
+at a vertex with $j$ earlier neighbors, a mask of size $a$ is charged
+$128((a+j+1)^2+(M+1)(a+1))$ for validity, pair tests and weight
+lookups by edge number. With $a,j\le t$, the mask traversal, decoding,
+and initial scans of neighbors and edges together fit in $\Phi$.
+
+\heading{Field scale.}
+The ranked routine uses the recursive binary field engine.
+Setup and the price of one operation start at $40,4$. At a quadratic step
+setup increases by $32$ and the operation price $p$ becomes $64+8p$
+by sharing the upper-coordinate product. Thus setup plus price plus
+$16$ is at most $64b^3$, by induction as $b$ doubles. The trial multiplies
+the table and scalar charges by $1+p$, including the reconstruction passes.
+Outside the ranked routine, field addition, multiplication and inversion are scalar operations at this scale.
+
+\newpage
+\section{Adding the costs}\label{bounds}
+For each root write $j=|U_v|$. A coordinate change on
+$f_0+e_i f_1$ computes $f_0+w f_1$ in at most $4\Phi$. Its inverse
+image in~\eqref{inverse} costs at most $7\Phi$, using two products.
+A compilation performs $j$ inversions and $j(j-1)/2$ updates.
+Including list traversals its charge is at most $8(j+1)^2\Phi$.
+A replay costs at most $(4j+1)\Phi$.
+
+Forming $L_u h_u$ by Horner evaluation costs at most $(2t+2)\Phi$.
+Hence table construction, all $j$ targets, compilation and replay
+fit in $32d(j+1)\Phi$ per root. The backward pass uses at most $j$
+tests, each costing $(4j+6)\Phi$ or less, including replay, a product
+and the array updates. Each edge belongs to just one earlier-neighbor
+list, so $\sum_v j=M$. With the running products, saved records and
+the reverse scan, the two passes together cost at most
+$64d(M+m+1)\Phi$.
+
+\heading{The parameter term.}
+Take successive powers of the $t$ samples and sum each row.
+One extra entry makes every index lookup total.
+The input decoding, edge enumeration and power sums cost at most
+\[
+ A=t(32b+4)+64(m+1)^2+8+32(M+1)d+16(M+2)+4 .
+\]
+Allow $512(q+1)^2$ for field construction including enumeration.
+With $D=64d(M+m+1)F$, all algebraic work is at most
+\[
+ \big[512(q+1)^2+64b^3+(1+64b^3)(A+D)\big]\,2^t .
+\]
+Let $u=k+1$. We have $M\le2k^2$, $m\le4k^2$, $q\le512k^3$ and
+$b\le2c\le22\ell\le22u$. Substitution gives $A\le3000u^4$,
+$F\le21000u^4$, $D\le9500000u^7$, $1+64b^3\le700000\ell^3$
+and $512(q+1)^2+64b^3\le140000000u^7$. This proves the second term
+of Theorem~\ref{main}.
+
+\heading{The graph term.}
+Materialize the small adjacency matrix before any table work.
+Write $J=4096(n+1)^3$ for a graph pass, allowing scans of edges at
+each vertex or two label lookups by list per pair. Peeling costs at most
+$64(n+1)^3$ by scanning current degrees before each deletion.
+Greedy filtering costs at most $4+64n^3$. Restoring the deletion log
+costs at most $R=4+n(64(n+1)(3n+1)+16)$, including list lookup and
+search for an unused color. Six graph passes cover preparation,
+expansion, assigning colors and the final check. Reading bits and
+forming blocks costs at most $32(n(8+3(n+2))+n+1)$.
+These allowances plus eight control units sum to at most $30000(n+1)^3$.
+Together with the detection and recovery proofs this proves Theorem~\ref{main}.
+
+\section{Code and formal verification}
+The main theorem is \lean{DualColoring.Direct.constructive}. It covers the
+output, error, bit counts and work of \lean{DualColoring.Direct.execute}.
+The second edition's bounded-word result applies to its own decision
+program. This proof uses Lean 4.37.1 and its standard library.
+In the \href{https://github.com/nikat/ai-math-results/tree/38452ffc1b0d33a390bfcafc2451224b8dbbc972/results/dual-coloring}{Lean project},
+run \lean{make check} and \lean{make replay}.
+
+\heading{Contributions.}
+OpenAI ChatGPT and Codex did most of the research, proof development,
+formalization, testing and writing under the direction of Nikita Miropolskiy.
+
+\begingroup\small
+\begin{thebibliography}{1}
+\bibitem{bhkk} A.~Bj\"orklund, T.~Husfeldt, P.~Kaski and M.~Koivisto.
+Fourier meets M\"obius. Fast subset convolution. \emph{STOC 2007}, 67--74.
+\href{https://doi.org/10.1145/1250790.1250801}{doi 10.1145/1250790.1250801}.
+\end{thebibliography}
+\endgroup
+\end{document}
