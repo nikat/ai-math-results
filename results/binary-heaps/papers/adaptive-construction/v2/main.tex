@@ -1,0 +1,1830 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage{microtype}
+\usepackage[margin=26mm,headheight=15pt]{geometry}
+\usepackage{xcolor,fancyhdr}
+\newcommand{\E}{\mathbb E}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\Law}{\mathcal L}
+\newcommand{\Pool}{\mathcal W}
+\definecolor{ink}{HTML}{163E60}
+\definecolor{ruleblue}{HTML}{BDD0DD}
+\usepackage[colorlinks=true,linkcolor=ink,citecolor=ink,urlcolor=ink,
+  pdftitle={Adaptive comparisons for binary heap construction},pdfauthor={Nikita Miropolskiy}]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\itshape\color{ink}Adaptive comparisons for binary heap construction}
+\fancyhead[R]{\small\color{ink}N. Miropolskiy}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\raggedbottom
+\setlength{\emergencystretch}{1.5em}
+\widowpenalty=8000
+\clubpenalty=8000
+\begin{document}
+\thispagestyle{plain}
+\noindent{\small\sffamily\color{ink}SECOND EDITION \hfill 31 December 2026}\par
+\noindent{\color{ruleblue}\rule{\linewidth}{0.7pt}}\par
+\vspace{1.2em}
+\begin{center}
+{\LARGE\bfseries\color{ink} Adaptive comparisons for\\[3pt] binary heap construction\par}
+\vspace{12pt}
+{\large Nikita Miropolskiy\par}
+\vspace{4pt}
+{\footnotesize\href{https://orcid.org/0009-0002-7493-5514}{ORCID 0009-0002-7493-5514}}
+\end{center}
+\begin{abstract}
+We give a deterministic construction of a binary max-heap on a uniform
+permutation of distinct keys. Its limiting mean lies between
+1.5189763059147676622 and 1.5189763059149868007 comparisons per key.
+This saves about 633.57 comparisons per million keys in the limit
+relative to Long's algorithm. We choose pairs of partially ordered
+blocks by their comparison histories and sometimes compare keys
+across two unfinished subtrees. Integer quotas realize product
+distributions in the limit. Charging each block for future ordinary
+merges lets us price a change when it is chosen. Three cost increments
+per possible count of low visits suffice to sum over all visit
+sequences up to a given height. Lean verifies the construction and
+the bound. We also prove convergence of the optimum over all sizes.
+A program on any one size certifies a strict upper bound after a
+correction of order at most log size times log log size. On perfect
+trees a binary search reduces this correction to one comparison
+per level plus a logarithmic term.
+\end{abstract}
+\section{The comparison problem}
+
+We count the key comparisons needed to turn a uniform permutation of
+\(n\) distinct keys into a complete binary max-heap.  The last level
+fills from the left.  Each comparison may depend on all earlier
+answers.  The count includes completion of the heap.  Moving a key
+and consulting a stored answer are free.
+
+\paragraph{Main result.}
+The adaptive construction in Theorem~\ref{thm:app} uses fewer than
+\(1.518977\) comparisons per key in the limit.  McDiarmid and Reed~\cite{MR} conjectured that
+their rate of \(1.5212879032\ldots\) was optimal.
+Long~\cite[Theorem 1]{Long} reduced it to \(1.5196098790\ldots\)
+by sometimes leaving two leaves unordered until a later visit.
+His optimality result~\cite[Proposition 6]{Long} concerns a choice
+of two rules with fixed merge order, descent and record updates.
+
+When building blocks of up to 511 keys, we choose partners by
+their comparison histories. A comparison across two unfinished
+subtrees can decide where the next key goes and change the cost
+of later visits. It can even change the entire next list of pairs.
+To account for this effect we assign each block a continuation
+cost. In an ordinary merge the two input costs add, up to a term
+depending only on the heights. Section~\ref{sec:global} uses this
+identity through three successive rounds of selection.
+
+Such choices require conditional probabilities.  Li and
+Reed~\cite[Section 2]{LR} identified a conditioning problem in the
+analysis of Carlsson and Chen~\cite{CC}.  Here we retain the partial
+orders exposed by each descent.  The worst-case bounds
+in~\cite{EEK} concern a different objective.
+
+\subsection{The optimum and the adaptive bound}
+
+Write \(C(n)\) for the least possible mean number of comparisons on
+size \(n\).  A deterministic comparison program can be chosen separately
+for each size.  Such a program is a finite binary decision tree with
+input positions at the comparison nodes and labelled output trees at
+the leaves.  For every order of the input it must return a heap with
+the prescribed shape, using each input position exactly once.
+The minimum exists because multiplying an admissible mean by \(n!\)
+gives a nonnegative integer, and the set of admissible programs is
+nonempty.  In particular \(C(0)=0\).
+
+Long~\cite[Theorem 1 and Section 2]{LongGap} proved convergence of
+\(C(n)/n\). We give a self-contained argument. Its two finite
+certificates apply to perfect trees and to arbitrary complete trees.
+
+\begin{theorem}[Finite certificates]\label{thm:finite}
+Let \(N_k=2^k-1\), \(D(k)=\lceil\log_2(k+1)\rceil\),
+\(r_k=k+D(k)+2\) and \(a_k=(C(N_k)+r_k)/2^k\). For an arbitrary
+size \(n\) write \(h=\lfloor\log_2(n+1)\rfloor\). Let \(d\) be the
+binary length of \(h\), counting one digit at zero, and \(e\) the
+binary length of \(d\). Set
+\[
+ H(n)=\min\{(h+1)(h+2),\ 4+h(d+e+4)\}.
+\]
+Then \(a_k\) is nonincreasing and
+\[
+ \gamma:=\lim_{n\to\infty}\frac{C(n)}n
+    =\inf_{k\ge0}a_k
+    =\inf\{c\in\mathbb R\mid \exists D\in\mathbb R,\quad
+                                  \forall n,\ C(n)\le cn+D\}.
+\]
+For all \(n\), \((n+1)\gamma\le C(n)+H(n)\).
+For any real \(b\) the following are equivalent.
+\begin{enumerate}
+\item \(\gamma<b\).
+\item Some correct program on \(N_k\) keys has mean \(m\)
+      with \(m+r_k<b\,2^k\).
+\item Some correct program on \(n\) keys has mean \(m\)
+      with \(m+H(n)<b(n+1)\).
+\end{enumerate}
+If these hold, the third test succeeds at every sufficiently large \(n\).
+\end{theorem}
+
+\begin{theorem}[Adaptive construction, main result]\label{thm:app}
+There is a deterministic heap construction whose comparison count
+\(T(n)\) satisfies
+\[
+ \lim_{n\to\infty}\frac{\mathbb E T(n)}{n}=\rho,\qquad
+ 1.5189763059147676622\le\rho\le1.5189763059149868007.
+\]
+Consequently \(\gamma\le\rho<1.518976305915\). For every sufficiently
+large fixed \(k\), a single perfect block size \(N_k\) gives a family
+with \(\mathbb E T'(n)\le1.518976305915n+2^k\) for all \(n\).
+\end{theorem}
+
+The interval bounds the rate of the construction.  Its lower endpoint
+gives no lower bound on the optimum.  Using Long's enclosure
+for his rate \(\beta\)~\cite[Theorem 1]{Long} and subtracting opposite
+endpoints, we obtain the saving per million keys in the limit.
+\[
+\begin{aligned}
+  1.519609879019649 &< \beta < 1.519609879019654,\\
+  633.573104662 &< 10^6(\beta-\rho) < 633.573104887.
+\end{aligned}
+\]
+Lean proves both theorems unconditionally. The comparison with
+Long uses his published enclosure. The construction uses product
+quotas throughout. The experimental implementation uses a different
+schedule.
+
+\section{A reduction to perfect trees}
+\label{sec:transfer}
+
+Here the height of a perfect tree counts its full levels, with zero
+for the empty tree. In the local rules below we use edge height instead.
+
+\begin{lemma}[Relabelling]\label{lem:relabel}
+A program on \(m\) inputs has the same mean on any fixed \(m\) positions
+in a uniform permutation of \(n\ge m\) keys.
+\end{lemma}
+\begin{proof}
+Each relative order occurs \(\binom nm(n-m)!\) times. Apply the fixed
+bijection to every comparison label and every output label. For a
+given relative order the program follows the same path.
+\end{proof}
+
+\begin{lemma}[Joins]\label{lem:joins}
+A program of mean \(m\) on \(N_k\) keys with \(m+r_k\le c2^k\)
+gives one of mean at most \(c2^j-r_j\) on \(N_j\) keys for every
+\(j\ge k\). For all \(n\),
+\[
+             C(n)\le cn+\max\{2-c,0\}\,2^{k+1}.
+\]
+In particular the additive term is at most \(2^k\) if \(c\ge3/2\).
+\end{lemma}
+\begin{proof}
+Join two heaps of at most \(j\) levels under a fresh key. Follow the
+larger child all the way to a leaf. This takes at most \(j\)
+comparisons. The keys on that path decrease. Binary search finds
+where the new key belongs among at most \(j+1\) positions in at
+most \(D(j)\) more comparisons. Promote the preceding keys by one
+edge. Each promoted key beats the sibling it passed. This is exactly
+the result of ordinary sifting, which compares the fresh key at
+every step. The perfect-tree claim follows by induction and
+Lemma~\ref{lem:relabel}, since \(D(j+1)\le D(j)+1\) gives
+\[
+            2r_j\ge r_{j+1}+j+D(j).
+\]
+
+Consider a tree with \(i\) full levels and at most one more level
+occupied from the left. For \(i\le k\) use ordinary bottom-up
+sifting at cost at most \(2n\). Indeed, in breadth-first order
+with indices starting at one, the nodes with a descendant \(a\)
+edges below have indices at most \(n/2^a\). Summing over \(a\ge1\)
+bounds the sum of the heights in edges by \(n\). Here
+\(n<2^{k+1}\), giving the claimed bound.
+
+Otherwise one child is perfect of height \(j\in\{i-1,i\}\).
+Apply the perfect bound there and recurse in the other child,
+which has \(i-1\) full levels. For a perfect child of size \(s\)
+the bound is \(c(s+1)-r_j\). The unit in \(s+1\) counts the
+parent, and \(r_j\ge i+D(i)\) pays for the join. The additive
+constant occurs only once.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:finite}]
+Write \(g=\inf_k a_k\). Using an optimal program on \(N_k\)
+keys in Lemma~\ref{lem:joins} gives \(a_{k+1}\le a_k\) and
+\(\limsup C(n)/n\le g\). We prove the reverse bound at finite sizes.
+
+\emph{Cutting.}
+Give a perfect heap of height \(j\) width \(2^j\) and
+credit \(b_j=2(j+1)\). This coarser allowance dominates \(r_j\)
+and satisfies \(2b_j=b_{j+1}+2j\).
+To cut a complete heap, set aside its root, keep the perfect child and
+continue in the other child. Stop at an empty heap or a singleton.
+The widths sum to \(n+1\), and \(f\) pieces leave \(f-1\) free labels.
+For \(i\) full levels and one possible partial row the total credit
+is at most
+\[
+ K_i+2\,\ind_{\{n+1=2^{i+1}\}},\qquad K_i=(i+1)(i+2).
+\]
+At \(i=0\) these bounds are 2 and 4. For the step to \(i+1\), a
+perfect child of height \(i\) costs \(2(i+1)\), and the other costs
+at most \(K_i+2\), giving \(K_{i+1}\). A perfect child of height
+\(i+1\) costs \(2(i+2)\). The other child then fills its last row
+exactly when the parent does. Taking \(i=\lfloor\log_2(n+1)\rfloor\)
+gives \(K_h\).
+
+\emph{Reassembly.}
+Whenever the widths sum to \(2^k\) and more than one piece remains,
+the smallest width occurs an even number of times. Divide by it
+and take parity. Join two smallest pieces using one free label.
+Their width is conserved, and their credit pays for the new credit
+and every comparison. Thus the cost of all joins plus \(b_k\)
+is at most the initial credit. This bound holds for each realized
+forest, including dependent pieces.
+
+\emph{Replication.}
+Write \(2^k=m(n+1)+r\), \(0\le r\le n\). On \(N_k\) inputs run
+\(m\) copies of an optimal \(n\)-key program on fixed disjoint groups,
+and add \(r\) empty heaps. The \(m+r-1\) unused labels suffice for
+all joins, since each cut increases the number of pieces and free
+labels by one. The cuts and choice of pairs can depend on the
+realized trees. The individual means are fixed by
+Lemma~\ref{lem:relabel}. Hence
+\[
+ g2^k\le C(N_k)+b_k\le m\bigl(C(n)+K_h\bigr)+2r.
+\]
+Divide by \(2^k\) and let \(k\) grow with \(n\) fixed.
+This proves \(g(n+1)\le C(n)+K_h\).
+
+\paragraph{Using the known comparisons on the path.}
+For the second bound let \(p\ge1\), \(m=2^p+p\) and write
+\(2^k=qm(n+1)+r\), \(0\le r<m(n+1)\).
+This time group the copies in batches of \(m\). Each nonterminal cut leaves a
+perfect side heap and its former parent key, which dominates the
+entire heap. In a column of corresponding cuts within a batch, the
+\(m\) side heaps have the same height \(j\le h\). Sort the parent
+keys \(x_1>\cdots>x_m\), carrying the corresponding heaps
+\(T_1,\ldots,T_m\) with them. Balanced merge sorting
+costs at most \(m(p+1)\) comparisons since \(m\le 2^{p+1}\).
+
+Take a perfect tree of height \(p\). Place the first \(2^p-1\)
+keys on its nodes in preorder. Fill its \(2^p\) empty child positions
+from left to right with \(T_{p+1},\ldots,T_{p+2^p}\).
+Before empty position \(i\), preorder has visited at most \(i-1+p\)
+nodes. Indeed its stack starts at one, increases at each node, decreases
+at each empty position and never exceeds \(p+1\). Hence every ancestor
+of \(T_{p+i}\) dominates \(x_{p+i}\). The result is a perfect heap of
+height \(p+j\). It leaves \(p\) side heaps and \(p+1\) free labels.
+The width is unchanged and each decrease by one in the number of
+heaps consumes one free label.
+
+Each of at most \(h\) columns thus costs at most
+\(m(p+1)+b_{p+h}+p b_h\) including the credit for reassembly.
+The terminal heaps are empty or singletons. Their total credit
+is at most \(4m\). The same reassembly and limit give
+\[
+ (n+1)g\le C(n)+4+
+ h\left(p+1+\frac{2(h+1)(p+1)+2p}{2^p+p}\right).
+\]
+Use \(p=d+e+1\). Since \(e\le d\),
+\((h+1)(p+1)\le2^d\,2(d+1)\le2^p\), so the fraction is at most two.
+
+Combining both bounds gives \((n+1)g\le C(n)+H(n)\).
+Since \(H(n)=o(n)\),
+the limit is \(g\). Every achievable slope is at least \(g\),
+and all \(a_k\) are achievable. This gives the second infimum.
+The perfect test follows by finite attainment. The general test
+implies \(\gamma<b\) by the finite inequality, and if \(\gamma<b\)
+an optimal program passes the test for all sufficiently large \(n\).
+\end{proof}
+
+The following transfer also preserves the limit of a particular
+algorithm. It uses the perfect subtrees as in Li and Reed~\cite[Section 1]{LR}
+and Long~\cite[Section 2]{LongGap}.
+
+\begin{lemma}[A single algorithm for every size]\label{lem:all}
+Suppose a family of perfect-tree programs has mean \(r m+o(m)\)
+on perfect sizes \(m\).  There is a complete-tree construction
+with mean \(r n+o(n)\) on the full sequence of sizes.
+\end{lemma}
+\begin{proof}
+Stop at each maximal perfect subtree and apply the corresponding
+program.  Return along the path of nonperfect vertices, sifting
+at each such vertex.  This path has length \(O(\log(n+1))\), so
+the sifts cost \(O(\log^2(n+1))\).  The perfect components occupy
+\(n-O(\log(n+1))\) positions.  For fixed \(\epsilon>0\), the absolute
+error on every sufficiently large component is at most \(\epsilon\)
+times its size.  The remaining components contribute a bounded error
+each, and there are \(O(\log(n+1))\) components in all.  Apply
+Lemma~\ref{lem:relabel}, divide by \(n\) and let \(\epsilon\)
+decrease to zero.
+\end{proof}
+
+\section{Local orders and visits}
+\label{sec:local-orders}
+
+A perfect block of height \(h\) has \(M_h=2^{h+1}-1\) keys.  Height
+counts edges.  We order keys from largest to smallest and construct a
+max-heap.  A mark records comparisons that are still useful.  Some
+marks also indicate work that can be postponed until a later visit.
+The construction keeps the root maximal, except in a specific
+temporary state \(G\) handled by its parent. This section gives the
+local rules. Sections~\ref{sec:lower-construction} and~\ref{sec:global}
+specify where to use them.
+
+\subsection{The rank invariant}
+
+Condition on the full comparison transcript, keeping track of the
+identity of each key as it moves.  An edge \(a>b\) records that \(a\)
+is larger than \(b\).  All orders described below include the transitive
+consequences of their edges.  Our invariant concerns the physical keys,
+including any set aside. On each reached transcript the marks, key
+positions and stated ancestor constraints describe \emph{exactly}
+the order imposed by that transcript.  In particular, when two groups are
+described as disjoint, no comparison in the transcript imposes an
+additional inequality between them.
+
+\begin{lemma}[Conditional shuffle]
+\label{lem:local-shuffle}
+Given a transcript on a uniform random permutation of distinct keys,
+the order is uniform on its linear extensions.  In a disjoint union of
+orders, the internal extensions and the word of group labels in their
+interleaving are mutually independent and uniform.  For two such groups
+of sizes \(a,b\), the first group's maximum wins with probability
+\(a/(a+b)\).  After deleting this winning maximum, the remaining groups
+interleave uniformly with sizes \(a-1,b\).
+\end{lemma}
+
+\begin{proof}
+Every total order consistent with the recorded outcomes follows the
+same decisions, including moves chosen from the marks.  Each such
+order has the same prior probability.  Given one extension of each
+group, every shuffle of the group labels gives a distinct extension
+of the union.  The number of shuffles is independent of the chosen
+extensions.  Conditioning on the first label and then deleting it
+gives the last assertion.
+\end{proof}
+
+The lemma applies below a fixed dominant key, or below a chain of such
+keys, by first deleting that chain.  A singleton free of the remaining
+constraints occupies a uniform insertion slot.  Throughout the local
+proofs we check that a discarded comparison either involves a displaced
+dominant key or follows from the new order.  This check permits repeated
+use of Lemma~\ref{lem:local-shuffle} after a change of marks.
+
+\subsection{Ordinary descent}
+
+A regular block has a root \(r\) known to dominate all its other keys.
+In state \(U\) the two child blocks are disjoint below \(r\).
+In state \(D\) there is also an edge from the larger child root to the
+smaller one.  We call the identity of the larger child the
+\emph{direction}.  A singleton requires no mark.
+
+A visit supplies a key \(x\).  We distinguish two conditional laws.
+In \(H\), \(x>r\).  The incoming key remains available to the caller,
+and the block keeps its keys, possibly with new marks.
+In \(L\), \(x<r\) and \(x\) is otherwise free among the remaining
+keys.  The old root \(r\) goes to the caller and the block absorbs
+\(x\).  A kernel specifies the mean number of comparisons and the
+distribution of the marked output, including any deferred work.
+We add and scale these two quantities componentwise. Equivalently,
+for any continuation price \(g\) on the next mark \(S'\), evaluate
+the kernel as \(\E[\text{cost}+g(S')]\). This convention allows
+composition even when the cost and the output are dependent.
+
+The ordinary rule is the bottom-up descent and ascent of McDiarmid
+and Reed~\cite{MR}, retaining directions.  At a node of size
+\(n=2m+1\), expose the larger child root \(a\), paying one comparison
+in \(U\) and none in \(D\).  In \(U\) either child wins with probability
+\(1/2\), even if their marks differ. Visit the winning child with
+\(x\).  If it keeps its keys, compare \(x\) with \(r\).  If it absorbs
+\(x\), move its former root \(a\) to the root slot.  At a leaf the
+comparison with the leaf key implements the visit directly.
+
+For \(H\) the child receives \(H\), the test against \(r\) succeeds,
+and the parent keeps the direction.  For \(L\), one of the \(n\) slots
+below \(r\) exceeds \(a\).  On this slot the child receives \(H\) and
+the test against \(r\) fails.  The new root \(x\) dominates both
+children, and the direction is retained.  In the other \(n-1\) slots
+the child receives \(L\).  Indeed, on deleting \(a\), the remainder of
+its block, the singleton \(x\), and the other child are disjoint.
+After this call the old comparison between the child roots is an
+ancestor relation through \(a\).  The two updated child sets have no
+cross relation.  With a regular return the new mark is \(U\), whose
+direction is again fair conditional even on which child just received
+the visit and on its internal transcript.
+
+A \emph{vacant fill} supplies a free key to a block whose root slot
+is empty.  In ordinary descent this amounts to a low call below a
+fictitious dominant root, omitting the last test against that root if
+it is reached.  The price is the low price less \(1/n\), with the
+same output marks.  The fill reports whether the supplied key became
+the maximum.  We specify below which other marks admit this operation.
+
+\subsection{Deferring a comparison}
+
+Write \(u,d\) for the triple states \(U,D\).  Ordinary descent in
+a triple costs \(2+\mathbf{1}_{u}\) on \(H\) and
+\(4/3+\mathbf{1}_{u}\) on \(L\), where the indicator refers to the
+input mark.  The high output is \(d\).  The low output is \(d\) with
+probability \(1/3\) and \(u\) otherwise.  These probabilities follow
+by placing \(x\) among the two leaves.
+
+On a visit to \(u\) we can start with Long's delayed
+test~\cite[Section 2.2]{Long}.  Name the leaves
+\(a,z\) in physical order.  Compare \(x\) with \(a\), testing it
+against \(r\) only if it wins.  On \(H\) the two tests succeed and the
+mark remains \(u\).  On \(L\) the three keys \(a,z,x\) are free below
+\(r\).  The mean price is \(3/2\).  Long finishes the triple
+here.  We defer the comparison that would determine its maximum.
+The old root goes to the caller.
+Put \(z\) in the root slot and record the order of \(a,x\) in the leaf
+slots.  The only edge remaining among these three keys is the one
+between \(a\) and \(x\).
+
+More generally, a return of type \(G\) consists of a free key \(z\)
+in the root slot and two regular children whose roots are ordered.
+There is no internal constraint on \(z\).  The direction in this
+representation describes the children only.  When the winning child
+in ordinary descent returns \(G\), promote its old maximum as usual
+and mark the parent \(Q\), recording the location of \(G\).
+The new root dominates both children.  Below it the \(G\) child
+and its regular sibling are disjoint by the same deletion of \(a\)
+as in ordinary descent.
+
+\begin{lemma}[The deferred return]
+\label{lem:local-deferred}
+Suppose a \(Q\) block has children of size \(m\).
+Let \(T\) be the ordered skeleton of the \(G\) child after removing
+its free key \(z\).  Denote by \(F_T\) the mean price of a vacant
+fill of \(T\) with a free key and by \(H_T\) the mean high price
+with a root present.  The high visit costs \(H_T+1\) and retains
+\(Q\).  The low visit costs
+\[
+                  F_T+1+\frac{1}{2m}
+\]
+and returns \(G\) with free key \(z\).  Its ordered children are the
+filled child and the original sibling, with each winning orientation
+having probability \(1/2\) independently of the fill transcript.
+\end{lemma}
+
+\begin{proof}
+Set \(z\) aside, fill \(T\) with \(x\), and compare the resulting
+root with the sibling root.  Test \(x\) against the current root
+\(r\) only when \(x\) became the filled root and won the sibling test.
+On \(H\) the fill costs \(H_T-1\) and the two further tests succeed.
+Restore \(z\).  The tests with the sibling and \(r\) involve a key
+above the entire old block, so the new internal information is confined
+to \(T\).
+
+On \(L\) delete \(r\) and temporarily project out \(z\).
+The remaining groups are \(T\), of size \(m-1\), the sibling of
+size \(m\), and the free \(x\).  Conditional on any fill transcript
+the updated group and the sibling are disjoint, each of size \(m\).
+This gives the fair orientation.  The final test against \(r\)
+occurs exactly when \(x\) is the greatest of the \(2m\) keys in this
+projection.  Its unconditional probability is \(1/(2m)\), and its
+outcome is implied by \(L\).  No test involved \(z\), which can
+therefore be reinserted in a uniform slot even after the child roots
+have been ordered.  This is the asserted \(G\) return.
+\end{proof}
+
+We enable the delayed triple rule in ordinary fills starting at
+height four.  A descent inherits the setting of its caller, with
+explicit choices for the held groups below.  When processing a
+\(Q\) of height \(h\), the fill of its \(G\) child enables the rule
+precisely for \(h\geq4\).  A directed triple always uses ordinary
+descent.  The delayed rule for \(u\) is used only with its root
+present.
+
+At height five we resolve any outgoing \(G\) immediately.  Fill its
+ordered skeleton with its own free key, with delay enabled.
+Lemma~\ref{lem:local-deferred} shows that this is a fresh vacant
+fill even after conditioning on the observed order of the children.
+The skeleton starts with a known direction, so the fill can leave
+\(Q\) but cannot emit another \(G\) at its root.  No \(G\) passes
+from height five to its parent.
+
+At final completion, a \(Q\) fills its \(G\) child with the free key
+using the same delay convention and then completes both children.
+The parent already dominates their union.  There is no need to
+compare their roots.  A regular block without a deferred child
+simply completes both children.  The recorded order of child maxima
+does not bias either internal extension, by
+Lemma~\ref{lem:local-shuffle}.
+
+\subsection{A comparison across the two children}
+
+Suppose a regular child of size \(m\) has a known second key.  Remove
+its root and call the remaining \(m-1\) keys its \emph{open group}.
+We use this operation on directed children and on the guarded children
+defined below.  Write \(K\) for the kernel of filling this vacancy
+conditional on the incoming key losing to the open maximum.  Write
+\(J\) for the corresponding kernel conditional on winning.
+For these children,
+\begin{equation}
+\label{eq:local-open}
+ K=\frac{mL-H}{m-1},\qquad
+ P_J=P_H,\qquad c_J=c_H-1 ,
+\end{equation}
+where \(P\) and \(c\) denote the output mark law and the mean price.
+Indeed, one of the \(m\) low slots exceeds the second key.  On this
+slot the tests and the resulting marks agree with \(H\), after
+identifying the two resulting root positions.  Vacating the root
+saves the last test on this slot alone.  This proves the identities
+for \(D\).  The proof for a guarded child follows inductively from
+the next lemma.  The restriction on the input matters.  At a \(Q\)
+root the uppermost low slot can return \(G\), whereas \(H\) retains
+\(Q\).
+
+In a guarded block the root \(r\) dominates a key \(s\), called the
+guard.  One physical child consists of \(s\) over an open group
+\(P\) of size \(m-1\) with known maximum \(p\).  The other child
+is a regular block of size \(m\) with maximum \(q\).  The guard
+dominates both groups.  Their only additional relation is \(p>q\)
+in \(E_0\), and \(q>p\) in \(E_1\), including the transitive
+consequences of this comparison.  Place the guard on the left in
+\(E_0\) and on the right in \(E_1\).  The root \(r\) may be vacant
+at formation.
+
+\begin{lemma}[Guarded comparison]
+\label{lem:guard}
+Let two regular children of equal size \(m\) have roots \(a,b\).
+Suppose the maximum \(p\) under \(a\) is available or is exposed
+on the ordinary path when \(a>b\).  Assume the two open groups
+admit the operations in \eqref{eq:local-open}.  Conditional on
+\(a>b\), one extra comparison of \(p,b\) yields \(E_0\) with
+probability \((m-1)/(2m-1)\) and \(E_1\) with probability
+\(m/(2m-1)\).  In the second case exchange the two child roots
+alone.  The assertion holds at formation and with a common root
+already present.
+
+Put \(n=2m+1\).  In \(E_i\), an \(L\) visit has the following
+three events, with prices expressed in terms of the open child.
+\[
+\begin{array}{llll}
+\toprule
+\text{Event} & \text{Probability} & \text{Mean price} & \text{Output}\\
+\midrule
+x<p & \dfrac{n-2}{n}\left(1-\dfrac{i}{m}\right)
+    & c_K & D\\[4pt]
+p<x<q & \dfrac{n-2}{n}\dfrac{i}{m}
+    & c_J+1 & D\\[4pt]
+x>\max(p,q) & \dfrac{2}{n}
+    & c_J+i+\dfrac32 & E_i\\
+\bottomrule
+\end{array}
+\]
+In both directed outputs the left child wins.  An \(H\) visit
+costs \(c_J+i+2\) and retains \(E_i\).  A vacant fill has the
+low output law and saves \(1/n\) in mean price.
+\end{lemma}
+
+\begin{proof}
+Delete \(a\) after its win.  The group of size \(m-1\) formerly
+under \(a\) and the entire group of size \(m\) rooted at \(b\)
+interleave uniformly.  The comparison of their maxima gives the
+stated probabilities.  If \(p>b\), keep \(a\) over its own group.
+If \(b>p\), put \(b\) over the former lower group of \(a\) and put
+\(a\) over the former lower group of \(b\).  The old domination by
+\(b\) of this last group is precisely the relation retained by
+\(E_1\).  The previous domination by \(a\) of its own group follows
+through \(b\).  Conversely the two new dominant
+relations and the recorded comparison follow from the transcript.
+Thus every old edge is accounted for in either case.
+The shuffle argument is unchanged by conditioning on exposed internal
+marks used to decide whether to make the extra test.
+
+For a visit, fill the vacancy under \(s\) with \(x\).  If \(x<p\),
+promote \(s\) and leave \(p\) over the updated group.  The order of
+\(p,q\) is now the direction at the root.  In \(E_0\), deletion of
+\(p\) separates the remaining open group from the sibling.  In
+\(E_1\), first delete \(q\) and then delete \(p\) within its own
+group.  Both give the conditional kernel \(K\).
+
+If \(x>p\), the vacant fill has made \(x\) the open side's maximum.
+In \(E_1\) compare \(x\) with \(q\).  If \(x<q\), promote \(s\)
+and put \(x\) above \(P\).  The old inequality \(q>p\) follows
+from \(q>x>p\).  In all remaining cases \(x\) exceeds both maxima.
+Test it against \(s\) and, on success, against \(r\) if present.
+On a low input the larger of \(x,s\) becomes the root and the other
+becomes the guard.  On a high input restore \(s\) and leave \(r\)
+at the root.  All new tests in these cases are implied by the two
+dominant keys and the retained guard relation, together with the
+outgoing maximum.
+
+There are two slots below \(r\) that exceed both \(p,q\).
+Exactly one also exceeds \(s\).  In \(E_1\), conditional on
+\(x<q\), delete \(q\).  The two remaining groups each have size
+\(m-1\).  Projecting onto \(P\) and \(x\) gives probability \(1/m\)
+that \(x>p\).  These counts give the table and the prices, including
+the omitted root test on a vacant fill.  The uppermost low slot has
+the same price and mark law as \(H\).  This establishes
+\eqref{eq:local-open} for a guarded child by induction on height.
+\end{proof}
+
+For a designated pair at formation we compare the two roots first.
+If the right root wins, we use ordinary descent.  On a left win
+we use Lemma~\ref{lem:guard}.  The comparison exposing the direction
+under the left root, when required, is also made by ordinary descent.
+The one additional comparison is charged only on the selected left
+win.  All the kernel identities include the output law, so they
+allow any subsequent word of visits followed by completion.
+
+\section{Building the blocks through 63 keys}
+\label{sec:lower-construction}
+
+On a perfect tree of edge height \(K\geq8\) start with the
+disjoint bottom sevens. Use each parent key at the next merge,
+except when explicitly held back. Move whole blocks with their
+marks. Fix orders on all finite alphabets and use a fixed ordering
+of positions to break ties. Fractions in the inventory
+tables describe limits. No random choices are made by the program.
+
+\begin{lemma}[One batch]\label{lem:batch}
+At a fixed height, schedule disjoint jobs by the observed marks.
+A job uses a bounded number of blocks and fresh keys. Its input
+type determines its conditional mean cost and output probabilities.
+If the counts of the finitely many job types per position converge
+in \(L^1\) to constants, so do the output frequencies and the average
+cost. Their limits are given by the local kernels.
+\end{lemma}
+\begin{proof}
+Condition on the full history just before the jobs. The history
+fixes the allocation. Sorting by the observed marks imposes no
+further comparison. The component orders of distinct jobs are
+disjoint, and the unused keys are singletons. By
+Lemma~\ref{lem:local-shuffle} their internal orders are conditionally
+independent, with exactly the specified laws. For \(N\) positions
+and any sum \(Z\) of bounded job observations (including indicators),
+\[
+ \E\left|\frac{Z-\E[Z\mid\mathcal H]}{N}\right|
+ \leq\frac{\sqrt{\E\operatorname{Var}(Z\mid\mathcal H)}}{N}
+ =O(N^{-1/2}).
+\]
+The conditional mean is a finite linear combination of job counts.
+The same conclusion holds when the observation is a role assigned
+using the physical outcome of the job. All frequencies are bounded,
+so continuous operations on their limiting values preserve convergence
+in \(L^1\), by convergence in probability and boundedness. This covers
+minima and bounded ratios with positive limiting denominator. A class
+of limiting mass zero contributes zero to every bounded average.
+\end{proof}
+
+This lemma concerns a single batch at a time. Its hypotheses
+propagate because all comparisons within a job are internal to
+its output. At each of the finitely many stages the number of
+positions is a fixed multiple of \(2^{K+1}\).
+
+\subsection{Sevens and held pairs}
+
+Make the two triples of a seven by ordinary vacant fills and then
+fill the seven by ordinary descent.  Delay is disabled.  Each triple
+costs two and has mark \(d\) with probability \(1/3\).  The winning
+triple in the final fill receives \(H\) with probability \(1/7\)
+and \(L\) otherwise.  Its direction initially costs \(2/3\) in
+expectation.  The price of a seven is therefore
+\[
+ 4+1+\frac23+\frac17\,2+\frac67\,\frac43=\frac{149}{21}.
+\]
+For \(D\) list the winning child first.  For \(U\) list \(u\) before
+\(d\) when they differ.  The triple laws give the following types.
+\[
+\begin{array}{c|ccccc}
+\text{Type} & 0&1&2&3&4\\
+\hline
+\text{Mark} & \mathtt{Ddu}&\mathtt{Ddd}&\mathtt{Uuu}&
+              \mathtt{Uud}&\mathtt{Udd}\\
+\text{Probability} & 2/21&1/21&8/21&8/21&2/21
+\end{array}
+\]
+
+The sevens have independent internal orders. For \(N\) pairs of sevens, form as many pairs of types \((0,3)\)
+as possible up to \(\lfloor 999\cdot4N/21000\rfloor\).
+Sort the remaining sevens by type and pair consecutive entries.
+Compare the roots in every pair.  Hold the pairs of type \((2,2)\)
+up to a maximum of \(N/2\), leaving their fifteenth key free.
+Fill all other fifteens by ordinary descent without delay, using
+the direction already recorded.  Per eventual block of 31 keys the
+pair counts are
+\[
+\begin{array}{c|rrrrrr}
+\text{Pair} &(0,3)&(0,0)&(1,1)&(2,2)&(3,3)&(4,4)\\
+\hline
+21000\times\text{count} &7992&4&2000&16000&12004&4000 .
+\end{array}
+\]
+In particular the number held per such block tends to \(16/21\).
+The factor \(999/1000\) in the quota leaves a strict margin below
+the supply of type 0. In the sorted remainder at most four pairs
+straddle a type boundary. Thus the table follows by subtracting the
+mixed quota and halving each remaining count, with a bounded rounding
+error. The cap on held pairs always leaves enough ready partners.
+
+For a ready fifteen with child types \(i,j\), use the code
+\(25+5i+j\) for \(D\), winner first, and \(5i+j\) for \(U\),
+with \(i\leq j\).  Match the held groups to ready fifteens in
+increasing order of code, moving codes 18 and 13 to the end in that
+order.  Each held group gets one partner.  Among the remaining
+fifteens make as many \((13,18)\) pairs as possible, then pair
+consecutive codes in sorted order.  These remaining pairs receive
+ordinary vacant fills with delay enabled.
+
+For clarity, the inventory at this step can be computed by taking
+each nonheld entry in the preceding table, orienting its two sevens
+with equal probabilities and applying a directed vacant fill of
+size 15.  In that fill the winning seven receives \(H\) with
+probability \(1/15\) and \(L\) otherwise.  The resulting ready counts
+of codes 13 and 18 per block of 31 are \(9998/39375\) and
+\(3667/13125\), respectively.  The total ready count is \(26/21\).
+The charge so far is \(4(149/21)+2+214/63=304/9\) per block of 31.
+After matching the held groups the only positive limiting counts
+are \(9998/39375\) of code 13 and \(8752/39375\) of code 18.
+Indeed the greedy bookings are differences of prefix counts capped
+at the number held. These operations and the bounded number of
+crossings in each sorted list justify using the limiting counts by
+Lemma~\ref{lem:batch}.
+
+\subsection{Inserting two free keys}
+
+Let \(T\) be a held group of fourteen with maximum \(t\).
+Its partner has root \(u\) above a group \(V\) of fourteen.
+Write \(x\) for the held key and \(y\) for the key at the new
+31-key root.  Set \(y\) aside until the last vacant fill.
+Compare \(t,u\), whose win probabilities are \(14/29,15/29\).
+
+Suppose first that \(t>u\).  Insert \(x\) into \(T\) without delay,
+using the following change in test order.  The winning seven consists
+of \(t\) above six keys.  Let \(b\) be the root of the other seven.
+If \(x\) beats the six, compare it with \(b\) before testing it against
+\(t\).  When \(x<b\), omit the test against \(t\).  For \(x<t\),
+place the filled fifteen headed by \(t\) on the left and the partner
+on the right, with direction \(D\).  For \(x>t\), put \(x\) above
+\(T\) as the guard of \(E_0\), retaining \(t>u\).
+The conditional probabilities of the two cases are \(29/30\)
+and \(1/30\), respectively.
+
+\begin{lemma}[Early comparison]
+\label{lem:local-early}
+Relative to ordinary test order on the \(t>u\) branch, the change
+saves \(1/58\) comparisons in expectation per held pair, including
+the probability of that branch.  After the insertion of \(y\) the
+marks and keys agree pointwise in the two procedures.
+\end{lemma}
+
+\begin{proof}
+Only the case where \(x\) beats all six keys under \(t\) can differ.
+If \(x<t\), the insertion of \(y\) must visit the side headed by
+\(t\).  Under ordinary test order that visit exposes the direction
+between \(x\) and \(b\).  The early comparison provides exactly this
+direction and saves the test against \(t\) precisely when \(x<b\).
+If \(x>t\), the additional comparison against \(b\) costs one and
+is implied by \(x>t>b\).  In all cases the remaining operations agree.
+
+Conditional on \(t>u\) and \(x<t\), project out the partner fifteen
+and delete \(t\).  The probability that \(x\) beats the six yet
+loses to \(b\) is \(1/7-1/14\).  Hence the saving is
+\[
+ \frac{14}{29}\left[
+ \frac{29}{30}\left(\frac17-\frac1{14}\right)-\frac1{30}
+ \right]=\frac1{58}.
+\]
+\end{proof}
+
+Now suppose \(u>t\).  The two groups \(T,V\) interleave freely
+below \(u\).  For a partner of code 18 leave its direction unexposed
+and insert \(x\) into \(T\) with delay enabled.  Otherwise expose
+the direction in \(V\), paying one if unknown, and let \(j\) be the
+winning seven's type.  Insert \(x\) into \(T\) if \(j=2\) and
+into \(V\) otherwise.  Enable delay precisely for \(j\in\{2,3\}\).
+Put the chosen group on the right, with maximum \(p\), and put
+\(u\) over the other group on the left.  Both choices use only
+internal information and hence leave the shuffle law unchanged.
+
+If \(x<p\), the right side receives the conditional open fill \(K\)
+with the chosen delay setting.  If \(x>p\), use \(J\) and compare
+\(x\) with \(u\).  The resulting 31-key skeleton has mark \(D\)
+for \(x<u\) and \(E_1\) for \(x>u\), in the latter case with
+guard \(x\) and retained inequality \(u>p\). When \(x<p\),
+the relation \(u>x\) already follows from \(u>p\).
+The old domination by \(u\) of both groups is thus accounted for
+in either placement.  Including the probability that \(u>t\),
+the three masses are
+\[
+\begin{array}{c|ccc}
+ & x<p & p<x<u & x>u\\
+\hline
+\text{Mass} & 14/30 & 1/30 & 15/(29\cdot30).
+\end{array}
+\]
+Indeed, given \(u>t\), the chance of \(x>u\) is \(1/30\).
+Below \(u\) there are fifteen equally likely slots for \(x\)
+relative to the chosen fourteen.
+
+In all branches fill the final root with \(y\), with delay enabled.
+No comparison has involved \(y\).  For computing the joint cost and
+output law of the two insertions one may use ordinary order on the
+\(t>u\) branch and subtract the unconditional saving in
+Lemma~\ref{lem:local-early}.  It is essential here that the equality
+of outputs is applied after both insertions.
+
+\subsection{Selecting pairs of 31-key blocks}
+
+For later selection we encode a marked tree by a word with one letter
+per nonleaf.  A triple contributes \(\mathtt u\) or \(\mathtt d\).
+At greater heights prefix the two child words by
+\(\mathtt U,\mathtt D,\mathtt Q,\mathtt A,\mathtt B\) for
+\(U,D,Q,E_0,E_1\), respectively.  For \(U\) put the lexicographically
+larger word first, using the alphabet
+\(\mathtt A<\mathtt B<\mathtt D<\mathtt Q<\mathtt U<\mathtt d<\mathtt u\).
+For \(D\) put the winner first, for \(Q\) put the \(G\) child
+first, and for either guard put the open side first.
+Encode the ordered skeleton of \(G\) as directed, with the designation
+of its free key supplied by the parent.
+
+This word identifies a state up to exchanges at \(U\) nodes.
+We use it for counting, keeping the physical order separately.
+Indeed swapping the children of a \(U\) interchanges two equally
+weighted choices. Induction through descent and completion therefore
+preserves the expected charge and every output test invariant under
+such swaps. For a delayed \(u\), either choice of the first leaf
+has the same law by the shuffle lemma. At \(D,Q,E_i\) the
+distinguished roles stay fixed. This argument applies after a
+held insertion as well. In particular we make no claim of equality
+of the raw, oriented output laws. Whenever a role depends on which
+child was visited, assign it \emph{before} normalising the word.
+
+Choose as left candidates the words beginning with
+\(\mathtt{DUUuuUuu}\).  Right candidates begin with
+\(\mathtt{DDDd}\), \(\mathtt{ADDd}\) or \(\mathtt{BDDd}\).
+These conditions give a known direction under the left root and a
+known second key on the right, including the case of a nested guard.
+
+\subsection{Product quotas}\label{sec:quotas}
+
+Use the following rule here and at each of the next three heights.
+Call a pair \emph{designated} if it will try the extra comparison
+on a left win. An ordinary pair in an \emph{active} pool may supply
+new candidates or a reservation.
+
+\begin{lemma}[Integer allocation]\label{lem:quota}
+Given two disjoint candidate lists, set \(p\) to the smaller length.
+From a list of size \(d>0\) with cumulative counts \(s_i\) in fixed
+type order, \(s_0=0\), select
+\[
+ a_i=\left\lfloor p s_i/d\right\rfloor
+     -\left\lfloor p s_{i-1}/d\right\rfloor .
+\]
+Write \(a_i,b_j\) for the two samples. Use the following numbers
+of pairs, taking a table with zero denominator to be empty.
+\[
+\begin{array}{ll}
+ \text{Designated, left } i\text{ and right }j&
+       \lfloor a_i b_j/p\rfloor\\[2pt]
+ \text{Ordinary, pool of size }r=\sum_i r_i&
+       \lfloor r_i r_j/r\rfloor\quad(i<j),\qquad
+       \lfloor r_i^2/(2r)\rfloor\quad(i=j).
+\end{array}
+\]
+Suppose the input frequencies converge in \(L^1\) to constants.
+These tables fit the available copies. With at most \(d_0\) types
+per list the floors leave at most \(d_0^2\) sampled copies on
+either side and \(d_0(d_0+1)\) copies in an ordinary pool.
+If the table has positive limiting mass, the type frequencies
+among its pairs converge in mean to the product of the two input
+laws. Order ordinary pairs by the winner of the root comparison.
+\end{lemma}
+
+\begin{proof}
+For an empty list take an empty sample. Otherwise the counts
+telescope to \(p\), use at most the available copies and
+differ from proportional allocation by less than one per type.
+Before flooring, the rectangular table uses every row and column
+exactly. In the triangular table the incidence at \(i\) is
+\(r_i(\sum_{j\ne i}r_j)/r+r_i^2/r=r_i\), counting the diagonal twice.
+Each floor loses less than one pair. Counting the cells gives
+the stated bounds. After division by the number of positions
+these errors vanish. In the ordinary table a fair root comparison
+splits each off-diagonal entry equally in conditional expectation.
+Dividing by \(r/2\) gives the product on the diagonal too.
+Lemma~\ref{lem:batch} applies to the orientations and ensuing fills.
+For the rectangular table divide by \(p\). In either case the
+actual pair count differs from the divisor by a bounded amount.
+The product law is a limit. With two different types on each side
+and one copy of each, all four rectangular entries are zero.
+\end{proof}
+
+To form the 63-key blocks, use the rectangular table on the two
+samples and the triangular table on \emph{all unselected blocks}.
+Pair the remaining copies from both tables together ordinarily.
+Their total is even. In particular a selected copy left over by
+flooring need not enter a designated pair. All outputs at this
+height enter the same classification. Use delay throughout.
+In a designated pair apply Lemma~\ref{lem:guard} on a left win
+with guard probabilities \(30/61,31/61\), and use ordinary descent
+on a right win.
+
+\begin{proposition}[Lower inventory]\label{prop:local-inventory}
+The limiting left and right fractions at size 31 are \(64/9765\)
+and \(2/315\). The limiting mean formation costs per output,
+before external visits or completion, are
+\[
+ B_{31}=\frac{8679843293}{212388750},\qquad
+ B_{63}=\frac{10169638651601}{116601423750}.
+\]
+\end{proposition}
+\begin{proof}
+Starting at \(304/9\), add for each held pair the comparison of
+\(t,u\), the inspections and open fills on each branch with the
+probabilities above, and the final vacant fill. Use ordinary order
+on \(t>u\) and subtract \((16/21)/58\) overall.
+The remaining ordinary fills on codes \((13,18),(13,13)\) have
+weights \(8752/39375,623/39375\). Accumulate output marks with
+the same weights. Summing on the two prefix sets gives the claimed
+fractions.
+
+Write \(b=2/315\). Remove mass \(b\) proportionally from each
+candidate class. In the residual law the weight of the remaining
+left candidates is \((64/9765-b)/(1-2b)=2/9641\).
+For the 63-key law \(\mu_5\), mix the designated product of the
+two candidate laws with weight \(2b\) and the ordinary product of
+the residual law with itself with weight \(1-2b\).
+Starting at \(2B_{31}\), add one root comparison per pair,
+one extra test on a designated left win and the corresponding
+vacant fill prices. The following intermediate totals allow the
+finite sums to be checked.
+\[
+\begin{array}{c|ccccc}
+ \text{Keys} & U & D & Q & E_0 & E_1\\ \hline
+ 31 & 614/651 & 77/1395 & 0 & 32/40455 & 16/18879\\
+ 63 & 19406/19845 & 29/1323 & 0 & 8/80703 & 124/1210545
+\end{array}
+\]
+The calculation uses only rational operations. Lemmas~\ref{lem:batch}
+and~\ref{lem:quota} justify it on the original permutations.
+\end{proof}
+
+\section{Selection and the limiting comparison count}
+\label{sec:global}
+
+Only three adaptive layers remain. We first specify the algorithm
+and calculate the distributions it needs. We then price each change
+with all its future visits included.
+
+\subsection{The three passes}\label{sec:global-policy}
+
+A \emph{reservation} is a flag for one decision on the first subsequent
+visit, high or low. A \emph{retired} block takes part in ordinary
+merges with all its flags but is ineligible for higher selection.
+The flags are separate from the word encoding the marks.
+
+Let \(\mathcal R\) be the class of right candidates on 31 keys.
+At height five reserve every \(U\) block with a child in \(\mathcal R\). Within the remaining
+\(U\) blocks, denoted by \(T\), score the eight sevens by
+\[
+\begin{array}{c|ccccc}
+\text{Word}&\mathtt{Uuu}&\mathtt{Qdu}&\mathtt{Uud}&
+              \mathtt{Qdd}&\mathtt{Udd}\\ \hline
+\text{Score}&0&1&2&3&4 .
+\end{array}
+\]
+All other scores are infinite. Sum the eight scores if both 31-key
+roots and all four 15-key roots are \(U\), and use infinity otherwise.
+Let \(X,Z\subset T\) have scores at most eight and exactly nine,
+respectively. Let \(Y\) consist of the blocks beginning with
+\(\mathtt{DDDD}\).
+
+To form height \(k=6,7,8\), use Lemma~\ref{lem:quota} with one
+rectangular and two triangular tables. Fill each slot by role
+and word, breaking ties by position. Equal words in different
+pools cannot be substituted for one another.
+\begin{enumerate}
+\item Take the proportional samples from the current left and right
+candidates, initially \(X,Y\). Only the rectangular entries are
+designated. Compare their roots and use Lemma~\ref{lem:guard} on
+a left win, exposing the direction in the winner. A right win uses
+ordinary descent. Retire the output in either case.
+\item The \emph{unselected} left candidates, together with \(Z\)
+at the first pass only, form \(\Law_{k-1}\). Use a triangular table
+in this pool. Its ordinary \(U\) outputs are the next left candidates.
+\item The second ordinary pool starts at
+\(\Pool_5=T\setminus(X\cup Z)\). Use a triangular table in
+\(\Pool_{k-1}\). Its \(D\) outputs are the next right candidates.
+For each \(U\) output inspect the child that received the low visit.
+If it now has mark \(D\), reserve the parent. Otherwise put the
+parent into \(\Pool_k\).
+\end{enumerate}
+Retire all reserved blocks and all outputs without a new role.
+Pair every remaining input ordinarily, including earlier retirements,
+unused right candidates and all copies left over by flooring.
+Use fixed order and retire the outputs. The remaining inputs
+are even in number since each table removes whole pairs. Earlier
+retirements can be numerous. Only the losses from the floors have
+a uniform constant bound.
+
+No later choice needs the outcomes of designated or remaining
+ordinary pairs. One may therefore set aside their jobs with their
+fresh roots, executing them in dependency order after the three
+passes, as in Lean. The active ordinary pairs are executed at each
+pass. After height eight use ordinary merges throughout, honouring
+flags on visits. Finally complete the heap from the top down.
+
+\paragraph{First visit.}
+Clear the flag and expose the larger child root \(a\), with the
+other root \(b\). Put the winner first, moving the two whole blocks
+if necessary. Use the extra comparison of Lemma~\ref{lem:guard}
+with the common root present under the following conditions.
+\begin{itemize}
+\item At height five require the loser to be in \(\mathcal R\)
+and the winner to be \(U\) or \(D\). Expose the direction in the
+winner if necessary. Its winning fifteen must be \(U\) with
+seven-key scores summing to at most seven.
+\item At heights six through eight the untouched child must win.
+Expose its direction. At height six let \(P\) be its winning
+31-key child. Give the winner class \(i=0\) if \(P\) and both
+its 15-key children are \(U\), class \(1\) if only the requirement
+on \(P\) holds, and class \(2\) otherwise. Give the loser class
+\(j=0,1,2\) for prefixes \(\mathtt{DDDDu}\), \(\mathtt{DDDDd}\),
+and all other words, respectively. Accept exactly \(i\le j\le1\).
+Heights seven and eight impose no additional test.
+\end{itemize}
+On rejection continue ordinary descent. The exposures used in the
+tests lie on that same descent. On acceptance the winner's direction
+and the loser's second key are known. The guard lemma thus applies.
+Unused flags expire for free. A reserved block has no reserved
+descendant, since only active inputs can produce a reservation.
+
+\subsection{The four transitions}\label{sec:transitions}
+
+Write \(x,y,z,t\) for the masses of \(X,Y,Z,T\) under \(\mu_5\).
+Summing on the specified words gives
+\[
+\begin{aligned}
+ x&=\frac{2176245913784}{141846978515625},&
+ y&=\frac{379}{29295},\\
+ z&=\frac{15877277258732}{1390100389453125},&
+ t&=\frac{198292}{205065}.
+\end{aligned}
+\]
+For example, for a \(U\) component of the mixture for \(\mu_5\),
+use the two 31-key score polynomials with infinite scores omitted.
+Within a product component multiply the polynomials, then add with
+the component weights. Coefficients through degree eight give \(x\)
+and the ninth gives \(z\). A finite score already excludes a child in \(\mathcal R\).
+
+Let \(\ell_j,w_j\) be the masses of \(\Law_j,\Pool_j\) relative
+to \emph{all} positions at height \(j\), and let \(\lambda_j,\nu_j\)
+be their conditional laws. With \(\mu_C=\mu_5(\cdot\mid C)\),
+\[
+\begin{aligned}
+ \ell_5&=x-y+z,&
+ \lambda_5&=\bigl((x-y)\mu_X+z\mu_Z\bigr)/\ell_5,\\
+ w_5&=t-x-z,&
+ \nu_5&=\mu_{T\setminus(X\cup Z)} .
+\end{aligned}
+\]
+A proportional sample and its remainder of positive limiting mass
+both retain the original conditional law, by the cumulative floors.
+
+Write \(H\nu,L\nu\) for the output laws of visits to a draw from
+\(\nu\), dropping the cost. In \(U(\alpha,\beta)\) and
+\(D(\alpha,\beta)\) the children are independent draws from the
+two laws, listed touched first even if a \(U\) word stores them
+in the opposite order. In \(D\) the touched child wins.
+For one pass put
+\[
+ m=M_{k-1},\quad r=1/M_k,\quad
+ (\ell,\lambda,w,\nu)=(\ell_{k-1},\lambda_{k-1},w_{k-1},\nu_{k-1}).
+\]
+Put \(\nu^-=(mL\nu-H\nu)/(m-1)\). The table lists the outputs
+needed for pricing and for the next pass. Only the reservation row
+is needed at height eight.
+\begin{equation}\label{eq:pools}
+\begin{array}{llcl}
+\toprule
+\text{Pool}&\text{Output role}&\text{Mass}&\text{Conditional law}\\
+\midrule
+ \Law_{k-1}&\text{left candidate}&\ell(1-r)&U(L\lambda,\lambda)\\
+ \Pool_{k-1}&\text{right candidate}&wr&D(H\nu,\nu)\\
+ \Pool_{k-1}&\text{reserved}&w(1-r)/m&U(H\nu,\nu)\\
+ \Pool_{k-1}&\text{continuing}&w(1-r)(1-1/m)&U(\nu^-,\nu)\\
+\bottomrule
+\end{array}
+\end{equation}
+
+To verify the table, orient each ordinary pair by its root comparison.
+Lemma~\ref{lem:quota} gives the product law in that order. The
+formation key has the highest slot with probability \(r\), yielding
+\(D\) after a child \(H\), and otherwise yields \(U\) after a
+child \(L\). For a child from \(\Pool_{k-1}\) the input mark is \(U\).
+On \(L\) its output is \(D\) precisely when it sends \(H\) down
+one more level. This event has probability \(1/m\), independently
+of its initial word, and the mark law then agrees with \(H\nu\).
+Sending \(L\) instead can give \(U\) or, at height five, \(Q\).
+Thus the sublaw with \(D\) removed is \(L\nu-H\nu/m\).
+Conditioning changes only the touched side. In particular \(\nu^-\)
+is a probability law. The mass column needs no factor \(1/2\),
+since both the population and the number of positions halve.
+
+Write \(q_k\) for the limiting number of designated pairs divided
+by the number of \emph{input} positions at pass \(k\). Direct
+substitution gives
+\[
+\begin{array}{lll}
+ q_6=y & < x, & w_6=w_5(126/127)(62/63),\\
+ q_7=w_5/127 & < \ell_5(126/127), &
+       \ell_6=\ell_5(126/127)-q_7,\\
+ q_8=w_6/255 & < \ell_6(254/255), &
+       w_7=w_6(254/255)(126/127).
+\end{array}
+\]
+In each row the left supply exceeds the right, and both are positive.
+In particular the factor \(62/63\) enters \(q_8\). Denote the left
+and right candidate laws at input height \(j\) by \(\xi_j,\eta_j\).
+They start at \(\mu_X,\mu_Y\). The first two rows of \eqref{eq:pools}
+give \(\xi_k,\eta_k\), with \(\lambda_k=\xi_k\) whenever the
+remainder is used. The last row gives \(\nu_k\).
+Applying Lemma~\ref{lem:batch} twice, at \(k=6,7\), gives convergence
+in mean of all input histograms needed through height eight. The
+reservation row can also be integrated directly at the last pass.
+
+\subsection{Ordinary continuation}\label{sec:ordinary}
+
+For a physical state \(S\), including its flags, let \(C(S,w)\)
+denote the expected cost of visits \(w\in\{H,L\}^*\) and final
+completion. Fix a position of height \(j\geq5\) in a perfect tree
+of height \(K\) with ordinary ancestors. Let \(\pi_{j,K}\) be
+the law of its incoming word after formation. Start with the empty
+word at height \(K\). At each height \(h>j\) prepend \(L\) for
+the vacant fill, and start with a fair choice of child. Read the
+letters in order.
+\begin{itemize}
+\item On \(H\), or with probability \(1/M_h\) on \(L\), send
+\(H\) to the chosen child and keep the choice.
+\item Otherwise send \(L\) to that child and choose again fairly.
+\end{itemize}
+Retain only letters sent to the child on the path to the position,
+using the choice \emph{before} each step. The retained word is the
+input at the next height. Lemma~\ref{lem:local-shuffle} justifies
+these conditional probabilities even given the internal histories.
+A low return separates the children again, and no \(G\) crosses
+the height-five boundary. Thus routing above a block uses only
+sizes. Define its ordinary continuation cost by
+\[
+ \Phi_{j,K}(S)=\sum_w\pi_{j,K}(w)C(S,w).
+\]
+
+\begin{lemma}[Regrouping]\label{lem:global-regroup}
+Given the history before an ordinary merge of two height-\((k-1)\)
+blocks \(A,B\), let \(c\) count its comparisons, including the
+root comparison, and let \(S\) be the output before any new flag.
+There is a constant \(a_{k,K}\) independent of the inputs such that
+\begin{equation}\label{eq:regroup}
+ \E[c+\Phi_{k,K}(S)\mid\mathcal H]
+   =a_{k,K}+\Phi_{k-1,K}(A)+\Phi_{k-1,K}(B).
+\end{equation}
+\end{lemma}
+\begin{proof}
+Run the fill and the parent word together. Comparisons at the
+parent alone have a mean \(a_{k,K}\) given by the routing rule,
+omitting the vacant root test. Each child receives the marginal
+word law \(\pi_{k-1,K}\) and is finished once. Conditional on the
+letters it uses its own kernels, since each routing probability
+above it is independent of its internal state. Adding expectations
+suffices even though the two words are dependent.
+\end{proof}
+
+The total of the parent charges has a short recurrence. Write
+\(e(w)=1\) if \(w\) ends in \(H\) and zero otherwise, including for
+the empty word. For \(d\) ordinary levels above height five let
+\(N_d(w)\) count in expectation all work strictly above the
+boundary, including formation and the incoming word \(w\). Then
+\begin{equation}\label{eq:affine}
+\begin{aligned}
+ N_d(w)&=A_d+d|w|+B_d^* e(w),& A_0&=B_0^*=0,\\
+ A_d&=2A_{d-1}+d+rB_{d-1}^*,&
+ B_d^*&=(1-r)(1+B_{d-1}^*),\qquad r=1/M_{5+d}.
+\end{aligned}
+\end{equation}
+Indeed let \(z\) list all letters sent to the two children,
+in time order, while reading \(Lw\). A direction costs one initially and
+after each \(L\) in \(z\) except a final \(L\). A root test costs
+one on each \(H\) except at formation. The resulting top cost is
+\[
+ 1+|w|+e(z)-\ind_{\{z_1=H\}}.
+\]
+The last indicator has mean \(r\) and \(e(z)\) has mean
+\(r+(1-r)e(w)\). The two child lengths add to \(1+|w|\).
+Their two final indicators add to \(e(z)\), since a change of
+child requires sending \(L\). Induction gives \eqref{eq:affine}.
+Equivalently, \(B_d^*=d-(2^{d+1}-d-2)/M_{5+d}\), so a new
+level \(h=5+d\) adds, before normalisation,
+\[
+ A_d-2A_{d-1}
+ =d-\frac{2^d-d-1}{M_{h-1}}+\frac{2^{d+1}-d-3}{M_h}.
+\]
+Consequently the ordinary comparison count with the limiting
+height-five law, divided by \(2^{K+1}\), is
+\begin{equation}\label{eq:global-base}
+ R_K=\frac{B_{63}+\E_{\mu_5}\Phi_{5,K}}{64}
+                +\frac{A_{K-5}}{2^{K+1}} .
+\end{equation}
+The blocks in this expression start without flags.
+
+
+\subsection{The seven corrections}\label{sec:global-price}
+
+After a win on the first side and the prescribed exposures, let
+\(A,B\) be the two child states in winning and losing order. Write
+\(C_F(A,B;w)\) for the price with common root mark \(F=D,E_0,E_1\).
+The lower groups keep their physical indices \(0,1\). In \(E_1\)
+only the two roots change places. For \(m=M_{k-1}\) define
+\begin{equation}\label{eq:global-diff}
+ D_k(A,B;w)=1-C_D(A,B;w)
+ +\frac{m-1}{2m-1}C_{E_0}(A,B;w)
+ +\frac{m}{2m-1}C_{E_1}(A,B;w).
+\end{equation}
+The one pays for the extra comparison. Its probabilities are those
+of Lemma~\ref{lem:guard} even given the exposures, since these only
+inspect internal orders. Define
+\begin{equation}\label{eq:global-two-prices}
+\begin{aligned}
+ F_{k,K}(A,B)&=\sum_w\pi_{k,K}(w)D_k(A,B;Lw),\\
+ J_{k,K}(A,B)&=\sum_{w\ne\varnothing}\pi_{k,K}(w)D_k(A,B;w).
+\end{aligned}
+\end{equation}
+The first is the change on a designated left win. The vacant saving
+\(1/M_k\) cancels. The second is the change for an accepted first
+visit. The empty word contributes zero, since the flag then expires
+and completion is unchanged.
+
+Use \(\widehat\alpha\) for the law after exposing the direction of
+a \(U\) draw from \(\alpha\). At height five draw from \(\mu_5\)
+and apply the reservation and first-visit tests with their fair
+orientations. Let \(I_5\) indicate success of both, with the two
+exposed states \(A,B\) on success. Put
+\begin{equation}\label{eq:j5}
+ j_{5,K}=\frac1{64}\E[I_5 J_{5,K}(A,B)] .
+\end{equation}
+This uses the joint law within one 63-key block. For the three
+passes let \(I_6\) indicate the test \(i\le j\le1\) and put
+\(I_7=I_8=1\). With rejected terms set to zero, the six other
+changes in comparisons per \(2^{K+1}\) positions are
+\begin{equation}\label{eq:upper-changes}
+\begin{aligned}
+ f_{k,K}&=\frac{q_k}{2^{k+1}}\,
+    \E_{\widehat\xi_{k-1}\otimes\eta_{k-1}} F_{k,K}(A,B),\\
+ j_{k,K}&=\frac{w_{k-1}}{M_k\,2^{k+1}}\,
+    \E_{\widehat\nu_{k-1}\otimes H\nu_{k-1}}
+       [I_k J_{k,K}(A,B)] .
+\end{aligned}
+\end{equation}
+Indeed \(2q_k\) of the output positions are designated in the limit,
+and the left root wins with probability \(1/2\). For a reservation,
+the untouched side wins the next comparison with probability \(1/2\)
+conditional on the formation transcript. Thus its factor before
+division by \(2^{k+1}\) is \(w_{k-1}(1-1/M_k)/(2m)=w_{k-1}/M_k\).
+The product in the second line holds \emph{before} applying \(I_k\).
+At height six we sum over \((0,0),(0,1),(1,1)\), keeping the joint
+test inside the expectation. Hypothetical exposures in these formulas
+charge nothing on the empty word.
+
+\begin{proposition}[Perfect-input limit]\label{prop:global-limit}
+For the completed construction on \(M_K\) keys let \(T_K\) be its
+comparison count. With the rational sum
+\[
+ S_K=R_K+j_{5,K}+\sum_{k=6}^8(f_{k,K}+j_{k,K}),
+\]
+we have \(\E T_K/2^{K+1}=S_K+o(1)\). Each of the eight terms
+converges, and we write \(\rho=\lim_K S_K\).
+\end{proposition}
+\begin{proof}
+For the accounting execute every pair at its assigned height.
+Deferring retired jobs gives the same costs since their answers
+are never used for selection. Sum \eqref{eq:regroup} over the
+pairs actually chosen, adding the conditional change on each
+designated left win and the change in \(\Phi\) at each new flag.
+Every input occurs exactly once. After taking expectations, adjacent
+layers cancel, leaving formation through height five, the initial
+continuation costs, the ordinary parent charges and the seven
+corrections. At the top \(\Phi_{K,K}\) is just completion.
+This identity is exact with the actual random inventories. It never
+compares the future pairings of two different runs.
+
+Under ordinary continuation a new ancestor of height \(h>j\)
+appends a letter to a specified height-\(j\) position with probability
+\(2^{j-h}\). It reaches one of \(2^{h-j}\) positions and routing
+is symmetric. Thus the mean word length is at most one. At the
+fixed heights \(5,\ldots,8\) a visit and completion each have
+bounded cost. Hence all coefficients multiplying the normalised
+frequencies are uniformly bounded in \(K\). For a frequency vector
+\(P_K\) on a fixed alphabet converging in mean to \(P\), and
+any such price vector \(g_K\), the error is at most
+\[
+ \left|\E\langle P_K-P,g_K\rangle\right|
+ \le \|g_K\|_\infty\,\E\|P_K-P\|_1=o(1).
+\]
+Use this estimate for the initial marks, the pair tables and the
+reservation outcomes, with Lemmas~\ref{lem:batch} and~\ref{lem:quota}.
+Together with the formation-cost limit this gives the asserted
+approximation. No rate of convergence of the inventories is needed.
+
+Finally couple consecutive heights by retaining the two old subtrees
+before completion and adding just the new root merge. Earlier
+letters are unchanged. At a fixed position the change in cost,
+including completion, is bounded on a hit and zero otherwise.
+The hit probabilities are summable in \(h\), as are the normalised
+increments of the ordinary top cost in \eqref{eq:affine}. This proves
+absolute summability of successive differences term by term.
+\end{proof}
+
+\section{A rational enclosure of the coefficient}\label{sec:numerical}
+
+We compute all eight terms of \(S_{50}\) exactly. The main
+observation is that a high visit before another visit has a simple
+price. This lets us sum over the incoming words by counting their
+low letters. Only the infinite tail in height needs an error bound.
+
+\subsection{Visits, completion and the height tail}
+
+After separating the tests in \eqref{eq:j5} and
+\eqref{eq:upper-changes}, the continuations have no flags.
+Write \(C(w)=C(S,w)\), including completion, for such a state
+\(S\) at heights five through eight.
+
+\begin{lemma}[High visits]\label{lem:erase}
+For any nonempty suffix \(b\) and any prefix \(a\),
+\[
+ C(aHb)-C(ab)=C(aHH)-C(aH).
+\]
+\end{lemma}
+\begin{proof}
+Fix the state after \(a\). Couple an extra high visit by using a
+key above the whole block. It returns to the caller, leaving all
+keys in place. The only information gained about old keys consists
+of the directions exposed on the way down. The next visit takes
+that same downward path, since every choice on it precedes the
+test of the incoming key at that node. In a guard we descend into
+the open group, and in \(Q\) we set aside the free key and descend
+into its skeleton. A delayed triple inspects the same leaf. On a
+high return the guard or the free key is restored.
+
+Thus the first letter of \(b\) uses exactly the exposed directions
+it would otherwise have paid to find. Its output is unchanged,
+including any deferred work. This is true both for \(H\) and for
+\(L\), with the same saving. A second high visit exposes no new
+direction. Taking \(b=H\) therefore measures the extra cost for
+every \(b\), and averaging over \(a\) proves the result.
+\end{proof}
+
+\begin{lemma}[Price of a letter]\label{lem:num-cost}
+For an unflagged state \(S\) of height \(5\le j\le8\) with
+no flags below, and \(t=H,L\),
+\[
+ 0\le C(S,wt)-C(S,w)\le V_j=2j+1 .
+\]
+\end{lemma}
+\begin{proof}
+Charge the change in expected completion cost with each visit,
+reserving for each \(G\) the price of its refill and subsequent
+completion. At height five immediate resolution spends just this
+reserve. It suffices to bound one step from each possible state,
+then average over the state after \(w\).
+
+For one step induct from \(j=1\) with either delay setting,
+including the reserve on any outgoing \(G\). For the open calls
+of \eqref{eq:local-open} use \(V_j-1\) for \(J\) and \(V_j\) for
+\(K\), with the same lower bound zero. Triples satisfy these
+bounds directly, including \(3/2+1\) with delay. At a regular
+parent completion adds over the children. Ordinary descent adds
+at most two tests, one fewer with direction known. In \(E_i\)
+the extra tests number at most three on a child \(J\) and zero
+on a child \(K\), by Lemma~\ref{lem:guard}. The parent's own
+\(J\) omits a test, and its \(K\) just excludes the highest slot.
+Taking mixtures preserves the bounds.
+
+At \(Q\) a low spends the reserve for the \(G\) child and
+adds \(1+1/(2m)\) by Lemma~\ref{lem:local-deferred}. The new
+reserve is a directed refill, a mixture of a child high and a
+child low, within \(V_{j-1}\) beyond child completion. A high at
+\(Q\) keeps the free key aside. In its pending child, the next
+fill of the skeleton saves precisely the directions exposed by
+the high, by the same argument as Lemma~\ref{lem:erase}. The
+net increment there is the repeated high fee. It costs two
+on a pending triple, or a repeated high one level down plus
+one, hence at most \(V_{j-1}\). The parent adds one test.
+\end{proof}
+
+On adding level \(h>8\), put \(d=h-5\). By \eqref{eq:affine},
+\(0\le B_{d-1}^*\le d-1\), so the new navigation charge
+\(d+B_{d-1}^*/M_h\) is between \(d\) and \(d+1\).
+Exactly one boundary position receives a letter, costing from
+zero to 11. Hence
+\[
+ h-5\le 2^{h+1}(R_h-R_{h-1})\le h+7.
+\]
+For a correction put \(s=0\) at formation and \(s=1\) at a first
+visit. On a hit, the difference of the two increments has absolute
+value at most \(V_k\). The test adds at most \(s\) to this bound.
+Let \(b_{k,s}\) be the multiplier of the corresponding conditional
+price, including acceptance. Thus
+\[
+ b_{5,1}=\frac{\Pr(I_5=1)}{64},\qquad
+ b_{k,0}=\frac{q_k}{2^{k+1}},\qquad
+ b_{k,1}=\frac{w_{k-1}\Pr(I_k=1)}{M_k2^{k+1}}\quad(6\le k\le8).
+\]
+Here and below the probabilities use \eqref{eq:j5} and
+\eqref{eq:upper-changes}. The same finite sums as in
+Section~\ref{sec:transitions} give
+\[
+ \Pr(I_5=1)=\frac{5277102221}{1482773748750},\qquad
+ \Pr(I_6=1)=\frac{1301797033157684841537750837907339}
+                   {2049845159027873211124861787701248}.
+\]
+Since \(\sum_{k,s} b_{k,s}2^{k+1}(V_k+s)<1\) even replacing
+\(\Pr(I_6=1)\) by one, the hit probability \(2^{k-h}\) gives
+\(h-6\le 2^{h+1}(S_h-S_{h-1})\le h+8\). Thus \(S_K\) increases
+to \(\rho\) from \(K=8\), with the absolutely convergent series
+\begin{equation}\label{eq:series}
+ \rho=S_8+\sum_{K\ge8}(S_{K+1}-S_K),\qquad
+ \frac{K-4}{2^{K+1}}\le\rho-S_K\le\frac{K+10}{2^{K+1}}
+ \quad(K\ge8).
+\end{equation}
+
+\subsection{Counting low letters}\label{sec:moments}
+
+For each \(i\ge0\) use the three price increments
+\begin{equation}\label{eq:triple}
+ v_i(S)=(x_i,y_i,z_i)=
+ \bigl(C(L^{i+1})-C(L^i),\
+       C(L^iH)-C(L^i),\
+       C(L^iHH)-C(L^iH)\bigr).
+\end{equation}
+Use expectations for a law of states. The indices distinguish
+these quantities from the population masses in Section~\ref{sec:transitions}.
+
+Let \(R\) count the low letters in the random word. Put
+\(p_i=\Pr(R=i)\), \(e_i=\Pr(R=i,\ \text{last letter }H)\)
+and let \(t_i\) be the mean number of high letters with exactly
+\(i\) preceding lows. The empty word has no last letter. By removing the nonfinal high
+letters in order from the beginning we get
+\begin{equation}\label{eq:dot}
+ \E C(w)=C(\varnothing)+\mathcal I(v),\qquad
+ \mathcal I(v)=\sum_{i\ge0}
+ \bigl(\Pr(R>i)x_i+e_i y_i+(t_i-e_i)z_i\bigr).
+\end{equation}
+Indeed at each removal only \(L^i\) precedes the letter removed.
+A terminal \(H\) costs \(y_R\).
+In particular the operations on the lists \(v=(v_i)\) induced
+by a visit, forgetting its own price, are
+\begin{equation}\label{eq:HL}
+ (\mathsf L v)_i=v_{i+1},\qquad
+ \mathsf H v=\bigl((x_0-y_0+z_0,z_0,z_0),v_1,v_2,\ldots\bigr).
+\end{equation}
+
+\paragraph{Routing.}
+Let \(P,E,T\) have coefficients \(p_i,e_i,t_i\), starting
+at height \(K\) with \((1,0,0)\). For one step from height \(h\)
+to a child put \(r=1/M_h,\ g=1+(u-1)M_{h-1}/M_h\). Then
+\begin{equation}\label{eq:binomial}
+\begin{aligned}
+ P^*(u)&=gP(g),\\
+ 2E^*(u)&=gE(g)+r\bigl(P(g)-E(g)\bigr),\\
+ 2T^*(u)&=gT(g)+r\frac{1-gP(g)}{1-g}.
+\end{aligned}
+\end{equation}
+Fix the parent word \(w\) and read \(Lw\). Conditional only on
+the previous indicators of delivery of \(L\) to this child, the
+direction stays fair by induction. A low emission resets it even
+on a miss. A high emission has probability independent of the side
+and retains the direction. The indicators do not reveal where a high
+went. Thus each low input delivers a low with probability
+\((1-r)/2=M_{h-1}/M_h\). After \(b\) low inputs the generating
+polynomial is \(g^b\). Composing the first line gives
+\(P_{j,K}(u)=\prod_{h=j+1}^K(1+(u-1)M_j/M_h)\).
+
+The child ends in \(H\) exactly when the final emission is \(H\)
+to it, since a high retains the direction. If \(w\) ends in \(H\)
+there have been \(R+1\) low inputs. Otherwise the last low input
+must emit high after \(R\) previous lows. This gives the second line.
+For the third, a high input of \(w\) with \(b\) preceding lows
+in \(w\) contributes \(g^{b+1}/2\), counting the formation letter.
+The low inputs of \(Lw\) together contribute
+\(r(1+g+\cdots+g^R)/2\). Averaging gives the polynomial quotient
+in \eqref{eq:binomial}.
+
+\subsection{Computing the price lists}\label{sec:marginal}
+
+Use \(\mathcal I_k\) for \eqref{eq:dot} under \(\pi_{k,K}\).
+Combine the three lists into \(\Delta\) with the coefficients in
+\eqref{eq:global-diff}. Completion of the same two lower groups
+cancels on the empty word. Thus
+\begin{equation}\label{eq:priced}
+ F_{k,K}=1+\Delta x_0+\mathcal I_k(\mathsf L\Delta),\qquad
+ J_{k,K}=1-p_0+e_0+\mathcal I_k(\Delta).
+\end{equation}
+This uses \(\Pr(w=\varnothing)=p_0-e_0\). At height five use the difference
+of the two lists after and before the extra test, conditional on
+acceptance, and multiply by the probability in \eqref{eq:j5}.
+
+First take \(k\ge6\), \(n=M_k\), \(m=M_{k-1}\),
+\(r=1/n\). Write \(D=D(A,B)\) for side zero winning and
+\(LA\) for the output law of a low visit to \(A\). For ordinary pairs,
+\begin{equation}\label{eq:ordinary-list}
+\begin{aligned}
+ v_0(D)&=((1-r)x_0(A)+r(1+y_0(A)),\,1+y_0(A),\,1+z_0(A)),\\
+ v_{i+1}(D)&=r v_i(HD)+(1-r)v_i(U(LA,B)),\\
+ v_i(U(A,B))&=\tfrac12\bigl(v_i(D(A,B))+v_i(D(B,A))\bigr)
+                        +\ind_{\{i=0\}}(1,1,0).
+\end{aligned}
+\end{equation}
+The first line charges the child and the root test. The second
+conditions on the first low. Exposing a \(U\) direction in
+advance saves one on any nonempty word, reducing \(v_0\) by
+\((1,1,0)\).
+
+For \(E_j\) use physical sides \(A,B\) as in \eqref{eq:global-diff}
+and let \(P\) be the open side, \(A\) for \(j=0\) and \(B\) for
+\(j=1\). Put \(q=(n-2)/n\). On a low visit the directed return has
+probability \(q\). Its conditional price \(d_j\), including the
+change in completion, and its output \(S_j'\) are
+\[
+\begin{array}{c|cc}
+ j&d_j&S_j'\\ \hline
+ 0&(m x_0(A)-y_0(A))/(m-1)&D(KA,B)\\
+ 1&x_0(B)&D(A,LB)
+\end{array}
+\]
+Here \(K\) on a child denotes the open kernel in
+\eqref{eq:local-open}. In the second row the middle event of
+Lemma~\ref{lem:guard} restores the omitted comparison in \(J\).
+Consequently the conditional kernel is
+\(((m-1)K+H)/m=L\), for both price and output. We obtain
+\begin{equation}\label{eq:guard-list}
+\begin{aligned}
+ v_0(E_j)&=\bigl(qd_j+(1-q)(y_0(P)+\tfrac12+j),\
+                       1+j+y_0(P),\ 1+j+z_0(P)\bigr),\\
+ v_{i+1}(E_j)&=q v_i(S_j')+(1-q)v_i(HE_j).
+\end{aligned}
+\end{equation}
+These formulas use only the two child lists and constants.
+They are affine in the two lists together. Thus one can use
+the two marginal laws \emph{after} applying any joint filter.
+
+\paragraph{The 63-key boundary.}
+One can evaluate the starting lists by the local rules of
+Section~\ref{sec:local-orders}. We give the shortcut used in our
+calculation. Work within each product component of the two
+31-key children. At size 31 count an outgoing \(G\) as immediately
+filled with its own free key for the purpose of forming lists.
+The resulting low operation still obeys Lemma~\ref{lem:erase}.
+Use this operation in \eqref{eq:ordinary-list}. It precharges a
+fill that completion would have made anyway.
+
+There is just one adjustment. When a child returns \(G\) with
+directed skeleton \(S\), write \(S^*\) for the result of its
+vacant fill. Evaluate \(z_0(S)\) with a fictitious dominant root.
+With \(B\) the sibling, replace \(v_0(U(S^*,B))\) in the second
+line of \eqref{eq:ordinary-list} on this event by
+\[
+ \bigl(x_0(U(S^*,B))+1/62-1/63,\quad 1+z_0(S),\quad 1+z_0(S)\bigr).
+\]
+Indeed a low visit to the actual \(Q\) pays for the same child
+fill, a fair sibling test and an expected \(1/62\) for the root
+test. It then resolves the new \(G\) by a directed vacant fill
+at 63, saving \(1/63\). This gives the stated difference from an
+ordinary low visit in \(U\) and exactly the same output, so no
+later entry changes. A high visit costs one above the skeleton.
+Any directions it exposes are saved on the eventual child fill,
+leaving its repeated high price \(z_0(S)\). The open sides in
+\eqref{eq:guard-list} have known second keys and cannot return \(G\).
+This completes a finite recursion. At height \(k\) the external
+word has length at most \(K-k\). Each step down adds at most one
+formation letter. Thus \(K-5\) triples at height five suffice.
+
+\paragraph{The height-six filter.}
+For a check on the one joint test above height five, let
+\(a_i,b_i\) be the probabilities of classes \(i\) on the two
+sides of \(\widehat\nu_5\otimes H\nu_5\). For each component of
+\(\nu_5\), average over its two orientations. Classify the
+winning 31-key child directly on the first side and after \(H\)
+on the second. The two rows give integer numerators with the
+indicated denominators.
+\[
+\begin{array}{c@{\qquad}rrr}
+ & d&d p_0&d p_1\\ \hline
+ p=a &6534914496743424&4948879257710299&1338738927314375\\
+ p=b &313675895843684352&135655896545568499&100268871614816837
+\end{array}
+\]
+Thus \(\Pr(I_6=1)=a_0(b_0+b_1)+a_1b_1\).
+For \eqref{eq:priced} use the two conditional lists within each
+of the three admitted class pairs and weight their price by
+\(a_i b_j\). The forbidden pair \((1,0)\) has positive weight
+before selection.
+
+\subsection{The finite sum}
+
+For \(K=50\), \eqref{eq:global-base}, \eqref{eq:dot} and
+\eqref{eq:priced} give the following integers. Each entry is the
+floor of \(10^{19}\) times the corresponding term. All intermediate
+calculations use rational numbers.
+\begin{equation}\label{eq:rows}
+\begin{array}{cr@{\qquad}cr}
+\toprule
+ R_{50}&15190252181453505708& j_{5,50}&-77245532640038\\
+ f_{6,50}&-176911636752307&j_{6,50}&-72492906069902\\
+ f_{7,50}&-74726910412836&j_{7,50}&-42538968134031\\
+ f_{8,50}&-27109333963383&j_{8,50}&-18097016949181\\
+\bottomrule
+\end{array}
+\end{equation}
+
+\begin{proposition}[Numerical enclosure]\label{prop:num-enclosure}
+The rate of the construction satisfies
+\[
+ \boxed{1.5189763059147676622\le\rho\le1.5189763059149868007}.
+\]
+\end{proposition}
+\begin{proof}
+The floors sum to \(A=15189763059148584030\). Even for negative
+terms each loses less than one, so \(A\le10^{19}S_{50}<A+8\).
+By \eqref{eq:series} add \(\lfloor10^{19}\cdot46/2^{51}\rfloor=204281\)
+below and \(\lceil10^{19}\cdot60/2^{51}\rceil=266454\) above. Thus
+\[
+ 15189763059148788311\le 10^{19}\rho\le15189763059148850492,
+\]
+which implies the stated enclosure.
+\end{proof}
+
+\section{Consequences for arbitrary inputs}\label{sec:consequences}
+
+\begin{proof}[Proof of Theorem~\ref{thm:app}]
+Use the preceding construction on perfect trees of at least nine
+levels and ordinary sifting on smaller trees. Every choice uses
+only previous answers and fixed tie breaking. Each partial order
+is preserved in the sense of Section~\ref{sec:local-orders}, and
+completion fills all deferred positions. Each procedure terminates
+on a finite input and hence gives a deterministic comparison tree.
+Proposition~\ref{prop:global-limit} and \(M_K/2^{K+1}\to1\) give
+the perfect-size limit per key. Applying Lemma~\ref{lem:all} on
+maximal perfect subtrees gives the same limit on all sizes and
+therefore \(\gamma\le\rho\).
+
+Put \(c=1.518976305915\). By Proposition~\ref{prop:num-enclosure},
+\(c-\rho\ge 131993/10^{19}>0\). If \(m_k\) is the perfect
+program's mean on \(N_k\) keys, then
+\[
+ \frac{m_k+r_k}{2^k}
+   =\frac{N_k}{2^k}\frac{m_k}{N_k}+\frac{r_k}{2^k}
+   \longrightarrow\rho .
+\]
+Fix any sufficiently large \(k\) so the left side is below \(c\).
+Since \(c>3/2\), Lemma~\ref{lem:joins} with this one program gives
+\(\E T'(n)\le cn+2^k\) for every \(n\).
+\end{proof}
+
+\paragraph{Cost on finite inputs.}
+The bias estimate in the supplement gives a second term on perfect
+inputs. With \(K\) counting edges and \(M_K=2^{K+1}-1\),
+\[
+                     m_{K+1}=\rho M_K-K+O(1).
+\]
+Thus \(m_i\le\rho N_i-i+B\) for a single constant \(B\), after
+increasing it to cover the small perfect trees. We may take \(B\ge0\).
+At a node with \(i+1\) full levels, a perfect child saves at least
+\(i-B\) comparisons relative to the linear budget. The binary
+join costs at most \(i+1+D(i+1)\). Following the incomplete child
+as in Lemma~\ref{lem:joins} therefore gives a construction with
+mean at most
+\[
+                 \rho n+h\bigl(B+1+D(h)\bigr).
+\]
+This bound holds also for \(h=0\), where no comparisons are needed.
+The supplement studies a different placement that shares the adaptive
+passes across the entire tree.
+
+The cutoff 50 controls limiting populations and does not select
+the block size \(k\). We make no claim about running time. How
+close \(\rho\) is to the optimum remains open.
+
+\section{Code and formal verification}\label{sec:verification}
+
+The Lean 4.37.1 proof with pinned Mathlib is in
+\texttt{results/binary-heaps} at revision
+\begin{center}
+\small\href{https://github.com/nikat/ai-math-results/tree/30f5c1ab736ce960f2a9499d0cc7d31ca19f8efc/results/binary-heaps}{\texttt{\detokenize{30f5c1ab736ce960f2a9499d0cc7d31ca19f8efc}}}.
+\end{center}
+All declaration names below are relative to \texttt{HeapBounds}.
+
+\paragraph{Formal scope.}
+Lean uses uniform rank permutations. Each program compares valid
+input labels and returns the required heap using every label once.
+The statements
+\texttt{finite\_certificate\_v2} and \texttt{adaptive\_v2}
+give Theorems~\ref{thm:finite} and~\ref{thm:app}.
+In \texttt{Sift}, the declarations \texttt{insert\_spec},
+\texttt{finite\_transfer} and \texttt{reuse} give the pointwise
+sift comparison and the two bounds in Lemma~\ref{lem:joins}.
+The formal transfer may select an optimal program with the
+certified mean bound on a perfect side.
+The second term on perfect inputs and the last finite-input bound
+are \texttt{PerfectCost.second\_term} and \texttt{Sift.all\_sizes}.
+
+\paragraph{Construction.}
+The Lean witness uses the product tables of Lemma~\ref{lem:quota}
+with fixed orders on finite alphabets. It can choose any representative
+of a word up to swaps at \(U\). A history fixes a
+forest on physical labels whose linear extensions are exactly
+the consistent permutations. The conditional batch law gives
+the two successive updates \texttt{second\_supply} and
+\texttt{third\_supply} in \texttt{Inventory.Pairing.ConcreteRun}.
+In that same namespace \texttt{spent} realizes the finite mean
+including the deferred jobs and \texttt{exact\_limit} proves
+convergence for those programs. Under \texttt{Truncation.Concrete},
+\texttt{numerical\_limit} checks the enclosure and
+\texttt{coefficient\_error} gives the earlier bound
+\((K+168)2^{-K}\) for \(K\ge50\).
+The declarations \texttt{series\_value} and \texttt{absolute} give
+the absolutely convergent series starting at zero. Its first
+eight differences telescope to \(S_8-S_0\).
+
+\paragraph{Numerical proofs.}
+The module \texttt{Compression} gives the word reduction, polynomial
+substitutions, coefficient formulas and price recurrences. Its eight
+terms sum to the exact truncated cost at every height. The floors in
+\eqref{eq:rows} are a separate rational calculation. The formal
+enclosure uses four groups of rounded terms, with explicit
+allowances for discarded word mass and length. The proof in
+\texttt{ShortGrid} also verifies the letter bound and signed tail.
+The two-height bound of the supplement is
+\texttt{TwoHeights.accelerated}. The additional digits obtained
+from the two finite sums use rational arithmetic outside Lean.
+
+\paragraph{Reproduction.}
+With Python 3.11 or later run \texttt{python3 check\_v2.py} for the
+prices and sums, and \texttt{python3 check\_lean.py} for the
+comparison with the original \(1\,492\) signed terms and the new
+bounds. Run \texttt{make check} and \texttt{make kernel} from the
+topic directory. The reported axioms are propositional extensionality,
+classical choice and quotient soundness.
+
+\paragraph{Experimental schedule.}
+In \texttt{experiments/average-case}, \texttt{complete.py} calls
+\texttt{builder.py} on perfect inputs for both size reductions.
+The builder completes the designated sample pairs at height five.
+At heights six to eight it matches sorted samples and pairs ordinary
+entries consecutively. In \(\Pool_5\) it first fills the product
+table, then pairs the leftovers within the pool. These extra pairs
+remain active. An odd pool contributes one copy to the retired pairs.
+Its rotation of working blocks preserves the total continuation
+price by Lemma~\ref{lem:global-regroup}. The bits use disjoint
+leaf comparisons already charged in the triples, changing the
+marks only up to reflection. The proof needs no rotation.
+The command \texttt{make replay} tests the implementation and counts.
+The local audit checks \(96\,632\) paths and both initial inventory
+rows, without exhausting nested completion histories.
+The theorem asserts no trace equivalence with this code.
+
+\paragraph{AI contributions.}
+OpenAI ChatGPT and Codex did most of the research, algorithm design,
+proofs, implementation, verification and writing under the direction
+of Nikita Miropolskiy.
+
+\begin{thebibliography}{9}
+\bibitem{CC} S. Carlsson and J. Chen.
+Heap construction: Optimal in both worst and average cases?
+In \emph{Algorithms and Computations}, ISAAC 1995,
+LNCS 1004, 254--263, 1995.
+\href{https://doi.org/10.1007/BFb0015430}{doi:10.1007/BFb0015430}.
+
+\bibitem{EEK} S. Edelkamp, A. Elmasry and J. Katajainen.
+Heap construction---50 years later.
+\emph{The Computer Journal} 60(5), 657--674, 2017.
+\href{https://doi.org/10.1093/comjnl/bxw085}{doi:10.1093/comjnl/bxw085}.
+
+\bibitem{LR} Z. Li and B. A. Reed.
+Heap building bounds. In \emph{Algorithms and Data Structures},
+WADS 2005, LNCS 3608, 14--23, 2005.
+\href{https://doi.org/10.1007/11534273_3}{doi:10.1007/11534273\_3}.
+
+\bibitem{Long} C. D. Long.
+Building binary heaps with fewer comparisons on average.
+\href{https://hexagonmath.org/2612.00774v1}{Hexagon 2612.00774v1},
+8 December 2026.
+
+\bibitem{LongGap} C. D. Long.
+A strict gap above the information bound for binary heap construction.
+\href{https://hexagonmath.org/2612.00775v1}{Hexagon 2612.00775v1},
+8 December 2026.
+
+\bibitem{MR} C. J. H. McDiarmid and B. A. Reed.
+Building heaps fast. \emph{Journal of Algorithms} 10(3), 352--365,
+1989. \href{https://doi.org/10.1016/0196-6774(89)90033-3}{doi:10.1016/0196-6774(89)90033-3}.
+\end{thebibliography}
+\end{document}
