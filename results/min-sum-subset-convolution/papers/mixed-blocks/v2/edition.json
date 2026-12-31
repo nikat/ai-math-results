@@ -1,0 +1,52 @@
+{
+  "title": "Shared inputs across splits in min-sum subset convolution",
+  "label": "MSSC",
+  "date": "2026-12-31",
+  "authors": [
+    {
+      "name": "Nikita Miropolskiy",
+      "orcid": "0009-0002-7493-5514"
+    }
+  ],
+  "summary": "A Walsh transform groups columns by a single input frequency. An elementary integral multiplication construction gives deterministic time base 2.80645755 at peak space base 2.58048 on signed binary inputs. A choice with space base 2.53400 gives time base 2.80855400.",
+  "formalization": "full",
+  "manuscript": {
+    "pdf": "MSSC.pdf",
+    "tex": "main.tex",
+    "pages": 16
+  },
+  "supplements": [],
+  "lean": {
+    "imports": [
+      "MSSC",
+      "MSSCRates"
+    ],
+    "main_theorem": "MSSC.Edition2.signed_bounds",
+    "declarations": [
+      "MSSC.Edition2.Claim",
+      "MSSC.Edition2.designs",
+      "MSSC.Edition2.Bound",
+      "MSSC.Edition2.first_bound",
+      "MSSC.Edition2.seventh_bound",
+      "MSSC.RAM.initial",
+      "MSSC.RAM.run",
+      "MSSC.RAM.space",
+      "MSSC.Convolution",
+      "MSSC.Pack.integral_rate",
+      "MSSC.Pack.Walsh.scaled_fits",
+      "MSSC.Edition2.Profile.Sample.all_bounds",
+      "MSSC.Edition2.Profile.fixed",
+      "MSSC.Edition2.Profile.Fixed.single",
+      "MSSC.Edition2.Profile.Fixed.Single.worker",
+      "MSSC.Edition2.Profile.Fixed.Worker.bound"
+    ]
+  },
+  "archives": [],
+  "ai_contribution": "OpenAI ChatGPT and Codex did most of the research work, including the construction, proofs, verification code and manuscript, under the direction of Nikita Miropolskiy.",
+  "contributions": "research-summary.md",
+  "license": "CC-BY-4.0",
+  "proof_commit": {
+    "repository": "https://github.com/nikat/ai-math-results",
+    "sha": "e7e107bc644e6ccf1f9c94095fe24c5c9d94f74b"
+  }
+}
