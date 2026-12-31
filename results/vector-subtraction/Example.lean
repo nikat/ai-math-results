@@ -6,7 +6,7 @@ example (G : Nat → Nat → Nat) (hG : IsSG 5 G) :
     G 25 26 = 1 ∧ G 47 60 = 3 ∧ G 21 34 = 2 ∧ G 77 90 = 3 :=
   sharpness_nat 1 (by decide) G hG
 
--- The first size above the directly checked window base is m=25.
+-- This size is above the directly checked boundary range.
 -- These tests use the general theorem and do not evaluate the SG recursion.
 example (G : Nat → Nat → Nat) (hG : IsSG 101 G) (x y : Nat) (h : x+2 ≤ y) :
     G (x+406) (y+10306) = G x y :=
@@ -29,3 +29,18 @@ example (G : Nat → Nat → Nat) (hG : IsSG 101 G) :
 #print axioms Grundy.periodicity_nat_if
 #print axioms Grundy.periodicity_nat
 #print axioms Grundy.sharpness_nat
+
+-- In T(2,5) the original difference cap 13 gives the threshold 22.
+-- At the first step of the next period, the exact threshold is 31.
+example : diagonalStart 1 0 = 0 ∧ diagonalStart 1 3 = 0 ∧
+    diagonalStart 1 4 = 9 ∧ diagonalStart 1 7 = 18 ∧
+    diagonalStart 1 13 = 22 ∧ diagonalStart 1 16 = 31 := by decide
+
+example (G : Nat → Nat → Nat) (hG : IsSG 5 G) (x₀ : Nat) :
+    (∀ x y, x₀ ≤ x → x ≤ y → y ≤ x+16 → G (x+56) (y+56) = G x y) ↔ 31 ≤ x₀ :=
+  diagonal_thresholds 1 (by decide) G hG 16 x₀
+
+#check Grundy.diagonal_thresholds
+#print axioms Grundy.diagonal_thresholds
+
+#print axioms Grundy.diagonalStart_period

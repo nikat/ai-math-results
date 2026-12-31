@@ -50,35 +50,17 @@ theorem game_law : Law game := by
   · intro h
     rw [if_pos (by omega)]
 
-theorem can_prev {L : Int} {x : Axis} (hx : x.ok L) (hL : L ≥ 49)
-    (h : -10 < x.idx L) : (x.prev L).ok L := by
-  have ht : -10 < x.t := by
-    by_cases a : x.t < 0
-    · simp [Axis.idx, hx.2.2.2.2.2.2.2.2.2 a] at h
-      exact h
-    · omega
-  unfold Axis.prev
-  split <;> simp only [Axis.ok] at * <;> omega
-
-theorem unique {F H : Score} (lf : Law F) (lh : Law H) (L : Int) (hL : 49 ≤ L)
+theorem unique {F H : Score} (lf : Law F) (lh : Law H) (L : Int) (hL : 41 ≤ L)
     (x y : Axis) (hx : x.ok L) (hy : y.ok L) : F L x y = H L x y := by
-  generalize e : rank L x y = n
-  induction n using Nat.strongRecOn generalizing x y with
+  induction eq : rank L x y using Nat.strongRecOn generalizing x y with
   | ind n ih =>
+    subst n
     have f := lf L hL x y hx hy
     have h := lh L hL x y hx hy
     by_cases le : legal L x y
-    · have hi := above_low hL hx hy le.2
-      have hj := above_low hL hy hx le.1
-      have px := can_prev hx hL hi
-      have py := can_prev hy hL hj
-      have ex := (Axis.prev_coord L x).2
-      have ey := (Axis.prev_coord L y).2
-      have smaller : ∀ u v : Axis, u.ok L → v.ok L → rank L u v < n → F L u v = H L u v :=
-        fun u v hu hv lt => ih _ lt u v hu hv rfl
-      unfold rank at e
-      rw [f.1 le,h.1 le,smaller _ _ px hy (by unfold rank; omega),
-        smaller _ _ hx py (by unfold rank; omega),smaller _ _ px py (by unfold rank; omega)]
+    · obtain ⟨pi,pj,pij⟩ := le.predecessors (P := fun u v => F L u v = H L u v) hL hx hy
+        (fun u v hu hv lt => ih _ lt u v hu hv rfl)
+      rw [f.1 le,h.1 le,pi,pj,pij]
     · rw [f.2 le,h.2 le]
 
 end Grundy

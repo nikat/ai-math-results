@@ -1,4 +1,4 @@
-import NatGame
+import Bands
 import Base
 import WindowBase
 
@@ -77,6 +77,18 @@ theorem thresholds
     ((∀ x y, X₀ ≤ x → x ≤ y → y < x+(r-p)+2 → G (x+q) (y+q) = G x y) ↔ p ≤ X₀) :=
   thresholds_if Cert.checked Cert.finite_windows Cert.finite_sharp m hm G hg D X₀
 
+/-- The least lower threshold on x for the entire band 0 ≤ y-x ≤ D.
+This includes all finite widths, with no restriction on D. -/
+theorem diagonal_thresholds
+    (m : Nat) (hm : 1 ≤ m) (G : Nat → Nat → Nat) (hg : IsSG (4*m+1) G) (D X₀ : Nat) :
+    let b := 4*m+1
+    let p := 4*b+2
+    let r := b*(b+1)+4
+    let q := p+r
+    (∀ x y, X₀ ≤ x → x ≤ y → y ≤ x+D → G (x+q) (y+q) = G x y) ↔ diagonalStart m D ≤ X₀ :=
+  diagonal_thresholds_if Cert.checked Cert.finite_windows m hm G hg D X₀
+
+#print axioms diagonal_thresholds
 #print axioms thresholds
 #print axioms periodicity_nat
 #print axioms sharpness_nat

@@ -93,7 +93,7 @@ theorem nat_periods {p r : Nat} (hb : 0 < b) (hpr : p ≤ r)
     simp only [Int.natCast_add]
     exact (period.2 x y (by omega) (by omega) (by omega)).symm
 
-theorem periodicity_nat_if (hc : Expand game 49) (hw : SmallWindows)
+theorem periodicity_nat_if (hc : Expand game 41) (hw : SmallWindows)
     (m : Nat) (hm : 1 ≤ m) (G : Nat → Nat → Nat) (hg : IsSG (4*m+1) G) :
     let b := 4*m+1
     let p := 4*b+2
@@ -109,7 +109,7 @@ theorem periodicity_nat_if (hc : Expand game 49) (hw : SmallWindows)
   simp only [b,Int.natCast_add,Int.natCast_mul]
   exact periodicity_if hc hw m (by omega)
 
-theorem sharpness_nat_if (hc : Expand game 49) (hw : SmallSharp)
+theorem sharpness_nat_if (hc : Expand game 41) (hw : SmallSharp)
     (m : Nat) (hm : 1 ≤ m) (G : Nat → Nat → Nat) (hg : IsSG (4*m+1) G) :
     let b := 4*m+1
     let p := 4*b+2
@@ -127,7 +127,7 @@ theorem sharpness_nat_if (hc : Expand game 49) (hw : SmallSharp)
 
 /-- Necessary and sufficient lower bounds for the specified shifts.
 In the second equivalence the band width is kept fixed at r-p+2. -/
-theorem thresholds_if (hc : Expand game 49) (hw : SmallWindows)
+theorem thresholds_if (hc : Expand game 41) (hw : SmallWindows)
     (hs : SmallSharp)
     (m : Nat) (hm : 1 ≤ m) (G : Nat → Nat → Nat) (hg : IsSG (4*m+1) G) (D X₀ : Nat) :
     let b := 4*m+1

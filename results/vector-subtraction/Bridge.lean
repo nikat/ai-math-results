@@ -3,12 +3,9 @@ namespace Grundy
 set_option autoImplicit false
 set_option maxHeartbeats 1200000
 
-theorem expand_game_if (hb : Expand game 49) (L : Int) (hL : 49 ≤ L)
-    (ho : L % 2 = 1) : Expand game L := by
-  let n := ((L-49)/2).toNat
-  have eq : 49 + 2*(n : Int) = L := by unfold n; omega
-  have h := insertion_of_base game_law hb n
-  rwa [eq] at h
+theorem expand_game_if (hb : Expand game 41) (L : Int) (hL : 41 ≤ L)
+    (ho : L % 2 = 1) : Expand game L :=
+  insertion_of_base game_law hb hL ho
 
 /-- Normal coordinates from the note. -/
 def axis (L X i : Int) : Axis :=
@@ -27,13 +24,18 @@ def atIndex (L X Y i j : Int) :=
 
 variable {L X Y i j c : Int}
 
-theorem axis_ok (hL : 49 ≤ L) (hX : 0 ≤ X ∧ X < 2*L-1) (hi : -10 ≤ i ∧ i < 6*L) :
+theorem axis_ok (hL : 41 ≤ L) (hX : 0 ≤ X ∧ X < 2*L-1) (hi : -10 ≤ i ∧ i ≤ 6*L) :
     (axis L X i).ok L := by
   have h0 : 0 < L := by omega
   have r1 := Int.emod_nonneg i (show L ≠ 0 by omega)
   have r2 := Int.emod_lt_of_pos i h0
   have q1 : 0 ≤ i → 0 ≤ i/L := fun h => Int.ediv_nonneg h (by omega)
-  have q2 := (Int.ediv_lt_iff_lt_mul h0).mpr hi.2
+  have q2 := (Int.ediv_lt_iff_lt_mul h0).mpr (show i < 7*L by omega)
+  have q6 : i/L = 6 → i%L = 0 := by
+    intro eq
+    have h := Int.ediv_add_emod i L
+    rw [eq] at h
+    omega
   unfold axis Axis.ok
   simp only
   split <;> omega
@@ -77,10 +79,10 @@ theorem raw_lift (L X Y i j c : Int) (hc : 0 ≤ c) :
     (enlarged L Y j c hc).1,(enlarged L Y j c hc).2]
   congr 1 <;> omega
 
-theorem insertion_if (hb : Expand game 49)
-    (hL : 49 ≤ L) (ho : L % 2 = 1)
+theorem insertion_if (hb : Expand game 41)
+    (hL : 41 ≤ L) (ho : L % 2 = 1)
     (hX : 0 ≤ X ∧ X < 2*L-1) (hY : 0 ≤ Y ∧ Y < 2*L-1)
-    (hi : -10 ≤ i ∧ i < 6*L) (hj : -10 ≤ j ∧ j < 6*L)
+    (hi : -10 ≤ i ∧ i ≤ 6*L) (hj : -10 ≤ j ∧ j ≤ 6*L)
     (hc : 0 ≤ c) (he : c+7 ≤ L)
     (a : sep c 7 (L-X/2)) (b : sep c 7 (L-Y/2))
     (u : sep c 7 (rho L i)) (v : sep c 7 (rho L j)) :
