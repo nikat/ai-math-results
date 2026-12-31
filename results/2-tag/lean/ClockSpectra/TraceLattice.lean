@@ -1,4 +1,5 @@
 import ClockSpectra.TraceCounts
+import ClockSpectra.StationaryDescent
 
 /-!
 # The opposite-stripe lattice argument by repeated divisibility
@@ -17,21 +18,11 @@ theorem dyadic_zero (H : Family) (F G : Statistic)
     (h : ∀ k l m, H k l m → ∃ x y z w t, H x y t ∧ H z w t ∧
       G k l m = 2 * F x y t ∧ F k l m = G x y t + G z w t)
     {k l m : Nat} (hw : H k l m) : F k l m = 0 := by
-  have every (n : Nat) : ∀ k l m, H k l m → (2 : Int)^n ∣ F k l m := by
-    induction n with
-    | zero => simp
-    | succ n ih =>
-      have aux (i j q : Nat) (hi : H i j q) : (2 : Int)^(n+1) ∣ G i j q := by
-        obtain ⟨x,y,z,w,t,hx,_,he,_⟩ := h _ _ _ hi
-        rw [he,Int.pow_succ,Int.mul_comm]
-        exact Int.mul_dvd_mul_left _ (ih x y t hx)
-      intro i j q hi
-      obtain ⟨x,y,z,w,t,hx,hz,_,hf⟩ := h _ _ _ hi
-      rw [hf]
-      exact Int.dvd_add (aux _ _ _ hx) (aux _ _ _ hz)
-  apply Int.eq_zero_of_dvd_of_natAbs_lt_natAbs (every (F k l m).natAbs k l m hw)
-  rw [Int.natAbs_pow]
-  exact Nat.lt_two_pow_self
+  let K : Stationary.Family := fun a b => ∃ i j n, H i j n ∧ F i j n = a ∧ G i j n = b
+  refine (Stationary.descent K 0 1 ?_ _ _ ⟨k,l,m,hw,rfl,rfl⟩).1
+  rintro _ _ ⟨i,j,n,hi,rfl,rfl⟩
+  obtain ⟨x,y,z,w,t,hx,hz,he,hf⟩ := h _ _ _ hi
+  exact ⟨_,_,_,_,⟨x,y,t,hx,rfl,rfl⟩,⟨z,w,t,hz,rfl,rfl⟩,he,by omega⟩
 
 def splitA : Side := fun k l x y => x+y = k+l
 def joinedA : Side := fun _ l x y => x = y+l

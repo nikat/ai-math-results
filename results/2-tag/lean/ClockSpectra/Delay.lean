@@ -178,9 +178,9 @@ theorem Linear.of_flip_update (η : Bool) (θ : Mask)
     ((a ^^ (e && b) ^^ f) ^^ (c ^^ (e && d) ^^ f)) =
       ((a ^^ c) ^^ (e && (b ^^ d)))) _ _ _ _ _ _
 
-/-- The single marked source between two lower translations. In the
-notation of the paper, L and W are the exponents of the lower token at
-the two ends and l, v are the section exponents of the source. -/
+/-- An equivalent older interface for a marked source between two lower
+translations. The difference on the left is the first-flip difference
+times the slope of l. The main proof now uses the offset directly. -/
 theorem Linear.of_sandwich (ν r : Bool) (l v : Bool → Bool)
     (different : (l false ^^ l true) ≠ (v false ^^ v true))
     (L W : Mask → Mask)
@@ -189,56 +189,35 @@ theorem Linear.of_sandwich (ν r : Bool) (l v : Bool → Bool)
     (left : ∀ p i, L p (i+1) = ((ν && L p i) ^^ l (p i ^^ L p i)))
     (right : ∀ p i, W p (i+1) = ((ν && W p i) ^^ v (p i ^^ L p i))) :
     Linear P w (!(ν ^^ (l false ^^ l true))) 1 := by
-  let offset := ((ν && r) ^^ r ^^ l false ^^ v false)
-  have mixed (b : Bool) : (l b ^^ v b) = (b ^^ (l false ^^ v false)) := by
-    cases b
-    · simp
-    · exact (by decide : ∀ a b c d : Bool, (a ^^ b) ≠ (c ^^ d) →
-        (b ^^ d) = (true ^^ (a ^^ c))) _ _ _ _ different
-  have update (p : Mask) (i : Nat) :
-      flipAt P w p (i+1) =
-        ((ν && flipAt P w p i) ^^ (p i ^^ L p i) ^^ offset) := by
-    rw [output, output, left, right]
-    have shuffle : ∀ a b c d e f : Bool,
-        (((a && b) ^^ d) ^^ c ^^ ((a && e) ^^ f)) =
-        ((a && (b ^^ c ^^ e)) ^^ (d ^^ f) ^^ ((a && c) ^^ c)) := by decide
-    rw [shuffle, mixed]
-    unfold offset
-    exact (by decide : ∀ a b c d e f : Bool,
-      (a ^^ (b ^^ (c ^^ d)) ^^ (e ^^ f)) = (a ^^ b ^^ (e ^^ f ^^ c ^^ d))) _ _ _ _ _ _
   apply Linear.of_flip_difference
   intro p q i
-  rw [update,update]
-  cases hl : (l false ^^ l true) with
-  | false =>
-    have constant (x y : Bool) : l x = l y := by
-      cases x <;> cases y <;> grind
-    have equalL (j : Nat) : L p j = L q j := by
-      induction j with
-      | zero => exact L₀ _ _
-      | succ j ih =>
-        rw [left,left,ih,constant (p j ^^ L q j) (q j ^^ L q j)]
-    rw [equalL,Bool.xor_false]
-    exact (by decide : ∀ a b c d e f g : Bool,
-      (((a && b) ^^ (c ^^ d) ^^ e) ^^ ((a && f) ^^ (g ^^ d) ^^ e)) =
-       ((c ^^ g) ^^ (a && (b ^^ f)))) _ _ _ _ _ _ _
-  | true =>
-    have constant (x y : Bool) : v x = v y := by
-      cases x <;> cases y <;> grind
-    have equalW (j : Nat) : W p j = W q j := by
-      induction j with
-      | zero => exact W₀ _ _
-      | succ j ih =>
-        rw [right,right,ih,constant (p j ^^ L p j) (q j ^^ L q j)]
-    have dl : (L p i ^^ L q i) = (flipAt P w p i ^^ flipAt P w q i) := by
-      rw [output,output,equalW]
-      exact (by decide : ∀ a b c d : Bool,
-        (a ^^ b) = ((a ^^ c ^^ d) ^^ (b ^^ c ^^ d))) _ _ _ _
-    have combine : ∀ a b c d e f g h : Bool,
-      (((a && b) ^^ (c ^^ d) ^^ e) ^^ ((a && f) ^^ (g ^^ h) ^^ e)) =
-       ((c ^^ g) ^^ (a && (b ^^ f)) ^^ (d ^^ h)) := by decide
-    rw [combine,dl]
-    exact (by decide : ∀ a b c : Bool, (a ^^ (b && c) ^^ c) =
-      (a ^^ ((b ^^ true) && c))) _ _ _
+  let d := l false ^^ l true
+  let Δ (f : Mask → Mask) (j : Nat) := f p j ^^ f q j
+  have step (f : Mask → Mask) (g : Bool → Bool)
+      (h : ∀ p i, f p (i+1) = ((ν && f p i) ^^ g (p i ^^ L p i))) (j : Nat) :
+      Δ f (j+1) = ((ν && Δ f j) ^^ ((g false ^^ g true) && (p j ^^ q j ^^ Δ L j))) := by
+    have affine (x y : Bool) : (g x ^^ g y) = ((g false ^^ g true) && (x ^^ y)) := by
+      cases x <;> cases y <;> simp [Bool.xor_comm]
+    have shuffle : ∀ a b c d : Bool, ((a ^^ b) ^^ (c ^^ d)) = ((a ^^ c) ^^ (b ^^ d)) := by decide
+    unfold Δ
+    rw [h,h,shuffle,affine,shuffle (p j),Bool.and_xor_distrib_left ν]
+  have other : (v false ^^ v true) = !d :=
+    (by decide : ∀ a b : Bool, a ≠ b → b = !a) _ _ different
+  have total (j : Nat) : (flipAt P w p j ^^ flipAt P w q j) = (Δ L j ^^ Δ W j) := by
+    rw [output,output]
+    exact (by decide : ∀ a b c d e : Bool,
+      ((a ^^ e ^^ b) ^^ (c ^^ e ^^ d)) = ((a ^^ c) ^^ (b ^^ d))) _ _ _ _ _
+  have inv (j : Nat) : Δ L j = (d && (Δ L j ^^ Δ W j)) := by
+    induction j with
+    | zero => simp [Δ,L₀ p q,W₀ p q]
+    | succ j ih =>
+      rw [step L l left,step W v right,other]
+      exact (by decide : ∀ a b c d e : Bool, a = (d && (a ^^ b)) →
+        ((c && a) ^^ (d && e)) = (d && (((c && a) ^^ (d && e)) ^^
+          ((c && b) ^^ (!d && e))))) _ _ _ _ _ ih
+  rw [total,total,step L l left,step W v right,other]
+  exact (by decide : ∀ a b c d e : Bool, a = (d && (a ^^ b)) →
+    (((c && a) ^^ (d && (e ^^ a))) ^^ ((c && b) ^^ (!d && (e ^^ a)))) =
+      (e ^^ ((c ^^ d) && (a ^^ b)))) _ _ _ _ _ (inv i)
 
 end ClockSpectra

@@ -21,8 +21,10 @@ structure Pattern (P : Rules) (a b : Nat) : Prop where
   bb : (P 1).count 1 = 0
   pos : 0 < b
 
-def identities (P : Rules) : Family := fun k l m => ∃ w : Word,
-  w.count 0 = k ∧ w.count 1 = l ∧ w.length = m ∧ Realizes P (w.flatMap P) zero
+def witnessed (P : Rules) (f : Word → Prop) : Family := fun k l m => ∃ w : Word,
+  w.count 0 = k ∧ w.count 1 = l ∧ w.length = m ∧ f (w.flatMap P)
+
+def identities (P : Rules) : Family := witnessed P (fun w => Realizes P w zero)
 
 def extraA (P : Rules) := (P 0).length - 1
 def extraB (P : Rules) := (P 1).length - 1
@@ -96,29 +98,29 @@ theorem product_law (hs : StripeLaw P s) (ha : Additive s) (w : Word) (x : Bool)
     rw [he,he]
     exact ha.2 _ _ _ _ _ _ _ _ (hs i x) (ih _)
 
-theorem identity_steps (h : Pattern P a b) (hs : StripeLaw P s) (ha : Additive s) :
-    Steps (identities P) a b (extraA P) (extraB P) s := by
+theorem witness_layer (h : Pattern P a b) (hs : StripeLaw P s) (ha : Additive s)
+    {f g : Word → Prop} (fix : ∀ w, f w → parity w = false ∧ ∀ x, g (sweep P x w)) :
+    Layer (witnessed P f) (witnessed P g) a b (extraA P) (extraB P) s := by
   rintro _ _ _ ⟨w,rfl,rfl,rfl,hw⟩
   let r := w.flatMap P
   let u := stripe false r
   let v := stripe true r
-  have h0 : parity r = false := hw.2 []
-  have h1 : Realizes P (u.flatMap P) zero := by
-    unfold u
-    rw [← sweep_stripe]; exact realizes_step hw false
-  have h2 : Realizes P (v.flatMap P) zero := by
-    unfold v
-    rw [← sweep_stripe]; exact realizes_step hw true
+  obtain ⟨h0,hchild⟩ := fix r hw
+  simp only [sweep_stripe] at hchild
   have hlen : v.length = u.length ∧ 2*u.length = r.length := by
     unfold u v
     have h' := stripe_lengths r
     simp [parity] at h0
     omega
   obtain ⟨he,hf,hg⟩ := expansions h w
-  exact ⟨_,_,_,_,u.length,⟨u,rfl,rfl,rfl,h1⟩,⟨v,rfl,rfl,hlen.1,h2⟩,
+  exact ⟨_,_,_,_,u.length,⟨u,rfl,rfl,rfl,hchild false⟩,⟨v,rfl,rfl,hlen.1,hchild true⟩,
     (Binary.count_stripe 0 r).trans he,(Binary.count_stripe 1 r).trans hf,
     hlen.2.trans hg,product_law hs ha w false,product_law hs ha w true⟩
 
+
+theorem identity_steps (h : Pattern P a b) (hs : StripeLaw P s) (ha : Additive s) :
+    Steps (identities P) a b (extraA P) (extraB P) s := by
+  exact witness_layer h hs ha (fun _ hw => (realizes_iff.mp hw))
 
 private theorem copied {s : Side} (h : Pattern P a b) (hs : s 0 0 0 0) (x : Bool) :
     s ([(2 : Fin 3)].count 0) ([(2 : Fin 3)].count 1)

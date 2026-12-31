@@ -41,7 +41,8 @@ private theorem in_words {n B : Nat} {w : List (Fin n)} (h : w.length ≤ B) :
       exact Or.inr (List.mem_flatMap.mpr ⟨i,List.mem_ofFn.mpr ⟨i,rfl⟩,
         List.mem_map.mpr ⟨u,ih (Nat.le_of_succ_le_succ h),rfl⟩⟩)
 
-private theorem repeat_state {α : Type} (states : List α) (f : Nat → α)
+/-- A trajectory in a finite list repeats within its first length plus one visits. -/
+theorem repeat_state {α : Type} (states : List α) (f : Nat → α)
     (h : ∀ i, f i ∈ states) :
     ∃ i j, i < j ∧ j ≤ states.length ∧ f i = f j := by
   apply Classical.byContradiction

@@ -1,0 +1,10 @@
+Tables 3372
+Initial words tested 131508
+Completed certificates 25242
+I 672 0
+II 1764 114
+III 684 0
+IV 12 0
+V 36 84
+VI 0 0
+VII 6 0

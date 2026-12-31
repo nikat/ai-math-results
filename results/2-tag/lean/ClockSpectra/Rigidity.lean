@@ -70,6 +70,44 @@ theorem mass_bound {q : α → Nat} {C : Nat} (h : ∀ i, q i ≤ C) (w : List �
     rw [mass_cons, List.length_cons, Nat.succ_mul, Nat.add_comm (q i)]
     exact Nat.add_le_add ih (h i)
 
+/-- Add the masses of both index stripes before applying productions. -/
+theorem stripe_mass (q : α → Nat) (w : List α) :
+    mass q (stripe false w) + mass q (stripe true w) = mass q w := by
+  induction w with
+  | nil => rfl
+  | cons i w ih =>
+    change mass q (i :: stripe true w) + mass q (stripe false w) = _
+    rw [mass_cons,mass_cons,← ih]
+    omega
+
+theorem stripe_subset {i : α} {w : List α} (x : Bool) (h : i ∈ stripe x w) : i ∈ w := by
+  induction w generalizing x with
+  | nil => simp [stripe] at h
+  | cons j w ih =>
+    cases x
+    · rcases List.mem_cons.mp (show i ∈ j :: stripe true w from h) with hj | hw
+      · simp [hj]
+      · exact List.mem_cons.mpr (Or.inr (ih true hw))
+    · exact List.mem_cons.mpr (Or.inr (ih false h))
+
+theorem production_occurrence {i j : α} {w : List α}
+    (hi : i ∈ w) (hj : j ∈ P i) : ∃ x, j ∈ sweep P x w := by
+  induction w with
+  | nil => contradiction
+  | cons k w ih =>
+    rcases List.mem_cons.mp hi with rfl | hw
+    · exact ⟨false,List.mem_append.mpr (Or.inl hj)⟩
+    · obtain ⟨x,hx⟩ := ih hw
+      cases x
+      · exact ⟨true,hx⟩
+      · exact ⟨false,List.mem_append.mpr (Or.inr hx)⟩
+
+theorem run_one_more (P : Table α) (w : List α) (xs : List Bool) (x : Bool) :
+    run P w (xs ++ [x]) = sweep P x (run P w xs) := by
+  induction xs generalizing w with
+  | nil => rfl
+  | cons y ys ih => exact ih _
+
 private theorem least_history (cost : List Bool → Nat) :
     ∃ xs, ∀ ys, cost xs ≤ cost ys := by
   suffices ∀ n, (∃ xs, cost xs = n) → ∃ xs, ∀ ys, cost xs ≤ cost ys from
@@ -94,7 +132,8 @@ private theorem run_join (P : Table α) (w : List α) (xs ys : List Bool) :
 private theorem flat_cost (P : Table α) (w : List α) (cost : List α → Nat)
     (h : ∀ xs, let v := run P w xs
                cost (sweep P false v) + cost (sweep P true v) ≤ 2 * cost v) :
-    ∃ xs, ∀ ys, cost (run P (run P w xs) ys) = cost (run P w xs) := by
+    ∃ xs, cost (run P w xs) ≤ cost w ∧
+      ∀ ys, cost (run P (run P w xs) ys) = cost (run P w xs) := by
   obtain ⟨xs,hxs⟩ := least_history (fun zs => cost (run P w zs))
   let m := cost (run P w xs)
   have aux : ∀ ys zs, cost (run P w zs) = m → cost (run P (run P w zs) ys) = m := by
@@ -117,43 +156,101 @@ private theorem flat_cost (P : Table α) (w : List α) (cost : List α → Nat)
       have step := ih (zs ++ [x])
       rw [run_join] at step
       exact step hx
-  exact ⟨xs,fun ys => aux ys xs rfl⟩
+  exact ⟨xs,hxs [],fun ys => aux ys xs rfl⟩
 
-/-- One-sided comparisons give a descendant subtree of constant mass.
-    In the increasing case, minimize the distance to a global upper bound. -/
+/-- The maximum can be chosen with a whole subtree at that same mass. -/
+theorem mass_peak {P : Table α} {w : List α} {q : α → Nat}
+    (hb : Bounded P w) {C : Nat} (hq : ∀ i, q i ≤ C)
+    (h : ∀ i, 2*q i ≤ mass q (P i)) :
+    ∃ xs, mass q w ≤ mass q (run P w xs) ∧
+      ∀ ys, mass q (run P (run P w xs) ys) = mass q (run P w xs) := by
+  obtain ⟨B,hB⟩ := hb
+  have upper (xs : List Bool) : mass q (run P w xs) ≤ B*C :=
+    Nat.le_trans (mass_bound hq _) (Nat.mul_le_mul_right C (hB xs))
+  have step (xs : List Bool) : let v := run P w xs
+      (B*C - mass q (sweep P false v)) + (B*C - mass q (sweep P true v)) ≤
+      2 * (B*C - mass q v) := by
+    have hi (i : Bool) : mass q (sweep P i (run P w xs)) ≤ B*C := by
+      have hi := upper (xs ++ [i])
+      rw [run_join] at hi
+      exact hi
+    have hm := mass_le h (run P w xs)
+    rw [mass_twice, ← mass_balance] at hm
+    have h₀ := hi false
+    have h₁ := hi true
+    dsimp only
+    omega
+  obtain ⟨xs,hmin,hxs⟩ := flat_cost P w (fun v => B*C - mass q v) step
+  have h₀ := upper xs
+  have hstart : mass q w ≤ B*C := upper []
+  refine ⟨xs,by omega,fun ys => ?_⟩
+  have h₁ := upper (xs ++ ys)
+  rw [run_join] at h₁
+  specialize hxs ys
+  omega
+
+/-- One-sided comparisons give a descendant subtree of constant mass. -/
 theorem mass_flat {P : Table α} {w : List α} {q : α → Nat}
     (hb : Bounded P w) {C : Nat} (hq : ∀ i, q i ≤ C)
     (hs : (∀ i, 2*q i ≤ mass q (P i)) ∨ (∀ i, mass q (P i) ≤ 2*q i)) :
     ∃ xs, ∀ ys, mass q (run P (run P w xs) ys) = mass q (run P w xs) := by
   rcases hs with h | h
-  · obtain ⟨B,hB⟩ := hb
-    have upper (xs : List Bool) : mass q (run P w xs) ≤ B*C :=
-      Nat.le_trans (mass_bound hq _) (Nat.mul_le_mul_right C (hB xs))
-    have step (xs : List Bool) : let v := run P w xs
-        (B*C - mass q (sweep P false v)) + (B*C - mass q (sweep P true v)) ≤
-        2 * (B*C - mass q v) := by
-      have hi (i : Bool) : mass q (sweep P i (run P w xs)) ≤ B*C := by
-        have hi := upper (xs ++ [i])
-        rw [run_join] at hi
-        exact hi
-      have hm := mass_le h (run P w xs)
-      rw [mass_twice, ← mass_balance] at hm
-      have h₀ := hi false
-      have h₁ := hi true
+  · obtain ⟨xs,_,hx⟩ := mass_peak hb hq h
+    exact ⟨xs,hx⟩
+  · obtain ⟨xs,_,hx⟩ := flat_cost P w (mass q) (fun _ => by
       dsimp only
-      omega
-    obtain ⟨xs,hxs⟩ := flat_cost P w (fun v => B*C - mass q v) step
-    refine ⟨xs,fun ys => ?_⟩
-    have h₀ := upper xs
-    have h₁ := upper (xs ++ ys)
-    rw [run_join] at h₁
-    specialize hxs ys
+      rw [mass_balance, ← mass_twice]
+      exact mass_le h _)
+    exact ⟨xs,hx⟩
+
+/-- Rigidity holds locally on the letters below any constant-mass word. -/
+theorem mass_eq_reachable {P : Table α} {w : List α} {q : α → Nat}
+    (hs : (∀ i, 2*q i ≤ mass q (P i)) ∨ (∀ i, mass q (P i) ≤ 2*q i))
+    (hw : ∀ ys, mass q (run P w ys) = mass q w)
+    {ys : List Bool} {i : α} (hi : i ∈ run P w ys) :
+    mass q (P i) = 2*q i := by
+  let v := run P w ys
+  have children (x : Bool) : mass q (sweep P x v) = mass q v := by
+    have hc := hw (ys ++ [x])
+    rw [run_join] at hc
+    exact hc.trans (hw ys).symm
+  have eq : mass (fun i => mass q (P i)) v = mass (fun i => 2*q i) v := by
+    rw [← mass_balance, mass_twice, children, children]
     omega
-  · apply flat_cost P w (mass q)
-    intro xs
-    dsimp only
-    rw [mass_balance, ← mass_twice]
-    exact mass_le h _
+  rcases hs with h | h
+  · exact (mass_eq_on_letters h eq.symm i hi).symm
+  · exact mass_eq_on_letters h eq i hi
+
+theorem mass_positive {q : α → Nat} {w : List α} (h : 0 < mass q w) :
+    ∃ i ∈ w, 0 < q i := by
+  induction w with
+  | nil => contradiction
+  | cons i w ih =>
+    rw [mass_cons] at h
+    by_cases hi : 0 < q i
+    · exact ⟨i,by simp,hi⟩
+    obtain ⟨j,hj,hp⟩ := ih (by omega)
+    exact ⟨j,by simp [hj],hp⟩
+
+/-- The common maximum principle for the primitive and persistent branches.
+The positive closed support lies among descendants of the given word. -/
+theorem peak_support {P : Table α} {w : List α} {q : α → Nat}
+    (hb : Bounded P w) {B : Nat} (bound : ∀ i, q i ≤ B)
+    (mono : ∀ i, 2*q i ≤ mass q (P i)) (hp : 0 < mass q w) :
+    ∃ C : α → Prop, (∀ i, C i → ∀ j ∈ P i, C j) ∧
+      (∀ i, C i → mass q (P i) = 2 * q i) ∧ (∃ i, C i ∧ 0 < q i) ∧
+      (∀ i, C i → ∃ xs, i ∈ run P w xs) := by
+  obtain ⟨xs,hle,hx⟩ := mass_peak hb bound mono
+  let C (i : α) := ∃ ys, i ∈ run P (run P w xs) ys
+  obtain ⟨k,hk,hk'⟩ := mass_positive (Nat.lt_of_lt_of_le hp hle)
+  refine ⟨C,?_,?_,⟨k,⟨[],hk⟩,hk'⟩,?_⟩
+  · rintro i ⟨ys,hi⟩ j hj
+    obtain ⟨x,he⟩ := production_occurrence hi hj
+    exact ⟨ys ++ [x],by rw [run_one_more]; exact he⟩
+  · rintro i ⟨ys,hi⟩
+    exact mass_eq_reachable (Or.inl mono) hx hi
+  · rintro i ⟨ys,hi⟩
+    exact ⟨xs ++ ys,by rw [run_join]; exact hi⟩
 
 /-- Every letter must occur somewhere below every descendant. The
     comparison then holds with equality on every individual production. -/
@@ -169,16 +266,6 @@ theorem mass_rigidity {P : Table (Fin 3)} {w : List (Fin 3)}
   obtain ⟨xs,hxs⟩ := mass_flat hb hq hs
   intro i
   obtain ⟨ys,hi⟩ := hreach xs i
-  let v := run P (run P w xs) ys
-  have children (x : Bool) : mass q (sweep P x v) = mass q v := by
-    have hc := hxs (ys ++ [x])
-    rw [run_join] at hc
-    exact hc.trans (hxs ys).symm
-  have eq : mass (fun i => mass q (P i)) v = mass (fun i => 2*q i) v := by
-    rw [← mass_balance, mass_twice, children, children]
-    omega
-  rcases hs with h | h
-  · exact (mass_eq_on_letters h eq.symm i hi).symm
-  · exact mass_eq_on_letters h eq i hi
+  exact mass_eq_reachable hs hxs hi
 
 end ClockSpectra

@@ -70,4 +70,17 @@ theorem check_complete (P : Rules)
     (check (profile P)).isSome = true :=
   List.all_eq_true.mp (covered_all h) _ (profiles_complete P)
 
+def criticalProfiles : List Pair :=
+  Prune.criticalRows.flatMap fun (i,j,k,l) => profiles i j k l
+
+def lateProfiles := criticalProfiles.filter fun g =>
+  !(parityTest g || affine g) && (lookup answers g).isNone
+
+open Growth in
+/-- Exactly 44 critical profiles reach growth, with disjoint copy and trail tests. -/
+theorem growth_counts : (criticalProfiles.length, lateProfiles.length,
+    (lateProfiles.filter powers).length, (lateProfiles.filter trails).length,
+    (lateProfiles.filter fun g => powers g && trails g).length)
+    = (388,44,40,4,0) := by decide +kernel
+
 end ClockSpectra.Profile

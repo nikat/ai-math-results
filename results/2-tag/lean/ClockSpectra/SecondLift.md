@@ -1,6 +1,6 @@
 # An explicit second lift for AB, C, BAAB
 
-The second-edition proof of the exceptional table in §7 of the irreducible appendix (irr_proof.md) ends with an existence argument. The following finite witness replaces that part of the proof. No minimality claim is intended.
+The [second-edition argument](../../papers/clock-spectra/v3/LiftHistory.md) ends with an existence proof. The following finite witness replaces that part of the proof. The current classifier uses a separate [156-token identity](PositiveIdentity.lean) with a direct check on positive words. No minimality claim is intended.
 
 ## The certificate
 

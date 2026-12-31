@@ -41,7 +41,7 @@ theorem stripe_lengths (w : List α) :
       (stripe true w).length + 1 = (w.length + 1 + 1) / 2
     omega
 
-private theorem interleave_stripes (a : Bool) (u v : List α)
+theorem interleave_stripes (a : Bool) (u v : List α)
     (h : u.length = v.length + a.toNat) :
     ∃ w, stripe false w = u ∧ stripe true w = v ∧ w.length = 2 * v.length + a.toNat := by
   induction v generalizing u with

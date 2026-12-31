@@ -1,3 +1,4 @@
+import ClockSpectra.BlockGrowth
 import ClockSpectra.ClosedSingleton
 
 /-!
@@ -10,7 +11,6 @@ that the appended factors never vanish.
 namespace ClockSpectra.Pump
 open Profile
 abbrev W := List (Fin 3)
-abbrev Node := W × List Bool
 
 def back (P : Rules) : Rules := fun i => (P i).reverse
 
@@ -51,51 +51,15 @@ theorem feed_join (P : Rules) (u v : W) (p : List Bool) :
   | nil => rfl
   | cons x p ih => simp only [feed,parity_append,sweep_append,ih,Bool.xor_assoc]
 
-def step (P : Rules) (n : Node) := (run P n.1 n.2,feed P n.1 n.2)
-def chain (P : Rules) : Nat → Node → List Node
-  | 0, _ => []
-  | n+1, u => u :: chain P n (step P u)
+def physical (P : Rules) : BlockAction (Fin 3) :=
+  ⟨run P,feed P,fun _ => rfl,run_nil_word P,NonErase.chain P,run_append P,feed_join P⟩
 
 def valid (P : Rules) (w : W) (p : List Bool) (n : Nat) : Bool :=
-  let u := run P w p
-  let v := u.drop w.length
-  let start := (v,feed P w p)
-  let S := chain P n start
-  u == w ++ v && decide (start ∈ S) &&
-    S.all (fun e => !e.1.isEmpty && decide (step P e ∈ S))
+  (physical P).trail w ((run P w p).drop w.length) p n
 
 theorem valid_sound {P : Rules} {w : W} {p : List Bool} {n : Nat}
-    (h : valid P w p n = true) : ¬Bounded P w := by
-  let v := (run P w p).drop w.length
-  let start := (v,feed P w p)
-  let S := chain P n start
-  have h' : (run P w p = w ++ v ∧ start ∈ S) ∧
-      ∀ e ∈ S, e.1 ≠ [] ∧ step P e ∈ S := by
-    simpa only [valid,Bool.and_eq_true,List.all_eq_true,beq_iff_eq,
-      Bool.not_eq_true',List.isEmpty_eq_false_iff,decide_eq_true_eq] using h
-  have paths (k : Nat) : ∃ q u t, k ≤ u.length ∧ run P w q = u ∧
-      run P u p = u ++ t ∧ (t,feed P u p) ∈ S := by
-    induction k with
-    | zero => exact ⟨[],w,v,Nat.zero_le _,rfl,h'.1⟩
-    | succ k ih =>
-      obtain ⟨q,u,t,hg,hu,he,hs⟩ := ih
-      obtain ⟨ht,hn⟩ := h'.2 _ hs
-      have hp : 0 < t.length := List.length_pos_iff.mpr ht
-      refine ⟨q++p,u++t,run P t (feed P u p),?_,?_,?_,?_⟩
-      · rw [List.length_append]; omega
-      · rw [NonErase.chain,hu,he]
-      · rw [run_append,he]
-      · rw [feed_join]; exact hn
-  rintro ⟨N,hN⟩
-  obtain ⟨q,u,t,hg,hu,_⟩ := paths (N+1)
-  specialize hN q
-  rw [hu] at hN
-  omega
-
-end ClockSpectra.Pump
-
-namespace ClockSpectra.Pump
-open Profile
+    (h : valid P w p n = true) : ¬Bounded P w :=
+  (physical P).trail_sound h
 
 def connected (P : Rules) : Bool :=
   (Prune.letters 3).all fun i => (Prune.letters 3).all fun j =>
