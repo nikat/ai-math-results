@@ -53,7 +53,13 @@
     "repository": "https://github.com/nikat/ai-math-results",
     "sha": "ccf59c616e0badcb378679b03f4c12f414764440"
   },
-  "archives": [],
+  "archives": [
+    {
+      "name": "Zenodo",
+      "id": "10.5281/zenodo.25837263",
+      "url": "https://doi.org/10.5281/zenodo.25837263"
+    }
+  ],
   "ai_contribution": "OpenAI ChatGPT and Codex did most of the research work, including the threshold formula, the proof, the Lean formalization, the finite certificates and the manuscript. Nikita Miropolskiy selected the family, checked initial instances and directed the work.",
   "contributions": "research-summary.md",
   "license": "CC-BY-4.0"
