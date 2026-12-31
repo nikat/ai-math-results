@@ -39,3 +39,7 @@ pdflatex -no-shell-escape -halt-on-error main.tex
 OpenAI ChatGPT and Codex did most of the research work, including the threshold formula, the proof, the Lean formalization, the finite certificates and the manuscript. Nikita Miropolskiy selected the family, checked initial instances and directed the work.
 
 [Research contributions](research-summary.md) · [Manuscript license CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+
+| Archive | Revision of this work | Files |
+| --- | --- | --- |
+| [Zenodo](https://doi.org/10.5281/zenodo.25837263) | [10.5281/zenodo.25837263](https://doi.org/10.5281/zenodo.25837263) | Tagged collection snapshot with the paper and Lean proofs |
