@@ -94,12 +94,12 @@ The bound compares them with *every* feasible offline assignment. -/
 theorem competitive (law : HasCutLaws) :
     ∃ n : ℕ, (I.run n).done = I.jobs ∧ (I.run n).P.Valid I.jobs I.τ I.δ ∧
       ∀ Q : Route J k, Q.Valid I.jobs I.τ I.δ →
-        I.cost (I.run n).P ≤ (3376866 / 1000000 : ℝ) * I.cost Q := by
+        I.cost (I.run n).P ≤ (33768656 / 10000000 : ℝ) * I.cost Q := by
   obtain ⟨n,hn⟩ := I.terminates law
   have he := hn n le_rfl
   obtain ⟨hv,hc⟩ := I.completed law n he
   refine ⟨n,he,hv,fun Q hQ => ?_⟩
-  have hK : K = (3376866 / 1000000 : ℝ) := by norm_num [K,B]
+  have hK : K = (33768656 / 10000000 : ℝ) := by norm_num [K,B]
   rw [← hK]
   exact hc.trans (mul_le_mul_of_nonneg_left (I.offline_min hQ) (by norm_num [K,B]))
 
@@ -118,7 +118,7 @@ theorem metric_competitive {J X : Type*} [DecidableEq J] [PseudoMetricSpace X] {
     ∃ n : ℕ, (I.run n).done = jobs ∧ (I.run n).P.Valid jobs τ δ ∧
       ∀ Q : Route J k, Q.Valid jobs τ δ →
         (∑ i ∈ jobs, w i * (I.run n).P.time i) ≤
-          (3376866 / 1000000 : ℝ) * (∑ i ∈ jobs, w i * Q.time i) :=
+          (33768656 / 10000000 : ℝ) * (∑ i ∈ jobs, w i * Q.time i) :=
   (Instance.ofMetric o pos jobs w a hk hw ha).competitive Certificate.hasCutLaws
 
 end OnlineTRP

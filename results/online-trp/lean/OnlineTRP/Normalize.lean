@@ -61,12 +61,12 @@ private theorem normalize_late (p : Law ι) (c : Curve 1 f g l m)
     (hm : 1 ≤ c.F 1) {z : ℝ} (hlo : s ≤ z) (hhi : z ≤ 1)
     (hL : c.F 1 * p.L z = c.L z) (hJ : c.F 1 * p.J z = J₀ z) :
     0 ≤ p.C z := by
-  have ht : 0 ≤ T z := by
-    apply le_min <;> norm_num [B,V,s] at hlo ⊢ <;> linarith only [hlo]
+  have ht : 0 ≤ B*z-1 := by
+    norm_num [B,s] at hlo ⊢; linarith only [hlo]
   have hc := c.late z hlo hhi
   rw [← hJ, ← hL] at hc
   apply nonneg_of_mul_nonneg_right _ (zero_lt_one.trans_le hm)
-  change 0 ≤ c.F 1 * (T z - p.L z - p.J z)
+  change 0 ≤ c.F 1 * (B*z-1 - p.L z - p.J z)
   linarith only [hc, mul_nonneg (sub_nonneg.mpr hm) ht]
 
 private theorem normalize_fresh (p : Law ι) (c : Curve 1 f g l m)

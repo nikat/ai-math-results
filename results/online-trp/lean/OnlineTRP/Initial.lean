@@ -75,50 +75,30 @@ theorem start_steps : ValidSteps F₀ L₀ (1/2) cut := by
 
 theorem init_pos : 0 < F₀ (1/2) := by rw [init_F]; norm_num [a,V,s]
 
-theorem D_le {z y : ℝ} (hz : z ≤ 1) (hy : 1/2 ≤ y) (hy' : y ≤ s) :
-    D z y ≤ J₀ z := by
-  have ht : s ≤ cut := by norm_num [s,cut]
-  have hX := X_le hz
-  have hpos : 0 < B-V := by norm_num [B,V]
-  have he : V+B*z = 2*(B-V)*X z := by unfold X; field_simp; ring
-  unfold J₀ D
-  rw [he]
+/-- The step bound through X z says its mean is at most X z. -/
+theorem J_nonneg {z : ℝ} (hz : z ≤ 1) : 0 ≤ J₀ z := by
+  unfold J₀
   split
   next hx =>
-    rcases lt_trichotomy (X z) y with h|h|h
-    · have k := (start_steps _ _ hx h (hy'.trans ht)).2.1
-      linarith only [mul_lt_mul_of_pos_left k hpos]
-    · rw [h]
-    · have k := (start_steps _ _ hy h (hX.trans ht)).2.2
-      linarith only [mul_le_mul_of_nonneg_left k hpos.le]
-  next hx =>
-    have k : 0 ≤ F₀ y ∧ F₀ y ≤ L₀ y := by
-      rcases hy.eq_or_lt with rfl|hl
-      · exact ⟨init_pos.le, init_L.ge⟩
-      · have w := start_steps _ _ le_rfl hl (hy'.trans ht)
-        exact ⟨init_pos.le.trans w.1.le, by linarith [init_L, w.2.1]⟩
-    have aux : 2*X z*F₀ y ≤ L₀ y := by
-      linarith only [k.2, mul_le_mul_of_nonneg_right (le_of_not_ge hx) k.1]
-    linarith only [mul_le_mul_of_nonneg_left aux hpos.le]
-
-theorem J_nonneg {z : ℝ} (hz : z ≤ 1) : 0 ≤ J₀ z := by
-  by_cases hx : 1/2 ≤ X z
-  · apply le_trans _ (D_le hz le_rfl (by norm_num [s]))
+    have hm : L₀ (X z) ≤ 2*X z*F₀ (X z) := by
+      rcases hx.eq_or_lt with h | h
+      · rw [← h,init_L]; linarith
+      · have he := (start_steps _ _ le_rfl h
+          ((X_le hz).trans (show s ≤ cut by norm_num [s,cut]))).2.2
+        linarith only [init_L, he, mul_nonneg (sub_nonneg.mpr hx) init_pos.le]
     unfold D
-    rw [init_L, show V+B*z = 2*(B-V)*X z by unfold X B V; norm_num; ring]
-    have h := mul_nonneg (show 0 ≤ B-V by norm_num [B,V])
-      (mul_nonneg (sub_nonneg.mpr hx) init_pos.le)
-    linarith only [h]
-  · rw [J₀, ite_eq_right hx]
+    rw [show V+B*z = 2*(B-V)*X z by unfold X B V; norm_num; ring]
+    linarith only [mul_le_mul_of_nonneg_left hm (show 0 ≤ B-V by norm_num [B,V])]
+  next => exact le_rfl
 
-theorem J_zero {z : ℝ} (hz : z ≤ cut) : J₀ z = 0 := by
-  have h : X z < 1/2 := by
-    norm_num [X,B,V,cut] at hz ⊢
-    linarith
-  exact ite_eq_right h.not_ge
+theorem J_zero {z : ℝ} (hz : z ≤ z₀) : J₀ z = 0 := by
+  rcases hz.eq_or_lt with rfl | h
+  · norm_num [J₀,D,X,L₀,A₀,F₀,first,a,z₀,B,V,s]
+  · have hx : X z < 1/2 := by norm_num [X,B,V,z₀] at h ⊢; linarith
+    exact ite_eq_right hx.not_ge
 
 theorem initial_good {f g l m : ℝ} (hf : f ≤ F₀ cut) (hg : F₀ cut ≤ g)
-    (hl : l ≤ L₀ cut) (hm : L₀ cut ≤ m) (hg' : g ≤ 1) (hm' : m ≤ B*cut-1) :
+    (hl : l ≤ L₀ cut) (hm : L₀ cut ≤ m) (hm' : m ≤ B*cut-1) :
     Good cut f g l m := by
   refine ⟨⟨F₀,L₀,⟨le_rfl,by norm_num [cut]⟩,fun _ _ _ => ⟨rfl,rfl⟩,⟨init_pos,init_L⟩,
     start_steps,?_,?_,?_,hf,hg,hl,hm⟩⟩
@@ -134,18 +114,14 @@ theorem initial_good {f g l m : ℝ} (hf : f ≤ F₀ cut) (hg : F₀ cut ≤ g)
     have hp : 0 ≤ F₀ z := by
       have hh : 1/2 < z := lt_of_lt_of_le (by norm_num [s]) hz
       exact init_pos.le.trans (start_steps _ _ le_rfl hh hz').1.le
-    rw [J_zero hz', le_sub_iff_add_le, zero_add]
-    apply le_min
-    · unfold L₀ A₀
-      rw [max_eq_left (sub_nonneg.mpr hz)]
-      linarith only [mul_nonneg (sub_nonneg.mpr hz) (sub_nonneg.mpr (hF.trans (hg.trans hg')))]
-    · have hc := hm.trans hm'
-      unfold L₀ A₀ at hc ⊢
-      rw [max_eq_left (sub_nonneg.mpr (hz.trans hz'))] at hc
-      rw [max_eq_left (sub_nonneg.mpr hz)]
-      linarith only [hc, mul_nonneg (show 0 ≤ B-2 by norm_num [B]) (sub_nonneg.mpr hz'),
-        mul_nonneg (sub_nonneg.mpr (hz.trans hz')) (sub_nonneg.mpr hF),
-        mul_nonneg (sub_nonneg.mpr hz') hp]
+    rw [J_zero (hz'.trans (by norm_num [cut,z₀])), le_sub_iff_add_le, zero_add]
+    have hc := hm.trans hm'
+    unfold L₀ A₀ at hc ⊢
+    rw [max_eq_left (sub_nonneg.mpr (hz.trans hz'))] at hc
+    rw [max_eq_left (sub_nonneg.mpr hz)]
+    linarith only [hc, mul_nonneg (show 0 ≤ B-2 by norm_num [B]) (sub_nonneg.mpr hz'),
+      mul_nonneg (sub_nonneg.mpr (hz.trans hz')) (sub_nonneg.mpr hF),
+      mul_nonneg (sub_nonneg.mpr hz') hp]
   · norm_num [q,cut]
 
 end OnlineTRP.Certificate

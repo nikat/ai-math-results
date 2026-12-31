@@ -1,0 +1,60 @@
+{
+  "title": "A deterministic 3.3768656-competitive algorithm for online traveling repairpersons",
+  "label": "Polynomial moments",
+  "date": "2026-12-30",
+  "authors": [
+    {
+      "name": "Nikita Miropolskiy",
+      "orcid": "0009-0002-7493-5514"
+    }
+  ],
+  "summary": "A deterministic algorithm for weighted online traveling repairpersons achieves a competitive ratio of 3.3768656 on any metric with a common depot and any positive number of servers. The proof compares two cumulative moments and uses a single quadratic density on the last interval. Lean verifies the guarantee, including the numerical bounds.",
+  "manuscript": {
+    "pdf": "main.pdf",
+    "tex": "main.tex",
+    "pages": 6
+  },
+  "supplements": [],
+  "lean": {
+    "imports": [
+      "OnlineTRP"
+    ],
+    "main_theorem": "OnlineTRP.online_competitive",
+    "declarations": [
+      "OnlineTRP.chooseRoute_optimal",
+      "OnlineTRP.chooseCut_spec",
+      "OnlineTRP.Instance.Agrees.at_start",
+      "OnlineTRP.Instance.Agrees.at_checkpoint",
+      "OnlineTRP.Instance.stop_spec",
+      "OnlineTRP.Instance.prefix_returns",
+      "OnlineTRP.Instance.witnessed",
+      "OnlineTRP.activation",
+      "OnlineTRP.transfer",
+      "OnlineTRP.credit_step",
+      "OnlineTRP.exists_good_cut",
+      "OnlineTRP.Certificate.discretize",
+      "OnlineTRP.Certificate.appendCurve",
+      "OnlineTRP.Certificate.extend",
+      "OnlineTRP.Certificate.Tail.L_eq",
+      "OnlineTRP.Certificate.Tail.coeffs",
+      "OnlineTRP.Certificate.Tail.steps",
+      "OnlineTRP.Certificate.Tail.debt_bound",
+      "OnlineTRP.Certificate.Tail.mass",
+      "OnlineTRP.Certificate.polynomial",
+      "OnlineTRP.Certificate.laws_of_good",
+      "OnlineTRP.Certificate.hasCutLaws",
+      "OnlineTRP.Instance.terminates",
+      "OnlineTRP.metric_competitive",
+      "OnlineTRP.Instance.first_le_mark"
+    ]
+  },
+  "formalization": "full",
+  "proof_commit": {
+    "repository": "https://github.com/nikat/ai-math-results",
+    "sha": "7b02f1cdfc40584fff96b369d0815f8eb6aeeeb2"
+  },
+  "archives": [],
+  "ai_contribution": "OpenAI ChatGPT and Codex did most of the research under the direction of Nikita Miropolskiy. They developed the phase rule and its credit argument, simplified the score, found the improved parameters and polynomial certificate, and wrote the Lean proof, independent arithmetic checks and manuscript.",
+  "contributions": "research-summary.md",
+  "license": "CC-BY-4.0"
+}

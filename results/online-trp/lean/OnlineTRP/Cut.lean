@@ -76,7 +76,7 @@ private theorem kink (hl : L < R) (ht : R < T)
     ring
 
 private theorem old_floor {d : ℝ} (hd : 0 ≤ d) (H R c : ℝ) :
-    W H d c + pD H d - (tD H d + (R-H) + debt H R d) ≤ oldScore H R d c := by
+    W H d c - (tD H d + (R-H) + debt H R d) ≤ oldScore H R d c := by
   unfold oldScore
   by_cases hm : mark H R d c
   · rw [ite_eq_left hm]

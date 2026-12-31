@@ -14,7 +14,7 @@ def aKernel (z u : ℝ) : ℝ :=
   B*(2*z-1)+V-2*max (z-s) 0 - (if u ≤ z then 2*(s-z)+2*u else 0)
 
 def cKernel (z u : ℝ) : ℝ :=
-  min (B*(2*z-1)+V) (B*z-1) - (if u ≤ z then 2*u else 0) - debt 1 (1+2*u) z
+  B*z-1 - (if u ≤ z then 2*u else 0) - debt 1 (1+2*u) z
 
 namespace Law
 
@@ -28,7 +28,7 @@ def J (z : ℝ) : ℝ :=
   B*(1+z)*l.F x - (B-V)*(l.F x+l.L x)
 
 def C (z : ℝ) : ℝ :=
-  min (B*(2*z-1)+V) (B*z-1) - l.L z - l.J z
+  B*z-1 - l.L z - l.J z
 
 theorem avg_debt (z : ℝ) :
     l.avg (fun u => debt 1 (1+2*u) z) = l.J z := by
@@ -64,7 +64,7 @@ theorem avg_aKernel (z : ℝ) : l.avg (aKernel z) = l.A z := by
 
 theorem avg_cKernel (z : ℝ) : l.avg (cKernel z) = l.C z := by
   unfold C L
-  rw [← l.avg_debt, ← l.avg_const (min (B*(2*z-1)+V) (B*z-1)),
+  rw [← l.avg_debt, ← l.avg_const (B*z-1),
     ← l.avg_sub, ← l.avg_sub]
   rfl
 
