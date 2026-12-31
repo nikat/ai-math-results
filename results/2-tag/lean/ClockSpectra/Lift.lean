@@ -1,138 +1,94 @@
 import ClockSpectra.Pump
 
-/-! A stabilizer chain certificate for signed actions on five bits.
+/-!
+# Signed orbits of small sets of prefixes
 
-No assumption that the listed maps are bijections is needed. Each step
-uses only a square, a rewriting rule for moving the current generator
-to the right, and an invariant subset for the remaining generators.
+A state tracks an unordered list of input prefixes and one bit. After each
+production the bit changes by one plus the sum of the next flips. Returning
+to the initial prefixes with bit one would be necessary for an odd identity.
 -/
 namespace ClockSpectra.Lift
-abbrev Pt := Fin 32
-structure A where
-  f : Pt → Pt
-  sign : Bool
+open Pump Profile
 
-def unit : A := ⟨id,false⟩
-def mul (g h : A) : A := ⟨fun x => g.f (h.f x),g.sign ^^ h.sign⟩
+abbrev Nodes := List (List Bool)
+abbrev State := Nodes × Bool
 
-@[simp] theorem left (g : A) : mul unit g = g := by simp [mul,unit]
-@[simp] theorem right (g : A) : mul g unit = g := by simp [mul,unit]
-theorem assoc (f g h : A) : mul (mul f g) h = mul f (mul g h) := by
-  simp [mul]
+def charge (P : Rules) (w : W) (S : Nodes) :=
+  S.foldr (fun p z => parity (run P w p) ^^ z) false
 
-inductive Gen (s : List A) : A → Prop
-  | empty : Gen s unit
-  | step {u v} : Gen s u → v ∈ s → Gen s (mul u v)
+theorem charge_perm (P : Rules) (w : W) {S T : Nodes} (h : S.Perm T) :
+    charge P w S = charge P w T :=
+  h.foldr_eq' (f := fun p z => parity (run P w p) ^^ z)
+    (fun _ _ _ _ _ => Bool.xor_left_comm ..) false
 
-theorem Gen.join {s : List A} {u v} (h : Gen s u) (k : Gen s v) : Gen s (mul u v) := by
-  induction k with
-  | empty => simpa
-  | step _ hv ih => rw [←assoc]; exact .step ih hv
+theorem charge_join (P : Rules) (u v : W) (S : Nodes) :
+    charge P (u ++ v) S = (charge P u S ^^ charge P v (S.map (feed P u))) := by
+  induction S with
+  | nil => rfl
+  | cons p S ih =>
+    simp only [charge, List.foldr_cons, List.map_cons, run_append, parity_append] at *
+    rw [ih, Bool.xor_assoc, Bool.xor_left_comm (parity (run P v _)), Bool.xor_assoc]
 
-def testEq (g h : A) := (g.sign == h.sign) &&
-  (List.finRange 32).all (fun i => g.f i == h.f i)
+theorem feed_zero {P : Rules} {w : W} (h : Realizes P w zero) (xs : List Bool) :
+    feed P w xs = xs := by
+  induction xs generalizing w with
+  | nil => rfl
+  | cons x xs ih =>
+    rw [feed, show parity w = false from h.2 [], Bool.xor_false]
+    exact congrArg (List.cons x) (ih (realizes_step h x))
 
-theorem same {g h} (he : testEq g h = true) : g = h := by
-  have a := beq_iff_eq.mp (Bool.and_eq_true_iff.mp he).1
-  have b : g.f = h.f := funext fun i => beq_iff_eq.mp
-    (List.all_eq_true.mp (Bool.and_eq_true_iff.mp he).2 _ (List.mem_finRange i))
-  cases g;cases h;congr
+theorem charge_zero {P : Rules} {w : W} (h : Realizes P w zero) (S : Nodes) :
+    charge P w S = false := by
+  induction S with
+  | nil => rfl
+  | cons p S ih =>
+    change (parity (run P w p) ^^ charge P w S) = false
+    rw [h.2 p, ih]; rfl
 
-def eval (s : List A) : List Nat → A
-  | [] => unit
-  | i::w => mul (s[i]?.getD unit) (eval s w)
+def step (P : Rules) (s : State) (i : Fin 3) : State :=
+  ⟨s.1.map (feed P (P i)), !(s.2 ^^ charge P (P i) s.1)⟩
 
-theorem eval_mem (s : List A) (w) : Gen s (eval s w) := by
-  induction w with
-  | nil => exact .empty
-  | cons i w ih =>
-    rw [eval]
-    apply Gen.join _ ih
-    cases hi : s[i]? with
-    | none => exact .empty
-    | some a =>
-      have ha := List.mem_of_getElem? hi
-      simpa using Gen.step Gen.empty ha
+/-- A cheap filter. Each match still requires a permutation proof. -/
+def key (S : Nodes) := S.foldr (fun p n =>
+  n + 2 ^ (p.foldr (fun x a => 2*a + x.toNat) 1)) (0 : Nat)
 
-structure Row where
-  p : A
-  x : Pt
-  mask : Nat
-  square : List Nat
-  slide : List (List Nat)
+def has (G : List State) (t : State) :=
+  G.any fun u => (u.2 == t.2) && (key u.1 == key t.1) && u.1.isPerm t.1
 
-def slideCheck (p : A) (s : List A) : List A → List (List Nat) → Bool
-  | [], _ => true
-  | _::_, [] => false
-  | q::qs, w::ws => testEq (mul p q) (mul (eval s w) p) && slideCheck p s qs ws
+def good (P : Rules) (S : Nodes) (G : List State) :=
+  G.contains (S,false) && G.all fun s =>
+    (!s.2 || !s.1.isPerm S) && (List.finRange 3).all fun i => has G (step P s i)
 
-theorem slide_sound {p s qs ws} (h : slideCheck p s qs ws = true) :
-    ∀ q ∈ qs, ∃ u, Gen s u ∧ mul p q = mul u p := by
-  induction qs generalizing ws with
-  | nil => simp
-  | cons q qs ih =>
-    cases ws with
-    | nil => contradiction
-    | cons w ws =>
-      rw [slideCheck,Bool.and_eq_true] at h
-      intro t ht
-      rcases List.mem_cons.mp ht with rfl|ht
-      · exact ⟨_,eval_mem s w,same h.1⟩
-      · exact ih h.2 _ ht
-
-def mark (r : Row) (x : Pt) := r.mask.testBit x.val
-def good (r : Row) (s : List A) :=
-  (!mark r r.x && mark r (r.p.f r.x)) &&
-    s.all (fun q => (List.finRange 32).all fun i => !mark r i || mark r (q.f i)) &&
-    testEq (mul r.p r.p) (eval s r.square) &&
-    slideCheck r.p s s r.slide
-
-def valid : List Row → Bool
-  | [] => true
-  | r::rs => good r (rs.map Row.p) && valid rs
-
-theorem reduce {r : Row} {s} (h : good r s = true) {g} (hg : Gen (r.p::s) g) :
-    Gen s g ∨ ∃ u, Gen s u ∧ g = mul u r.p := by
-  obtain ⟨⟨_,h1⟩,h2⟩ := Bool.and_eq_true_iff.mp h |>.imp_left Bool.and_eq_true_iff.mp
-  have hs : Gen s (mul r.p r.p) := (same h1).symm ▸ eval_mem _ _
-  induction hg with
-  | empty => exact .inl .empty
-  | @step u v _ hv ih =>
-    rcases ih with hu|⟨y,hy,rfl⟩
-    · rcases List.mem_cons.mp hv with rfl|hv
-      · exact .inr ⟨_,hu,rfl⟩
-      · exact .inl (.step hu hv)
-    · rw [assoc]
-      rcases List.mem_cons.mp hv with rfl|hv
-      · exact .inl (hy.join hs)
-      · obtain ⟨z,hz,hz'⟩ := slide_sound h2 _ hv
-        exact .inr ⟨_,hy.join hz,by rw [hz',assoc]⟩
-
-theorem clean {rs} (h : valid rs = true) {g} (hg : Gen (rs.map Row.p) g)
-    (hf : ∀ x, g.f x = x) : g.sign = false := by
-  induction rs generalizing g with
+theorem walk {P : Rules} {G : List State}
+    (hc : ∀ s ∈ G, ∀ i, has G (step P s i) = true) (w : W) {s} (hs : s ∈ G) :
+    ∃ t ∈ G, (s.1.map (feed P (w.flatMap P))).Perm t.1 ∧
+      t.2 = (s.2 ^^ charge P (w.flatMap P) s.1 ^^ parity w) := by
+  induction w generalizing s with
   | nil =>
-    simp only [List.map_nil] at hg
-    cases hg with
-    | empty => rfl
-    | step _ h => contradiction
-  | cons r rs ih =>
-    rw [valid,Bool.and_eq_true] at h
-    rcases reduce h.1 hg with hg|⟨u,hu,rfl⟩
-    · exact ih h.2 hg hf
-    · clear hg
-      have a := h.1
-      simp only [good,Bool.and_eq_true,Bool.not_eq_true',List.all_eq_true] at a
-      have keep (i) (hi : mark r i = true) : mark r (u.f i) = true := by
-        clear hf
-        induction hu generalizing i with
-        | empty => exact hi
-        | step _ hq ih =>
-          apply ih
-          have := a.1.1.2 _ hq i (List.mem_finRange i)
-          simpa [hi] using this
-      have hit : mark r ((mul u r.p).f r.x) = true := keep _ a.1.1.1.2
-      rw [hf,a.1.1.1.1] at hit
-      contradiction
+    refine ⟨s,hs,?_⟩
+    simp [show feed P [] = id from funext (feed_zero (realizes_nil P)),
+      charge_zero (realizes_nil P)]
+  | cons i w ih =>
+    have h := hc s hs i
+    simp only [has, List.any_eq_true, Bool.and_eq_true, beq_iff_eq, List.isPerm_iff, step] at h
+    obtain ⟨u,hu,⟨he,_⟩,hm⟩ := h
+    obtain ⟨t,ht,hp,hb⟩ := ih hu
+    refine ⟨t,ht,?_,?_⟩
+    · rw [List.flatMap_cons, show feed P (P i ++ w.flatMap P) =
+        feed P (w.flatMap P) ∘ feed P (P i) from funext (feed_join P _ _), ←List.map_map]
+      exact (hm.symm.map _).trans hp
+    · rw [hb, he, charge_perm P _ hm, List.flatMap_cons, charge_join, parity_cons]
+      simp
+
+theorem even {P : Rules} {S : Nodes} {G : List State} (h : good P S G = true)
+    {n} (hw : TokenLength P zero n) : n % 2 ≠ 1 := by
+  obtain ⟨w,rfl,hr⟩ := hw
+  simp only [good, Bool.and_eq_true, List.contains_iff_mem, List.all_eq_true] at h
+  obtain ⟨t,ht,hp,hb⟩ := walk (P := P)
+    (fun s hs i => (h.2 s hs).2 _ (List.mem_finRange i)) w h.1
+  rw [show feed P (w.flatMap P) = id from funext (feed_zero hr), List.map_id] at hp
+  have he := (h.2 t ht).1
+  rw [hb, charge_zero hr, List.isPerm_iff.mpr hp.symm] at he
+  simpa [parity] using he
 
 end ClockSpectra.Lift

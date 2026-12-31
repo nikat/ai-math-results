@@ -88,14 +88,18 @@ theorem shear_cases (span : Spanned P) (hf : FullProjection P) :
   · exact Or.inl all
   · exact Or.inr (by intro x w y; simpa using all x w y)
 
+theorem Primitive.second_mul (P : Table α) (u v : List α) :
+    second P (u ++ v) =
+      (second P u ^^ second P v ^^ (parity u && shear P v)) := by
+  unfold second shear
+  rw [sweep_append, parity_append, Bool.false_xor]
+  cases parity u
+  · simp
+  · exact (by decide : ∀ a b c : Bool, (a ^^ c) = (a ^^ b ^^ (true && (b ^^ c)))) _ _ _
+
 private theorem second_right {v : List α} (hv : shear P v = false) (u : List α) :
     second P (u ++ v) = (second P u ^^ second P v) := by
-  unfold second
-  rw [sweep_append,parity_append,Bool.false_xor]
-  cases parity u
-  · rfl
-  · rw [show parity (sweep P true v) = parity (sweep P false v) from
-      (by decide : ∀ a b : Bool, (a ^^ b) = false → b = a) _ _ hv]
+  simp [Primitive.second_mul,hv]
 
 theorem third_char (h : NoChildShear P) : TokenCharacter P (transfer P (second P)) where
   empty := rfl
@@ -137,22 +141,45 @@ theorem adjusted_char (h : NoChildShear P) (s : Bool)
         show second P z = m 1 from hz [false]]
     exact (he _ hu).trans (he _ hv).symm
 
-theorem shear_recurrence (span : Spanned P) (hf : FullProjection P) (h : NoChildShear P) :
-    ∃ r s, Recurs P r s := by
+/-- One set of coefficients gives both the recurrence on translations
+    and the local law on every generator. -/
+theorem shear_coefficients (span : Spanned P) (hf : FullProjection P) (h : NoChildShear P) :
+    ∃ r s t : Bool, Recurs P r s ∧ ∀ i x, second P (sweep P x (P i)) =
+      ((s && parity (sweep P x (P i))) ^^ (r && parity (P i)) ^^ (t && shear P (P i))) := by
   obtain ⟨s,hs⟩ := span.multiple hf (third_char h) (by
     intro w m hw
     have he (x) : second P (sweep P x w) = m 2 := hw [x,false]
     simp [transfer,he])
   obtain ⟨r,t,he⟩ := span _ (adjusted_char h s hs)
-  refine ⟨r,s,?_⟩
-  intro u hu n
-  obtain ⟨w,hw⟩ := spectrum_drop hu n
-  have h₁ : parity (sweep P false w) = u (n+1) := hw.2 [false]
-  have h₂ : second P (sweep P false w) = u (n+2) := hw.2 [false,false]
-  have h₃ : second P (sweep P false (sweep P false w)) = u (n+3) := hw.2 [false,false,false]
-  have eq := he false w
-  rw [adjusted,h₁,h₂,h₃,shear_translates (realizes_step hw false).2] at eq
-  exact (by decide : ∀ a b c d : Bool, (a ^^ b) = (c ^^ (d && false)) → a = (c ^^ b))
-    _ _ _ _ eq
+  have law (v : List α)
+      (u : transfer P (second P) v = (s && shear P v))
+      (e : adjusted P s v = ((r && parity v) ^^ (t && shear P v))) (x : Bool) :
+      second P (sweep P x v) =
+        ((s && parity (sweep P x v)) ^^ (r && parity v) ^^ (t && shear P v)) := by
+    unfold transfer shear at u
+    unfold adjusted at e
+    have l : second P (sweep P false v) =
+        ((s && second P v) ^^ (r && parity v) ^^ (t && shear P v)) := by
+      exact (by decide : ∀ a b c d : Bool, (a ^^ b) = (c ^^ d) → a = (b ^^ c ^^ d))
+        _ _ _ _ e
+    cases x
+    · exact l
+    · rw [Bool.and_xor_distrib_left,l] at u
+      exact (by decide : ∀ a b c d j : Bool, (a ^^ b ^^ c ^^ j) = (a ^^ d) →
+        j = (d ^^ b ^^ c)) _ _ _ _ _ u
+  refine ⟨r,s,t,?_,fun i x => law _ (by simpa [sweep] using hs false [i])
+    (by simpa [sweep] using he false [i]) x⟩
+  intro m hm n
+  obtain ⟨w,hw⟩ := spectrum_drop hm n
+  have h₁ : parity (sweep P false w) = m (n+1) := hw.2 [false]
+  have h₂ : parity (sweep P false (sweep P false w)) = m (n+2) := hw.2 [false,false]
+  have h₃ : second P (sweep P false (sweep P false w)) = m (n+3) := hw.2 [false,false,false]
+  simpa [h₁,h₂,h₃,shear_translates (realizes_step hw false).2,Bool.xor_comm]
+    using law _ (hs false w) (he false w) false
+
+theorem shear_recurrence (span : Spanned P) (hf : FullProjection P) (h : NoChildShear P) :
+    ∃ r s, Recurs P r s := by
+  obtain ⟨r,s,_,hr,_⟩ := shear_coefficients span hf h
+  exact ⟨r,s,hr⟩
 
 end ClockSpectra

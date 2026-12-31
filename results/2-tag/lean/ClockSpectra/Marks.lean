@@ -8,25 +8,14 @@ import ClockSpectra.Signature
 
 A closed subalphabet carrying a mark needs at least three letters.
 Indeed the all-ones vector, the parity vector and its image under the
-incidence matrix are independent there. We give the binary argument
-directly on words. Consequently every letter remains reachable after
-every history from a marked production, and mass rigidity applies.
+incidence matrix are independent there. Apply this on the closed
+support supplied by the same maximum principle as for the primitive law.
 -/
 
 namespace ClockSpectra
 variable {α : Type} {P : Table α}
 
 def markWeight (P : Table α) (i : α) : Nat := (shear P (P i)).toNat
-
-/-- Add the masses of both index stripes before applying productions. -/
-theorem stripe_mass (q : α → Nat) (w : List α) :
-    mass q (stripe false w) + mass q (stripe true w) = mass q w := by
-  induction w with
-  | nil => rfl
-  | cons i w ih =>
-    change mass q (i :: stripe true w) + mass q (stripe false w) = _
-    rw [mass_cons,mass_cons,← ih]
-    omega
 
 private theorem first_production (P : Table α) (i : α) : sweep P false [i] = P i := by
   simp [sweep]
@@ -39,37 +28,42 @@ private theorem transfer_diagonal (hd : Diagonal P) (i : α) :
     transfer P (shear P) (P i) = false := by
   simp [transfer, hd.at_production]
 
-private theorem transfer_all_marks {w : List α} (h : ∀ i ∈ w, shear P (P i) = true) :
-    transfer P (shear P) w = parity w := by
+/-- Apply the incidence matrix over F₂ to an affine relation on a row. -/
+private theorem transfer_relation {w : List α} (a b c : Bool)
+    (h : ∀ i ∈ w, (a ^^ (b && parity (P i)) ^^ (c && shear P (P i))) = false) :
+    ((a && parity w) ^^ (b && shear P w) ^^ (c && transfer P (shear P) w)) = false := by
   induction w with
-  | nil => rfl
+  | nil => simp [shear,transfer,sweep]
   | cons i w ih =>
-    have hi : transfer P (shear P) [i] = true := by
-      rw [transfer, first_production, h i (by simp)]
-      rfl
-    have ht := ih (fun j hj => h j (by simp [hj]))
-    rw [show i :: w = [i] ++ w by rfl,
-      (shear_character P).transfer_append, hi, ht, parity_append]
-    rfl
+    rw [List.forall_mem_cons] at h
+    have u : shear P [i] = parity (P i) := by simp [shear,sweep]
+    have v : transfer P (shear P) [i] = shear P (P i) := by simp [transfer,sweep,shear]
+    rw [show i::w = [i]++w from rfl,parity_append,shear_append,(shear_character P).transfer_append,
+      u,v,show parity [i] = true from rfl]
+    have mix (x y z r s t : Bool) :
+        ((x ^^ y) ^^ (z ^^ r) ^^ (s ^^ t)) = ((x ^^ z ^^ s) ^^ (y ^^ r ^^ t)) := by
+      simp only [Bool.xor_left_comm,Bool.xor_comm]
+    simp only [Bool.and_xor_distrib_left,Bool.and_true]
+    rw [mix,h.1,ih h.2]; rfl
 
-private theorem shear_affine {w : List α} (a b : Bool)
-    (h : ∀ i ∈ w, parity (P i) = ((a && shear P (P i)) ^^ b)) :
-    shear P w = ((a && transfer P (shear P) w) ^^ (b && parity w)) := by
-  induction w with
-  | nil => cases a <;> cases b <;> rfl
-  | cons i w ih =>
-    have hi : shear P [i] = parity (P i) := by
-      rw [shear, first_production]
-      exact Bool.xor_false _
-    have gi : transfer P (shear P) [i] = shear P (P i) := by
-      rw [transfer, first_production]
-      exact Bool.xor_false _
-    have ht := ih (fun j hj => h j (by simp [hj]))
-    rw [show i :: w = [i] ++ w by rfl, shear_append, hi, h i (by simp), ht,
-      (shear_character P).transfer_append, gi, parity_append]
-    exact (by decide : ∀ a b x y z : Bool,
-      (((a && x) ^^ b) ^^ ((a && y) ^^ (b && z))) =
-      ((a && (x ^^ y)) ^^ (b && (true ^^ z)))) _ _ _ _ _
+/-- On any closed support containing a mark, the columns 1,r,s are
+independent. They form the chain 1 ↦ r ↦ s ↦ 0 under the incidence matrix. -/
+theorem Diagonal.independent (hd : Diagonal P) (C : α → Prop)
+    (closed : ∀ i, C i → ∀ j ∈ P i, C j)
+    (i : α) (hi : C i) (si : shear P (P i) = true) (a b c : Bool)
+    (h : ∀ j, C j → (a ^^ (b && parity (P j)) ^^ (c && shear P (P j))) = false) :
+    a = false ∧ b = false ∧ c = false := by
+  have step (p q r : Bool)
+      (e : ∀ j, C j → (p ^^ (q && parity (P j)) ^^ (r && shear P (P j))) = false)
+      (j) (hj : C j) :
+      (false ^^ (p && parity (P j)) ^^ (q && shear P (P j))) = false := by
+    have g := transfer_relation (P := P) (w := P j) p q r
+      (fun k hk => e k (closed _ hj _ hk))
+    simpa [transfer_diagonal hd] using g
+  have once := step _ _ _ h
+  have a0 : a = false := by simpa [si] using step _ _ _ once i hi
+  have b0 : b = false := by simpa [si,a0] using once i hi
+  exact ⟨a0,b0,by simpa [si,a0,b0] using h i hi⟩
 
 private theorem marked_in_product {u : List α} (h : shear P (u.flatMap P) = true) :
     ∃ i ∈ u, shear P (P i) = true := by
@@ -81,16 +75,6 @@ private theorem marked_in_product {u : List α} (h : shear P (u.flatMap P) = tru
     · obtain ⟨j,hj,hg⟩ := ih (by simpa [hi] using h)
       exact ⟨j,by simp [hj],hg⟩
     · exact ⟨i,by simp,hi⟩
-
-private theorem stripe_subset {i : α} {w : List α} (x : Bool) (h : i ∈ stripe x w) : i ∈ w := by
-  induction w generalizing x with
-  | nil => simp [stripe] at h
-  | cons j w ih =>
-    cases x
-    · rcases List.mem_cons.mp (show i ∈ j :: stripe true w from h) with hj | hw
-      · simp [hj]
-      · exact List.mem_cons.mpr (Or.inr (ih true hw))
-    · exact List.mem_cons.mpr (Or.inr (ih false h))
 
 private theorem member_mass {q : α → Nat} {i : α} {w : List α} (h : i ∈ w) :
     q i ≤ mass q w := by
@@ -117,17 +101,13 @@ private theorem unmarked_exists {P : Table (Fin 3)} (hd : Diagonal P)
     (i : Fin 3) (hi : C i) (si : shear P (P i) = true) :
     ∃ j, C j ∧ shear P (P j) = false := by
   apply Classical.byContradiction
-  intro hn
-  have marked (k) (hk : C k) : shear P (P k) = true := by
-    cases h : shear P (P k)
-    · exact False.elim (hn ⟨k,hk,h⟩)
-    · rfl
-  have even (k) (hk : C k) : parity (P k) = false :=
-    (transfer_all_marks (P := P) (w := P k)
-      (fun j hj => marked j (closed k hk j hj))).symm.trans (transfer_diagonal hd k)
-  have h := shear_affine (P := P) (w := P i) false false
-    (fun j hj => even j (closed i hi j hj))
-  simp [si] at h
+  intro none
+  have h := hd.independent C closed i hi si true false true
+    (fun j hj => by
+      cases e : shear P (P j)
+      · exact (none ⟨j,hj,e⟩).elim
+      · rfl)
+  exact Bool.false_ne_true h.1.symm
 
 /-- Closed proper subalphabets have no marks. -/
 private theorem support_full {P : Table (Fin 3)} (hd : Diagonal P)
@@ -140,25 +120,12 @@ private theorem support_full {P : Table (Fin 3)} (hd : Diagonal P)
   have hij : i ≠ j := by rintro rfl; simp [si] at sj
   have hik : i ≠ k := fun h => hk (h ▸ hi)
   have hjk : j ≠ k := fun h => hk (h ▸ hj)
-  have cover (l) (hl : C l) : l = i ∨ l = j := by
-    have hlk : l ≠ k := fun h => hk (h ▸ hl)
-    omega
-  let b := parity (P j)
-  let a := parity (P i) ^^ b
-  have affine (l) (hl : C l) : parity (P l) = ((a && shear P (P l)) ^^ b) := by
-    rcases cover l hl with rfl | rfl
-    · simp [a,si]
-    · simp [b,sj]
-  have relation (l) (hl : C l) : shear P (P l) = (b && parity (P l)) := by
-    have h := shear_affine (P := P) (w := P l) a b
-      (fun t ht => affine t (closed l hl t ht))
-    simpa [transfer_diagonal hd] using h
-  have h₁ := relation i hi
-  have h₂ := relation j hj
-  rw [si] at h₁
-  rw [sj] at h₂
-  unfold b at h₁ h₂
-  exact (by decide : ∀ x y : Bool, true = (x && y) → false = (x && x) → False) _ _ h₁ h₂
+  apply Ne.symm Bool.false_ne_true
+  refine (hd.independent C closed i hi si (parity (P j)) true
+    (parity (P i) ^^ parity (P j)) ?_).2.1
+  intro l hl
+  have hlk : l ≠ k := fun h => hk (h ▸ hl)
+  rcases show l = i ∨ l = j by omega with rfl|rfl <;> simp [si,sj,Bool.xor_comm]
 
 private theorem marked_sweeps (hd : Diagonal P) (i : α) (si : shear P (P i) = true)
     (xs : List Bool) (x : Bool) : shear P (sweep P x (run P (P i) xs)) = true := by
@@ -170,24 +137,6 @@ private theorem marked_sweeps (hd : Diagonal P) (i : α) (si : shear P (P i) = t
     | cons z zs ih => exact ih _ z ((hd y v z).trans hv)
   simpa only [first_production] using aux xs [i] false
     (by simpa only [first_production] using si)
-
-private theorem production_occurrence {i j : α} {w : List α}
-    (hi : i ∈ w) (hj : j ∈ P i) : ∃ x, j ∈ sweep P x w := by
-  induction w with
-  | nil => contradiction
-  | cons k w ih =>
-    rcases List.mem_cons.mp hi with rfl | hw
-    · exact ⟨false,List.mem_append.mpr (Or.inl hj)⟩
-    · obtain ⟨x,hx⟩ := ih hw
-      cases x
-      · exact ⟨true,hx⟩
-      · exact ⟨false,List.mem_append.mpr (Or.inr hx)⟩
-
-private theorem run_one_more (P : Table α) (w : List α) (xs : List Bool) (x : Bool) :
-    run P w (xs ++ [x]) = sweep P x (run P w xs) := by
-  induction xs generalizing w with
-  | nil => rfl
-  | cons y ys ih => exact ih _
 
 /-- Every letter remains reachable below every descendant of a marked production. -/
 theorem Diagonal.reaches_all {P : Table (Fin 3)} (hd : Diagonal P) {i : Fin 3}
@@ -209,16 +158,17 @@ theorem diagonal_mark_mass {P : Table (Fin 3)} (hf : FullProjection P)
     (hs : ∃ i, shear P (P i) = true) (hd : Diagonal P) :
     ∀ i, mass (markWeight P) (P i) = 2 * markWeight P i := by
   obtain ⟨i,hi⟩ := hs
-  have hb : Bounded P (P i) := by
-    have h := bounded_run (full_bounded hf i) [false]
-    simpa [run,sweep] using h
-  apply mass_rigidity hb (hd.reaches_all hi) (markWeight P)
-  left
-  intro j
-  rw [← stripe_mass]
-  have h₀ := hd.stripe_lower j false
-  have h₁ := hd.stripe_lower j true
-  omega
+  have bound (j) : markWeight P j ≤ 1 := by
+    unfold markWeight; cases shear P (P j) <;> decide
+  have mono (j) : 2 * markWeight P j ≤ mass (markWeight P) (P j) := by
+    rw [← stripe_mass]
+    have := hd.stripe_lower j false
+    have := hd.stripe_lower j true
+    omega
+  have pos : 0 < mass (markWeight P) [i] := by simp [markWeight,hi]
+  obtain ⟨C,closed,eq,⟨k,hk,pk⟩,_⟩ := peak_support (full_bounded hf i) bound mono pos
+  have sk : shear P (P k) = true := (by decide : ∀ b : Bool, 0 < b.toNat → b = true) _ pk
+  exact fun j => eq j (support_full hd C closed k hk sk j)
 
 /-- Each stripe of a marked production has exactly one marked occurrence.
     Each stripe of an unmarked production has none. -/
@@ -277,7 +227,7 @@ theorem diagonal_mark_cases {P : Table (Fin 3)} (hf : FullProjection P)
         · exact h
       cases h : parity (P k)
       · rfl
-      · have he := shear_affine (P := P) (w := P k) false true
+      · have he := transfer_relation (P := P) (w := P k) true true false
           (fun l hl => by rw [unique l hl,h]; rfl)
         simp [hk,h] at he
     rcases (by decide : ∀ x y : Bool, x ≠ y → (x = false ∧ y = true) ∨

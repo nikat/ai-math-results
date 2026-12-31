@@ -1,42 +1,44 @@
-# A weight obstruction to period three
+# Four labels forced by the primitive section law
 
-**Proposition.** Suppose the suffix masks of a three-letter table project onto both initial bits with rank two. In the nonzero-shear branch with shear zero on all sections of production products, the polynomial $X^2+X+1$ cannot annihilate the suffix space.
+This note gives the common argument for the flat and nonzero-shear branches of ClockSpectra. It works with a single bounded word. The incidence graph can be reducible, and erasing productions are allowed.
 
-**Proof.** Write $h_i=g_{P_i}$ for the production tokens. On two bits a product $g$ acts by $(x,y)\mapsto(x+a,y+c+bx)$. Arithmetic on bits is over $\mathbb F_2$. Both $a,b$ are additive, and $c(gh)=c(g)+c(h)+a(g)b(h)$ in order of application. Call a token marked if $b=1$. The pairs $(a,b)$ distinguish the three tokens. Indeed $a,b,a+b$ are nonzero characters since some translation starts with one and $b$ is nonzero but vanishes on translations. None can be one on all three tokens by the missing-character argument. If two tokens had the same pair, each of the three characters would change value on passing to the remaining token. But if $a$ and $b$ both change, $a+b$ stays fixed.
+## The local statement
 
-Assume the primitive recurrence. For $g$ write $e=c(g|_0)$ and $d=c(g|_0)+c(g|_1)$. The third-bit reduction gives $d=\kappa b$ and $e+\kappa c=\rho a+\sigma b$. Evaluation on translations and full projection force $\kappa=\rho=1$. Thus for either stripe $x$ of a token the product of the tokens indexed by that stripe has coefficients
+A letter $i$ has production $P_i$ and token $h_i=g_{P_i}$. Here $g_w$ is the stream action of the physical word $w$. On input $x$, a sweep substitutes the letters in positions $x,x+2,\ldots$ counted from zero. The output is $x+|w|$ modulo two. A word is bounded if all its descendants have uniformly bounded length. In order of application the two-bit action and product formula are
 $$
-(a',b',c')=(y,0,y+a+\sigma b),\qquad y=c+xb. \tag{1}
+g(x,y)=(x+a(g),y+c(g)+xb(g)),\qquad
+c(gh)=c(g)+c(h)+a(g)b(h).
 $$
+Both $a$ and $b$ add. The section $g_x$ is the action after reading $x$.
 
-**Weights.** Give each letter the integer weight $q_i=1$ if $h_i$ is marked and $q_i=a(h_i)+c(h_i)$ otherwise, adding these last two bits as integers. Let $Q(w)$ sum the weights of the letters of $w$. For an unmarked product, its index word has weight at least the integer sum of its first two flips. Indeed this is automatic at weight at least two. Weight-zero factors act trivially on two bits, and a product of weight one has the two-bit action of its unique positive-weight factor.
-
-Write $ac$ for the pair of flips of an unmarked token. Formula (1) gives the following bounds.
-
-| Parent $ac$ | Pair in each stripe | Minimum weight required in each stripe |
-| --- | --- | ---: |
-| $00$ | $00$ | 0 |
-| $01$ | $11$ | 2 |
-| $10$ | $01$ | 1 |
-| $11$ | $10$ | 2 |
-
-For the last entry, weight one would require an unmarked token with first flip one and weight one. Its $(a,b)$ would identify it with the parent, which has weight two. For a marked parent the two stripe pairs are $(0,a+\sigma)$ and $(1,1+a+\sigma)$, with combined lower bound two. Summing the two stripe weights therefore gives
+Suppose every token $g=h_i$ satisfies, for one common bit $\sigma$,
 $$
-Q(P_i)\ge 2q_i \qquad\text{for every letter }i. \tag{2}
+(a,b,c)(g_x)=(y,0,y+a(g)+\sigma b(g)),\qquad y=c(g)+xb(g).
 $$
+This is the primitive law in [Primitive](Primitive.lean). Call a letter marked if its token has $b=1$. A bounded word containing any letter with $(a,b,c)\ne(0,0,0)$ forces all four labels below among the bounded letters.
 
-**Equality.** Take a bounded witness with a nonzero first suffix pair. The recurrence cycles the three nonzero pairs, so below every descendant all three letters must occur somewhere. Otherwise the absent letter could be omitted, giving a binary realization of a suffix of least period three, contrary to the two-letter bound.
+| Token | Label | Weight |
+|---|---|---:|
+| Unmarked with $ac=00$ | $00$ | 0 |
+| Unmarked with $ac\ne00$ | $ac$ | 2 |
+| Marked | $01$ | 1 |
 
-Among the descendants choose $w$ of maximal weight, possible by boundedness. The two children satisfy
-$$
-Q(F_0(w))+Q(F_1(w))=\sum_{i\text{ in }w} Q(P_i)\ge 2Q(w),
-$$
-counting occurrences. Both children must attain the maximum, and (2) is an equality for every letter in $w$. Repetition below $w$ gives equality for every letter.
+## Proof
 
-**Contradiction.** An unmarked token $01$ would make (2) strict, so none exists. Consequently a stripe of type $01$ costs at least two. This excludes the parent $10$ and forces $a=\sigma$ for each marked token, since otherwise its two stripes would cost at least two and one.
+Let $Q$ sum the weights $q_i$ of the indices in a word. Each stripe of $P_i$ indexes a token product with zero shear $b$, so contains an even number of marks. A stripe giving a nonzero pair therefore costs at least two. The two stripes of an unmarked row both give $R(a,c)=(c,a+c)$. For a mark one stripe has first flip one. Thus $Q(P_i)\ge 2q_i$.
 
-A parent $11$ would have two stripes of weight exactly two, both of type $10$. After deleting weight-zero factors, such a stripe is either a single token $11$ or two marked tokens. The first has the wrong second flip. The second has first flip $\sigma+\sigma=0$. Thus $11$ is impossible as well. Every token now satisfies $a=\sigma b$, hence so does every product. This excludes a suffix translation starting with one. $\square$
+Each occurrence in $w$ contributes its entire production to one child. Therefore the two child weights sum to at least $2Q(w)$. Among the descendants of the given bounded word, including itself, choose one of maximum weight. Both children attain the maximum. Inductively this holds at every later node. The letters occurring there form a closed set, and every row inequality on this set is an equality.
 
-The Lean proof is [`ClockSpectra.Primitive.exclude`](Primitive.lean). [Signature.lean](Signature.lean) proves separation and persistent reachability, and [Rigidity.lean](Rigidity.lean) proves the equality principle. The argument handles arbitrary production lengths without enumerating incidence matrices.
+A marked row now spends its whole budget on its stripe of first flip one. The other stripe is trivial on the two bits, forcing $a=\sigma$. Its active stripe gives $11=R(01)$. Each nonzero stripe costs exactly two. After discarding zero-weight factors it contains either a single unmarked token of the required pair or two marks. Their first flips cancel, leaving only $01$ as a possible nonzero pair, the common label of both marks.
+
+Thus the set of nonzero labels is closed under $01\to11\to10\to01$. It is nonempty by hypothesis. A parent of label $11$ needs one positive letter of label $10$ in each stripe. Its production has odd length, forcing at least one more letter, of label $00$.
+
+## Consequences and Lean entry points
+
+[Third](Third.lean) obtains the local law and the recurrence from common coefficients. Under full suffix projection a mask beginning with $a1$ gives a positive word, since its first stripe must flip. The primitive case is impossible on at most three letters, by the preceding proof. [Rigidity](Rigidity.lean) proves the maximum principle. [Primitive](Primitive.lean) proves `Primitive.four_labels` and applies it in both `Primitive.exclude` and `Flat.no_primitive`.
+
+There is a further consequence on arbitrary alphabets. If no rule erases, replace each zero weight by one. All these rows have positive even length, so the inequalities persist. Pass to a second maximum below the first. The positive letters still present cannot produce any zero-weight letter, since both inequalities are equalities there. This gives a nonempty closed positive set at equality, contradicting the forced fourth label.
+
+[PrimitiveSpectrum](PrimitiveSpectrum.lean) derives erasure, the entire spectrum and sharp costs under the local law. [PrimitiveForms](PrimitiveForms.lean) characterizes the four-letter case up to renaming. [ThreeCycle](ThreeCycle.lean) gives examples with both possible costs. [SectionBound](SectionBound.lean) proves a finite criterion for bounded tokens under the law, making the costs decidable. See [the proof in the draft](../../papers/clock-spectra/v3/ClockSpectra.md) for the hypotheses, formulas and converses.
 
 ChatGPT and Codex did most of the research work.

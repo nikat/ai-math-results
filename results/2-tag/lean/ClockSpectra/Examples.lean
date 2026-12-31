@@ -81,7 +81,7 @@ private theorem step_back {w : List α} (a : Bool) (ha : parity w = a)
     (h : ∀ x, Realizes P (sweep P x w) m) : Realizes P w (prepend a m) := by
   exact realizes_iff.mpr ⟨ha,h⟩
 
-private def oscillate (a b : Bool) : Mask
+def oscillate (a b : Bool) : Mask
   | 0 => a
   | 1 => b
   | n+2 => oscillate a b n
@@ -98,7 +98,7 @@ private theorem cycle_path {w v : List α} (hw : ∀ x, sweep P x w = v)
     simp only [run, hw, hv, List.length_cons, oscillate]
     exact cycle_path hw hv a b ha hb xs
 
-private theorem cycle {w v : List α} (hw : ∀ x, sweep P x w = v)
+theorem cycle {w v : List α} (hw : ∀ x, sweep P x w = v)
     (hv : ∀ x, sweep P x v = w) (a b : Bool) (ha : parity w = a) (hb : parity v = b) :
     Realizes P w (oscillate a b) :=
   ⟨⟨_, fun xs => (cycle_path hw hv a b ha hb xs).1⟩,

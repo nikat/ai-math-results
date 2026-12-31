@@ -4,20 +4,33 @@ namespace ClockSpectra.Exceptional
 open Pump Profile Window
 
 def five : W := [2,1,0,1,0]
-theorem basic : Realizes T (five.flatMap T) zero := rel (by decide +kernel)
+def rotations : List W :=
+  [five,[1,0,1,0,2],[0,1,0,2,1],[1,0,2,1,0],[0,2,1,0,1]]
+
+theorem rotation_id (w : W) (hw : w ∈ rotations) : Realizes T (w.flatMap T) zero := by
+  let S : Pump.Graph := rotations.map (fun v => (v.flatMap T,false,nul))
+  have hs : Pump.closed T S = true := by unfold S; decide +kernel
+  rw [← zeroMask]
+  exact witness hs (List.mem_map.mpr ⟨w,hw,rfl⟩)
+
+theorem basic : Realizes T (five.flatMap T) zero := rotation_id _ (by decide)
 theorem bounded (w : W) : Bounded T w := by
   refine bounded_letters.mpr (fun i _ => bounded_letters.mp basic.1 i ?_)
   exact (by decide : ∀ j : Fin 3, j ∈ five.flatMap T) i
 
-theorem long {w : Word} (h : check 3 w = true) :
-    TokenLength T zero (w.flatMap pos).length := by
-  refine ⟨w.flatMap pos,rfl,bounded _,?_⟩
+theorem zero_of_feed {w : W} (h : ∀ p, feed T w p = p) : Realizes T w zero := by
+  refine ⟨bounded _,?_⟩
+  intro xs
   have aux (v : W) (xs : List Bool) (e : feed T v (xs++[false]) = xs++[false]) :
       parity (run T v xs) = false := by
     induction xs generalizing v with
     | nil => simpa [run] using (List.cons.inj e).1
     | cons x xs ih => exact ih _ (List.cons.inj e).2
-  exact fun xs => aux _ xs (correct h _)
+  exact aux _ xs (h _)
+
+theorem long {w : Word} (h : check 3 w = true) :
+    TokenLength T zero (w.flatMap pos).length :=
+  ⟨w.flatMap pos,rfl,zero_of_feed (correct h)⟩
 
 theorem lower {w : Word} (h : check 3 w = true) (hs : (w.flatMap pos).length = 34304) :
     spectrum T pulse := by
@@ -30,19 +43,62 @@ theorem lower {w : Word} (h : check 3 w = true) (hs : (w.flatMap pos).length = 3
   obtain ⟨_,hm,he⟩ := (nonzero_iff_gcd_one T).mpr hg
   exact spectrum_pulse hm he
 
-def orbit : Orbit := ⟨3,[0, 13, 21, 24, 35, 46, 55, 58, 66, 79, 86, 91, 97, 108, 116, 121]⟩
+/-- A pair of inputs with distinct first bits has an invariant on three levels. -/
+def color : List Bool → List Bool → Bool
+  | [x,y,z], [_,v,w] => x ^^ (y && v) ^^ z ^^ w
+  | _,_ => false
+
+theorem local_color : ∀ (i : Fin 3) (x y v z w : Bool),
+    color (feed T (T i) [x,y,z]) (feed T (T i) [!x,v,w]) =
+      color [x,y,z] [!x,v,w] := by decide +kernel
+
+theorem fixed_color (u : W) (x y v z w : Bool) :
+    color (feed T (u.flatMap T) [x,y,z]) (feed T (u.flatMap T) [!x,v,w]) =
+      color [x,y,z] [!x,v,w] := by
+  induction u generalizing x y v z w with
+  | nil => rw [List.flatMap_nil,Lift.feed_zero (realizes_nil T),Lift.feed_zero (realizes_nil T)]
+  | cons i u ih =>
+    rw [List.flatMap_cons,feed_join,feed_join,← local_color i x y v z w]
+    simp only [feed,Bool.not_xor]
+    exact ih _ _ _ _ _
+
+theorem no_first {u : W} {m} (h : Realizes T (u.flatMap T) m) : m 0 = false := by
+  have act (x y : Bool) : feed T (u.flatMap T) [x,y,false] =
+      [x ^^ m 0, y ^^ m 1, false ^^ m 2] := by
+    rw [feed,feed,feed,feed]
+    rw [show parity (u.flatMap T) = m 0 from h.2 [],
+      show parity (sweep T x (u.flatMap T)) = m 1 from h.2 [x],
+      show parity (sweep T y (sweep T x (u.flatMap T))) = m 2 from h.2 [x,y]]
+  have hc := fixed_color u false false true false false
+  rw [act,act] at hc
+  cases h1 : m 1 <;> cases h2 : m 2 <;> simpa [h1,h2,color] using hc
+
+theorem of_pulse (h : spectrum T pulse) : HasClass T .II := by
+  intro m
+  constructor
+  · intro hm n
+    induction n generalizing m with
+    | zero =>
+      obtain ⟨u,hu⟩ := hm
+      have hs := realizes_step hu false
+      rw [sweep_stripe] at hs
+      exact no_first hs
+    | succ n ih => exact ih _ (spectrum_shift hm)
+  · intro hm
+    have he : m = prepend (m 0) zero := by
+      funext n
+      cases n with
+      | zero => rfl
+      | succ n => exact hm n
+    rw [he]
+    cases m 0
+    · have hz : prepend false zero = zero := by funext n; cases n <;> rfl
+      rw [hz]
+      exact spectrum_zero T
+    · exact h
 
 theorem classified {w : Word} (h : check 3 w = true) (hs : (w.flatMap pos).length = 34304) :
-    HasClass T .II := by
-  have lo : Window.read (probe .II) = pulse := by
-    funext n
-    match n with
-    | 0 | 1 | 2 => rfl
-    | n+3 => simp [Window.read,probe,nul,pulse,prepend,zero]
-  refine pin (by decide) (lo.symm ▸ lower h hs) (fun t ht => group_sound (G := orbit)
-    (by decide +kernel) ?_)
-  simp [probes] at ht
-  rcases ht with rfl|rfl <;> decide +kernel
+    HasClass T .II := of_pulse (lower h hs)
 
 theorem reverse_realizes {P : Rules} {w : W} {m} (h : Realizes P w m) :
     Realizes (back P) w.reverse m := by
