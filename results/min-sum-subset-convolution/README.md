@@ -1,14 +1,24 @@
 # Min-sum subset convolution
 
-[MSSC v1](papers/mixed-blocks/v1/README.md) studies deterministic algorithms for exact min-sum subset convolution on signed binary inputs. Lean verifies a filter that enumerates occurrences and a RAM program for the final output loop. The proposed uniform time and space bounds depend on an efficient record producer, which remains open in Lean.
+For explicit integer tables indexed by subsets, compute the minimum sum over all ordered disjoint splits of every subset. The new construction gives a deterministic time base of **2.80645755** with a peak space base of **2.58048**. A second choice uses time base **2.80855400** and space base **2.53400**. All [seven choices](lean/MSSC/PackTargets.lean) allow polynomial factors in the dimension and the bit width.
 
-[Verification scope](VERIFICATION.md)
+[Main theorem](lean/MSSC/ProfileTapeClaim.lean) · [Verification scope](VERIFICATION.md) · [Integer RAM](lean/MSSC/Machine.lean) · [Designs](lean/MSSC/PackTargets.lean)
+
+## Reproduction
+
+Run `make verify` with Lean 4.37.1 and Python 3.10 or newer. Lake uses the Mathlib revision pinned in [lakefile.toml](lakefile.toml). The proof constructs one finite program per design. The constants can be extremely large. The project provides a theorem about asymptotic complexity and a small executable reference for correctness tests.
 
 OpenAI ChatGPT and Codex did most of the research and formalization under the direction of Nikita Miropolskiy.
 
-## Formal development
+## The seven designs
 
-Run `make replay` with Lean 4.37.1. The project uses the standard library only. [Machine.lean](lean/MSSC/Machine.lean) defines the finite program model, the end-to-end proposition `MSSC.MainClaim`, the remaining obligation `MSSC.MixedBackend` and the proved implication `MSSC.main_of_backend`. [Greedy.lean](lean/MSSC/Greedy.lean) constructs the coordinate choices from the observed counts, closes all cells and gives a correct algorithm for signed inputs. It enumerates the candidates. [Producer.lean](lean/MSSC/Producer.lean) proves that preparing the three last-round values per output within the phase budgets would suffice for the fast claim. The proof of efficient preparation is still open.
+`MSSC.Edition2.signed_bounds` in [ProfileTapeClaim](lean/MSSC/ProfileTapeClaim.lean) proves correctness and both cost bounds from the original signed inputs. The proof groups the columns by Walsh frequency, constructs the integer formulas for the resulting matrix products and selects the numerical coordinates deterministically. The time and space estimates include the cost of removing false matches.
+
+## First edition
+
+[MSSC v1](papers/mixed-blocks/v1/README.md) studies deterministic algorithms for exact min-sum subset convolution on signed binary inputs. Lean verifies a filter that enumerates occurrences and a RAM program for the final output loop. That edition's proposed uniform time and space bounds depend on an efficient record producer, which remains open in Lean.
+
+[Machine.lean](lean/MSSC/Machine.lean) defines the finite program model, the end-to-end proposition `MSSC.MainClaim`, the remaining obligation `MSSC.MixedBackend` and the proved implication `MSSC.main_of_backend`. [Greedy.lean](lean/MSSC/Greedy.lean) constructs the coordinate choices from the observed counts, closes all cells and gives a correct algorithm for signed inputs. It enumerates the candidates. [Producer.lean](lean/MSSC/Producer.lean) proves that preparing the three last-round values per output within the phase budgets would suffice for the fast claim. The proof of efficient preparation is still open.
 
 | Checked result | Source |
 | --- | --- |
@@ -28,4 +38,4 @@ Run `make replay` with Lean 4.37.1. The project uses the standard library only. 
 
 ## Numerical checks
 
-Run `make quick` to check the mixed profile with rational arithmetic. Run `make check` to include the smaller profile and finite tests of the tensor construction. The scripts use Python 3.10 or newer and its standard library. Run `make verify` for both the Lean and Python checks.
+Run `make quick` to check the mixed profile with rational arithmetic. Run `make check` to include the smaller profile, finite tests of the tensor construction and the [seven rational profile checks](scripts/check_rates.py). The scripts use Python 3.10 or newer and its standard library. Run `make verify` for both the Lean and Python checks.

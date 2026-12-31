@@ -1,0 +1,1303 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=23mm,headheight=15pt,headsep=7mm,footskip=11mm]{geometry}
+\usepackage{microtype,amsmath,amssymb,amsthm,booktabs,xcolor,fancyhdr,hyperref}
+\definecolor{ink}{HTML}{163047}
+\definecolor{teal}{HTML}{056864}
+\definecolor{muted}{HTML}{496175}
+\hypersetup{colorlinks=true,linkcolor=teal,citecolor=teal,urlcolor=teal,
+pdftitle={Shared inputs across splits in min-sum subset convolution},
+pdfauthor={Nikita Miropolskiy}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{muted}Nikita Miropolskiy}
+\fancyhead[R]{\small\sffamily\color{teal}Min-sum subset convolution}
+\fancyfoot[L]{\small\sffamily\color{muted}Second edition \quad / \quad Integer RAM}
+\fancyfoot[R]{\small\sffamily\bfseries\color{teal}\thepage}
+\renewcommand{\headrulewidth}{.35pt}
+\setlength{\parskip}{2pt}
+\setlength{\parindent}{12pt}
+\setlength{\emergencystretch}{1.5em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\lead}[1]{\par\noindent\textsf{\bfseries\color{ink}#1}\enspace}
+\newcommand{\HH}{\mathcal H}
+\newcommand{\K}{\mathcal K}
+\newcommand{\F}{\mathbb F}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\cG}{\mathcal G}
+\newcommand{\cT}{\mathcal T}
+\newcommand{\mult}{\mathsf M}
+\newcommand{\Lrate}{\mathcal L}
+\newcommand{\Walsh}{\mathcal W}
+\newcommand{\task}{\mathcal A}
+\newcommand{\sset}{\mathcal S}
+\newcommand{\db}{\mathbf b}
+\newcommand{\dd}{\mathbf d}
+\newcommand{\ab}[1]{\left|#1\right|}
+\newcommand{\ol}[1]{\overline{#1}}
+\newcommand{\bigO}{O^*}
+\newcommand{\vZ}{\mathbf z}
+\newcommand{\vY}{\mathbf y}
+\newcommand{\vX}{\mathbf x}
+\newcommand{\vG}{\mathbf g}
+\newcommand{\vP}{\mathbf p}
+\newcommand{\vh}{\mathbf h}
+\newcommand{\XOR}{\mathbin{\triangle}}
+\newcommand{\positive}[1]{(#1)_+}
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\sffamily\bfseries\small\color{teal}SECOND EDITION \quad / \quad 31 DECEMBER 2026\par}
+\vspace{9pt}
+{\LARGE\bfseries\color{ink}Shared inputs across splits in\\[4pt] min-sum subset convolution\par}
+\vspace{8pt}
+{\large Nikita Miropolskiy\par}
+{\small\href{https://orcid.org/0009-0002-7493-5514}{ORCID 0009-0002-7493-5514}}
+\end{center}
+\begin{abstract}
+A binary address lets a row of a subset convolution hold several first inputs.
+We group the columns by Walsh frequency so that each group needs a single
+transformed row. An elementary packing of polynomial products gives exact
+integer formulas for the resulting rectangular multiplications. For signed
+binary inputs the construction gives deterministic time
+$\bigO(2.80645755^n)$ and peak space $\bigO(2.58048^n)$. At a smaller
+space base of $2.534$ it gives time base $2.80855400$.
+Lean checks the complete bound from the signed input arrays to the
+output table, including the construction of the local formulas.
+\end{abstract}
+
+\section{Results and model}
+For two tables $f,g$ of integers of absolute value less than $2^\beta$,
+indexed by the subsets of $[n]$, we want all $2^n$ values
+\[
+ h(S)=\min_{A\sqcup B=S}\{f(A)+g(B)\}.
+\]
+An ordered disjoint union is denoted by $\sqcup$. We use binary logarithms.
+An $\bigO$ bound suppresses only a polynomial in $n+\beta+2$.
+
+\begin{theorem}\label{th:main}
+For each pair $(S,T)$ in Table~\ref{tab:cost},
+there is a fixed deterministic integer RAM program computing the full table
+on every such input in time $\bigO(T^n)$ and peak space $\bigO(S^n)$,
+with a common polynomial factor for the two bounds.
+\end{theorem}
+
+\begin{table}[h]
+\centering
+\begin{tabular}{@{}rr@{\qquad\qquad}rr@{}}
+\toprule
+Space $S$ & Time $T$ & Space $S$ & Time $T$\\
+\midrule
+2.58048 & 2.80645755 & 2.55250 & 2.80758776\\
+2.57990 & 2.80645846 & 2.54913 & 2.80776115\\
+2.57500 & 2.80653197 & 2.53400 & 2.80855400\\
+2.56600 & 2.80690649 &          &           \\
+\bottomrule
+\end{tabular}
+\caption{Seven simultaneous bounds on time and peak space.
+Each pair uses a fixed program for all input lengths.}
+\label{tab:cost}
+\end{table}
+
+\lead{Machine.}A finite program has integer literals, addition,
+subtraction, multiplication, Euclidean division, indirect load and store,
+branch on nonpositive values and halt. Registers are fixed memory cells.
+Division by zero gives zero and negative indirect addresses are treated
+as zero. The input gives $n,\beta$ and the two arrays in mask order. The next
+$2^n$ cells receive the output in that order. The width starts at
+$n+\beta+10$ and increases to accommodate written words and addresses,
+allowing two extra bits above the floor of the binary logarithm of
+the absolute value, with zero assigned logarithm zero. Each step costs
+the square of the width after the step. Space is the largest address range
+reached, including these three tables, times that width. In particular
+we may reuse a memory range across successive trials.
+All intermediate lengths below are polynomial in $n+\beta+2$ in bits.
+
+\lead{Proof outline.}We follow the row sharing construction of~\cite{row}.
+The same two arrays serve many choices of a local prefix. We place
+the choice of prefix on a third axis and assign each transformed
+column to one address frequency. Section~\ref{sec:packing} proves the
+rectangular estimate by an integral version of polynomial
+packing~\cite{pass,uzn}. We include all required arguments.
+Our first edition gave $(T,S)=(2.79823,2.588)$ under a
+general tensor rank estimate. Here we prove the required local
+rate directly. The fixed integers in the construction can be large,
+so the bounds give no practical crossover size.
+
+\section{From bits to equality witnesses}\label{sec:bits}
+Add $2^\beta$ to each table entry. Start with empty prefixes and
+convolution zero. Suppose $F,G$ are the current nonnegative prefixes,
+with convolution $H$, and let $\epsilon_A,\eta_B$ be the next bits.
+Then the refined answer at $S$ is
+\[
+ 2H(S)+\min\{\epsilon_A+\eta_B:A\sqcup B=S,\ F(A)+G(B)=H(S)\}.
+\]
+A nonminimizer formerly cost at least $H(S)+1$, so its new value is
+at least $2H(S)+2$. A former minimizer attains or beats that threshold.
+All pairs are eligible again in the next step. After $\beta+1$ steps
+subtract $2^{\beta+1}$ from the answers.
+
+\lead{Permuting the roles.}A pair and its output give a colouring
+$(A,B,[n]\setminus S)$. Try all six orders of the roles. Within each
+order keep just those triples of class sizes whose proportions
+satisfy $p_1\le p_3\le p_2$. This covers every colouring. Attach the
+functions $F(A),G(B),-H([n]\setminus C)$ to the original classes $A,B,C$.
+Write their sum in the new order as
+\[
+ X(L)+Y(R)-Z(T),\qquad L\sqcup R=T,
+\]
+where the last class is $[n]\setminus T$. This quantity is nonnegative.
+The bits of the original inputs travel with their classes. The original
+output index is the complement of the class originally named $C$.
+A tie can repeat a witness. We use only its existence.
+The number of size profiles is polynomial. For $n=0$ the only output is $f(\varnothing)+g(\varnothing)$.
+
+\lead{A task.}First choose a set $D_*$ lying entirely in colour one,
+possibly empty. On the remaining positions replace $X(L)$ by
+$X(D_*\cup L)$ and $Z(T)$ by $Z(D_*\cup T)$, and make the same changes
+in bits and output indices. We continue to use $X,Y,Z$ for the new
+functions. Divide the remaining positions into an outer prefix $P_0$,
+an ordinary suffix $Q_0$ and $b$ labelled blocks of identical size.
+Each block has a common list of splits into $P_i,Q_i$ in relative
+coordinates. A tuple $\pi$ of splits specifies $P=\bigcup_{i=0}^b P_i$
+and $Q=\bigcup_{i=0}^b Q_i$. Each piece has prescribed counts of the
+three colours. The local suffixes $Q_i$ for $i>0$ have no third colour.
+The construction of a covering list of tasks comes in
+Section~\ref{sec:cover}.
+
+\lead{Cells.}A cell $c=(\pi,I,J,s)$ fixes disjoint first and second
+sets in $P$ and the union $s$ in $Q$, with the indicated counts.
+Write subscripts for restrictions to individual pieces.
+Its cuts have $U\sqcup V=s$ with the prescribed suffix counts
+$u_i,v_i$ of colours one and two. They give
+\[
+ L=I\cup U,\quad R=J\cup V,\quad T=I\cup J\cup s,\qquad
+ \K=\prod_{i=0}^b \binom{u_i+v_i}{u_i}
+\]
+cuts per cell, counting only one copy of each cut. We will find the
+contribution of every equality to the minimum in the bit step.
+Overlaps between tasks are harmless.
+
+\section{A filter with a deterministic correction}\label{sec:filter}
+\lead{Addresses.}At a given stage let $\alpha\in\F_2^\tau$. A binary linear
+map produces an outer mask and one local address $\mu_i$ per block.
+Another linear map sends each $\mu_i$ to a mask in the relative
+coordinates of $P_i$. These masks together form $D_\alpha\subseteq P$.
+Only the first leg changes. We use
+\[
+ E=I\XOR(D_\alpha\setminus J),\qquad X(E\cup U)
+\]
+whenever $E$ has the prescribed first counts in all prefixes.
+We call the resulting occurrence genuine when $E=I$ and moving otherwise.
+Every cut is genuine at address zero. Its multiplicity as a genuine
+occurrence is the kernel size $\kappa_c$ of
+$\alpha\mapsto D_\alpha\setminus J$. Binary elimination computes
+$\kappa_c$ and finds a canonical preimage of any image in polynomial time.
+Indeed row operations preserve each solution set, and each free
+coordinate doubles its size. All ties in this paper can be broken by
+the natural lexicographic order.
+
+\subsection{One numerical coordinate}
+For $l\ge 1$ bits put $p=8\cdot 2^l$, $M=(\beta+1)p$,
+$K'=M+p$, $\rho=1+\lfloor\log K'\rfloor$ and $U'=64K'\rho$.
+Try all $1\le q\le U'$ and $0\le a<U'$. The coordinate is
+\[
+ \psi(x)=\left\lfloor p\,\frac{ax\bmod q}{q}\right\rfloor
+ \quad\text{in }\Z/p\Z.
+\]
+For a triple $x,y,z$ accept if $\psi(x)+\psi(y)-\psi(z)$ is $0$
+or $-1$. When $x+y=z$ this is exactly the carry rule for every $q$.
+To bound the minimum over the full square, average over a smaller
+set of trials. Skip the first $p$ primes and take the next $M$ primes.
+Each satisfies $q\ge p$. Use $0\le a<q$ for such a prime.
+For a nonzero genuine residual $x+y-z$ the fraction of dividing primes
+is at most $1/p$, since each input prefix is below $2^\beta$
+and the residual lies in $[0,2^{\beta+1})$. We run the filter
+only while another bit remains.
+For each other prime, multiplication by uniform $a$ gives a uniform
+residue. Acceptance puts this residue divided by $q$ at distance
+at most $2/p$ from an integer, by writing the three floor errors.
+At most $4q/p+1$ residues qualify. Choosing the prime uniformly
+and then the multiplier uniformly thus gives probability at most
+$6/p\le 2^{-l}$. We only use this distribution for averaging.
+
+\lead{Enough primes.}The central binomial coefficient is at least
+$2^{2m}/(2m+1)$ by summing its row. The exponent of any prime
+$q$ in it is at most $\lfloor\log_q(2m)\rfloor$, since each power of
+$q$ contributes zero or one to the difference of the factorial
+valuations. Consequently $(2m)^{\pi(2m)}\ge 2^{2m}/(2m+1)$ where
+$\pi$ counts primes. Set $2m=U'\le 2^{8\rho}$. If $\pi(U')<K'$,
+taking logarithms gives $U'\le 8\rho K'+8\rho+1<U'$. Thus the
+square includes the entire averaging set without any primality test.
+
+\subsection{Several coordinates}
+Put $L=\lfloor\log\K\rfloor$, $h=\lfloor\sqrt n\rfloor+1$
+and $j_*=\lfloor(L+1)/h\rfloor+1$. Use $l_i=h$ bits in every digit.
+Let $t_*=\min(\lfloor nt\rfloor,|P_0\setminus J|,L)$, with $t$
+specified by the profile. At stage $j$ use
+\[
+ d_j=jh,\qquad e_j=d_j+5j,\qquad s_*=L-t_*,\qquad
+ \tau_j=\min\{t_*,\positive{d_j-s_*}\}.
+\]
+Here $(x)_+=\max(0,x)$. Since $L\le n$, we have $j_*\le h+1$
+and $L+1<d_{j_*}\le L+1+h$. In particular $\tau_{j_*}=t_*$.
+Index the digits from low to high with $p_i=8\cdot2^h$.
+Use the cyclic group $\cG$ of order $\prod_{i=1}^j4p_i=2^{e_j}$.
+Concatenate the digits of each numerical value in these radices,
+adding a bias digit $p_i$ on the first leg alone. In the sum of the
+first two words minus the third, each resulting digit
+$\psi_i(x)+\psi_i(y)+p_i-\psi_i(z)$ lies between $1$ and $3p_i-2$.
+Thus there is no carry or borrow. The acceptable digits are
+$p_i-1,p_i,2p_i-1,2p_i$. Their concatenations give an offset set
+$\mathcal B$ of size $4^j$. The extra $5j$ bits cost $O(\sqrt{n+1})$.
+Each trial keeps the chosen coordinates and adds one new coordinate
+as the least significant digit.
+Their number at each stage is $\operatorname{poly}(n+\beta+2)
+2^{O(\sqrt{n+1})}$.
+
+For each trial add a position tag $\gamma(S)=\sum_{i\in S}\gamma_i$
+in $\cG$ to the numerical word of each set. Take the first two
+tagged words less the third. On a genuine cut the tags cancel.
+For a moving occurrence their net is $\gamma(E)-\gamma(I)$.
+Its highest changed position is $v=\max(D_\alpha\setminus J)$ and the
+coefficient of $\gamma_v$ is $1$ or $-1$.
+
+\begin{lemma}\label{lem:join}
+For a fixed trial with $V_{\rm mov}$ moving occurrences one can choose
+tags that leave at most $2^{-d_j}V_{\rm mov}$ moving hits.
+The search uses only list scans, sorting and range counts as described
+below. Individual hits are listed only for the chosen tags.
+\end{lemma}
+\begin{proof}
+Fix a split and a nonzero address. Write $D=D_\alpha$ and
+$O=P\setminus(I\cup J)$. The two lists and their matching keys are
+\[
+\begin{array}{ll}
+ \text{left }(E,O,U,V) & (E\cap D,\ P\setminus(D\cup E\cup O),\ V),\\
+ \text{right }(J,V,H') & (H',\ J\setminus D,\ V).
+\end{array}
+\]
+On the left $E,O$ agree on $D$ and are disjoint elsewhere,
+and $U,V$ are disjoint. On the right require
+$D\setminus J\ne\varnothing$ and $H'\subseteq D\setminus J$.
+Impose all the specified piece counts on $E,O,J,U,V$.
+In a match $O$ avoids $J$. On $D$ outside $J$ the set $E$ agrees
+with $O$, on $D\cap J$ both are absent, and off $D$ it is exactly
+$I=P\setminus(O\cup J)$. Thus the matched pairs are in bijection
+with moving occurrences, with addresses retained.
+The left record knows $T=(P\setminus O)\cup U\cup V$ as well as
+$E\cup U$. The right record knows $J\cup V$ and $v$.
+
+Process one key at a time. Each prefix position contributes at most
+one key bit, and $V$ contributes at most one bit per suffix position.
+Each side requires just one binomial choice per prefix piece.
+Write $H\subseteq D$, $F\subseteq P\setminus D$ for the two prefix
+fields of the key, restricting all sets to that piece.
+On the left, put $H$ into both $E,O$ and partition
+$P\setminus(D\cup F)$ between them to reach their prescribed sizes.
+On the right, set $H'=H$ and extend $F$ to $J$ from $D\setminus H$.
+Reject incompatible sizes. Disable right records with $D\subseteq J$
+on the entire prefix. Extend the known suffix set $V$ by choosing $U$
+in its complement with the required sizes. Binomial indexing and mixed
+radix for the Cartesian product cost polynomial work per key and record.
+For each class $v$ sort the right records by their current residues.
+During tag selection disable records of other classes as well.
+At precision $e$ assign every disabled record the key $2^e$.
+A left record and an accepted offset specify the required right residue. Two binary searches count the matching interval.
+The same searches work modulo any power of two up to $|\cG|$.
+They count all equal right records without listing them.
+
+Use the original position numbers for $v$. Process the classes in
+increasing order, completing all bits of $\gamma_v$ before proceeding.
+Sum each candidate bit's counts over every split, nonzero address
+and key of the task before choosing the bit. The entire trial shares
+one tag table. Count pairs of an occurrence and an
+offset agreeing in the low bits fixed so far. Initially every
+occurrence in the class has $4^j$ possible offsets. Each next bit
+of $\gamma_v$ interchanges the two lifts of the current residue.
+Exactly one choice preserves agreement with each surviving offset.
+Choose the better bit by the counts, halving the number of pairs
+or doing better. Higher positions cannot affect this class.
+At full precision each occurrence has at most one accepted offset.
+The total number of moving hits is at most
+$4^j V_{\rm mov}/|\cG|=2^{-d_j-3j}V_{\rm mov}$.
+A final pass lists all matching intervals at full precision, combining
+classes and still excluding stationary records.
+\end{proof}
+
+\subsection{Extracting exact equalities}
+Let $[a]$ be the monomial at $a\in\cG$ in the integer group algebra.
+Its product with $[b]$ is $[a+b]$. For a tagged word denoted
+by $\xi$ on each leg, use $[\xi_X]$, $[\xi_Y]$ and
+$\sum_{\omega\in\mathcal B}[-\xi_Z-\omega]$.
+The constant coefficient of their product detects acceptance, with
+multiplicity one. Scalar weights can be attached on any leg.
+
+Form the trilinear sum with one term per valid occurrence. Its three
+indices are the two input sets and the full cell. Leaving a leg free
+means accumulating the answer separately at each of its indices.
+Section~\ref{sec:dense} implements this operation. For each listed
+moving hit subtract its weight at its actual free index, including
+when the index is the donor. This leaves precisely the genuine terms.
+
+\lead{Closing cells.}Initially all cells of the task are open.
+In a round choose the numerical coordinates successively, with fresh
+tags in each trial. For every candidate compute the corrected counts
+on the cell leg. Multiply each by $2^{\tau_j}/\kappa_c$ and sum over
+open cells. Choose a candidate minimizing this total. Every passing
+genuine cut now has the same multiplier $2^{\tau_j}$. Equalities
+pass every trial. By averaging over extensions, for the open set
+$\mathcal O$ the number of passing false cuts after stage $j$ is
+at most $\K|\mathcal O|2^{-d_j}$. Inductively this uses only
+the bound of $2^{-l_j}$ for one nonzero residual. Choices of tags
+and address width never alter acceptance of genuine cuts.
+
+At the last stage take the corrected count $C_c$ and corrected sums
+$C_X,C_Y$ with the two numerical values as weights. Close an open cell
+if and only if
+\[
+ C_X+C_Y-Z(T)C_c=0 .
+\]
+The left side is $\kappa_c>0$ times a sum of nonnegative residuals.
+Thus exactly the equalities pass in a cell when it closes.
+Each equality in that cell is used in just this round.
+A cell left open has at least one false hit. At most $|\mathcal O|/2$ cells remain open
+because $d_{j_*}\ge\log(2\K)$. There are at most exponentially many cells
+in a task, so $O(n+1)$ rounds suffice.
+
+\lead{Recovering both flags.}For the newly closed cells keep the
+original output role free. Apply the closing indicator to each cell
+before accumulating at the free index. Cells with the same $T$ may
+close in different rounds. Test $(0,0),(1,0),(0,1)$ separately.
+For a test $(e,d)$ give the two original input classes the weights
+$[\epsilon_A=e]$ and $[\eta_B=d]$. A weight on the free leg is
+applied at its own index. The corrected value is nonnegative, and is
+positive exactly when the requested pair occurs on an equality in
+a newly closed cell. Multiplicities therefore need no division.
+Restore $D_*$ to $L$ and $T$ before returning to $[n]$.
+If the output class is first or second in the permuted order, read
+the answer for $S$ at $[n]\setminus S$. If it is third, read it at $S$.
+
+Accumulate contributions over rounds, tasks and profiles. For each
+output keep the flag for $(0,0)$ and the OR of the flags for $(1,0)$
+and $(0,1)$. Both flags can hold. The bit step adds zero if the first
+holds, one if only the second holds, and two otherwise. In the last
+case a minimizer exists and every minimizer has bit pair $(1,1)$.
+
+\subsection{Integer group arithmetic}\label{sec:group}
+Here is an elementary implementation with no field operations.
+For a cyclic group of order $2^g$ split an index into $1+\lfloor g/u\rfloor$
+digits of $u$ bits, using leading zeroes as needed. Fix $u$ with
+$1/u\le\epsilon$, for the slack in Section~\ref{sec:cover}.
+Regard a coefficient array as a
+multivariate polynomial with one variable for each digit and degree
+less than $r=2^u$. A multiplication may double every radix.
+The grid size for all product coefficients is bounded by
+\[
+ (2r-1)^{1+\lfloor g/u\rfloor}\le 2^{g+g/u+u+1}.
+\]
+Evaluate in one variable at a time at $0,\ldots,2r-2$, multiply
+pointwise and interpolate one variable at a time. For degree at most
+$2r-2$, multiplication of the Lagrange formula by $(2r-2)!$
+clears every denominator, since each denominator up to sign is
+$i!(2r-2-i)!$. The formula holds because both sides agree at $2r-1$
+points and a nonzero polynomial of degree at most $2r-2$ has fewer
+roots, by successive division by its linear factors.
+Any multiple of the factorial works as well. The program uses
+$D=\prod_{a=1}^{2r-2}a!$ and retains one factor $D$ per axis.
+Add the scaled coefficients at their cyclic group indices using
+the ordinary place values of the digits, including carries. Divide
+the sums exactly by $D^{1+\lfloor g/u\rfloor}$.
+Each axis uses a constant number of arithmetic operations per grid
+entry for fixed $u$.
+The evaluation and scaled interpolation matrices have fixed bit
+length. Across $O(n+1)$ axes the added bit lengths sum to a polynomial.
+For $g=O(n+1)$ space and time per group product are both bounded by
+$2^{g+O(\epsilon n)}\operatorname{poly}(n+\beta+2)$.
+
+\section{A shared tensor and its Walsh transform}\label{sec:dense}
+\lead{Rows.}Fix $J_0$. Project the outer mask map off $J_0$ and
+choose representatives $B_i$ for its cosets in the binary space of
+all subsets of $P_0\setminus J_0$. A basis for a complement of the
+image enumerates the representatives. Process them in row batches.
+Let $\mu$ denote the tuple of local addresses, and let $A',B'$ denote
+the whole first and second sets on the blocks. Only their sizes in
+each whole block are prescribed. Neither array depends on the splits.
+
+At $(i,\mu,A',U_0)$ sum the first entries at
+\[
+ E_0\cup A'\cup U_0,\qquad
+ E_0=B_i\XOR(D_\alpha^0\setminus J_0)
+\]
+over all $\alpha$ with that local address, keeping the prescribed
+outer first size. On the second leg use the entry at $J_0\cup B'\cup V_0$.
+Zero any entry of wrong ordinary suffix size.
+
+\lead{Ordinary suffix.}Put $d'=|Q_0|$ and write $m(U)$ for the
+integer mask of $U\subseteq Q_0$. Work modulo $2^{d'}|\cG|$.
+Use $2^{d'}\xi_X+m(U_0)$ and $2^{d'}\xi_Y+m(V_0)$ as input keys.
+For each offset $\omega$ query their product at
+$2^{d'}(\xi_Z+\omega)+m(s_0)$. The third monomial has the negative
+of this entire key. The low bits of the sum must give $m(s_0)$.
+Since $|s_0|=|U_0|+|V_0|$, no carry is possible. Indeed a carry
+removes one set bit in the full sum, and discarding a final overflow
+can only decrease the count further. Hence the test is exactly
+$U_0\sqcup V_0=s_0$, with the high group index unchanged.
+
+\lead{One block.}A row index in a batch is a tuple of row digits.
+For one digit $i$ and one block suppress the block subscript.
+Let $P',Q'$ be the split $\pi$, let $J'$ be a second prefix set of
+the required size and put $U'=P'\setminus J'$. Use a test coordinate
+$(i',\pi,J',I')$ for each $I'\subseteq U'$ without a size restriction.
+Let $M_{\pi,J'}$ be the local mask map restricted to $U'$.
+For the inputs $(i,\mu,A')$ and $B'$, the tensor $\cT$ has entry
+one exactly when
+\begin{align*}
+ &i=i',\qquad B'\cap P'=J',\qquad
+ (A'\cap Q')\sqcup(B'\cap Q')=Q',\\
+ &|A'\cap P'|\text{ is prescribed},\qquad
+ A'\cap P'=I'\XOR M_{\pi,J'}\mu .
+\end{align*}
+Otherwise the entry is zero. The full contraction uses
+$\cT^{\otimes b}$ with corresponding legs grouped together. When
+$b=0$ use scalar multiplication.
+
+Each cell determines a unique outer row. Fix a canonical address
+$\gamma$ taking its representative to $I_0$ off $J_0$.
+In every block read the test coordinate with
+$I'=I_i\XOR M_{\pi_i,J_i}\mu_i(\gamma)$.
+Translation $\alpha\mapsto\alpha+\gamma$ permutes the full address
+set. By linearity the resulting sum is exactly the valid occurrence
+sum defined in Section~\ref{sec:filter}, including repeated masks.
+The third monomial depends on the full cell and is paired at readout.
+
+\lead{Transposes.}For a decomposition into products of three linear
+forms, apply two input maps, multiply pointwise and apply the transpose
+of the remaining map. Pair with the remaining monomials at their
+indices. This computes any one free leg by distributivity. The same
+rule transposes the maps on either side of the block contraction.
+Reverse the order of elementary additions, reversing the direction
+of each addition, with its original sign. A repeated gather becomes
+addition at its source. To put the first leg in the output position
+use $V_0\sqcup s_0^c=U_0^c$ on the ordinary suffix, complementing
+inside $Q_0$ and negating the high keys on both exchanged legs.
+The same rule applies again for the second leg.
+The outer preimages and sparse cell accesses can be regenerated.
+One group element takes one probe, and an offset list uses at most
+$4^j$ probes.
+
+\subsection{One input frequency per column}
+For an input set $A'$ write $A'\sim(\pi,J')$ if it avoids $J'$
+and has the prescribed sizes in $P',Q'$. Then the sole compatible
+second set is $B'=J'\cup(Q'\setminus A')$.
+For binary vectors write $\chi_S(X)=(-1)^{S\cdot X}$.
+Taking the Walsh transform of the output in $I'$ gives
+\begin{align*}
+ \widehat C_i(\pi,J',S)
+ &=\sum_{A'\sim(\pi,J')}
+ \widehat F_i(M_{\pi,J'}^\top S,A')\,
+ \chi_S(A'\cap P')\,G\big(J'\cup(Q'\setminus A')\big),\\
+ \widehat F_i(\nu,A')&=\sum_\mu \chi_\nu(\mu)F_i(\mu,A').
+\end{align*}
+Here $F,G$ have entries in the integer group algebra of the enlarged
+cyclic group. The identity follows from
+$\chi_S(M_{\pi,J'}\mu)=\chi_{M_{\pi,J'}^\top S}(\mu)$.
+Applying the transform in $S$ once more yields $2^{|U'|}C$, since
+$\sum_{S\subseteq U'}\chi_S(X)$ is a product of $|U'|$ factors
+$1\pm1$. The number $|U'|$ is constant across the block format.
+All signs are integers. This argument applies to the coefficient
+tensor itself and hence to every choice of free leg.
+
+\begin{lemma}\label{lem:grouped}
+Let the row, whole first set and column counts be $R,H,C$ and
+let the address alphabet have size $f$. Suppose
+\[
+ R\le 2^a,\qquad H\le 2^c,\qquad C\le f\,2^d,\qquad
+ (ad+dc+ca)^2<4adcp,\qquad f\,2^p<J_*
+\]
+for positive integers $a,c,d,p,J_*$. Then for some $k>0$ the
+tensor $(2^{|U'|}\cT)^{\otimes k}$ has an exact integer rank
+decomposition of length at most $J_*^k$.
+\end{lemma}
+\begin{proof}
+Group the columns $(\pi,J',S)$ by $\nu=M_{\pi,J'}^\top S$.
+A group requires one matrix product with rows $i$ and inner index
+$A'$. Its second matrix has the signed entries in the displayed sum.
+At power $k$ group by tuples of frequencies, split every nonempty
+group into batches of width $2^{kd}$ and pad the last batch with zeros.
+If the sizes are $N_\nu$, then
+\[
+ \sum_\nu\lceil N_\nu/2^{kd}\rceil
+ \le f^k+C^k/2^{kd}\le 2f^k.
+\]
+Theorem~\ref{th:rectangle} gives a product formula of length at most
+$2^{kp}$ for all multiples of some positive $k_0$, by tensoring
+its fixed formula. Take such a multiple with
+$2(f2^p)^k\le J_*^k$. All pre- and postprocessing consists of integer
+linear maps and can be incorporated in the three vectors of each
+term. Neither frequency balance nor injectivity of the masks is needed.
+\end{proof}
+
+\section{Profiles, coverage and the local formula}\label{sec:cover}
+Write $|v|=\sum_i v_i$ and
+$\HH(v)=\sum_{v_i>0}v_i\log(|v|/v_i)$ for nonnegative vectors.
+For integer counts let $\mult(v)=|v|!/\prod_i v_i!$.
+For fixed arity $a$ we have
+\[
+ 2^{\HH(v)} (|v|+1)^{-a}\le\mult(v)\le 2^{\HH(v)}.
+\]
+For $|v|=0$ both bounds are one. Otherwise $v$ is a mode in
+$|v|$ independent draws at
+probabilities $v_i/|v|$. Moving one count from a coordinate above its
+target to one below increases the mass by the quotient of the two
+count ratios. Coordinates of zero probability can be removed. There
+are at most $(|v|+1)^a$ outcomes for the histogram.
+Changing $O(N+1)$ counts by one costs $O((N+1)\log(n+2))$ in log
+multinomials by the factorial ratios.
+The same bound applies to the entropy of real counts after rounding.
+Write $\HH(v)=g(|v|)-\sum_i g(v_i)$, where $g(x)=x\log x$ and
+$g(0)=0$. On $[0,1]$ the function is bounded, and on $[1,n+1]$
+its derivative is $O(\log(n+2))$.
+
+\lead{Piece sizes.}A design consists of fixed local data
+$\vZ,\vX,r,W,\Phi$ with $\vX_3=0$ and variable data
+$\vY=(x,y,z),t,\lambda,\eta$ depending on $\vP=(p_1,p_2,p_3)$.
+Set
+\[
+ \vh=\vZ+\vX,\qquad
+ \vG=(A,B,C)=\vP-\vY-\lambda\vh-(\eta,0,0).
+\]
+Use nonnegative counts, $0\le\lambda\le1$, $0<r<|\vZ|$,
+$|\vh|<1$ and positive $q$ as defined below.
+Take a block scale $N$ clearing all local denominators, including
+those of $\omega,\xi$ in~\eqref{eq:local}.
+There are $b=\lfloor n\lambda/N\rfloor$ blocks. Each has prefix
+counts $N\vZ$, suffix counts $N\vX$, address length $Nr$ and row
+digit length $NW$ in bits. Use $\lfloor n\eta\rfloor$ frozen positions
+and round the ordinary counts $n\vY$ down componentwise.
+All remainders go to the outer prefix, giving counts
+$n\vG+O(N+1)$. Fix an arbitrarily small $\epsilon>0$. A rate
+$\rho$ in the following bounds allows work or storage
+\[
+ 2^{n\rho+O(\epsilon n)+o(n)}\operatorname{poly}(n+\beta+2).
+\]
+The constant on $\epsilon n$ is independent of $\epsilon$.
+The $o(n)$ term and the polynomial may depend on the fixed data but
+are uniform in the profile. Take $N$ sufficiently large that
+$\log(N+1)/N\le\epsilon$ and all strict local inequalities below hold.
+Thus $O(b\log(N+1))$ costs $O(\epsilon n)$ bits in a logarithmic
+bound. All outer rounding losses are $o(n)$ for fixed $N$.
+
+\begin{lemma}\label{lem:cover}
+One can stream a cover with task rate $\task$ and with split rate at
+most $\lambda q$ within each task, where
+\[
+ \task=\HH(\vP)-\HH(\vG)-\HH(\vY)-\lambda\HH(\vh),\qquad
+ q=\HH(\vh)-\HH(\vZ)-\HH(\vX).
+\]
+Each order can be generated in polynomial time from its index.
+\end{lemma}
+\begin{proof}
+For prescribed parts of types $v_l$ summing to $v$, a random
+permutation hits any specific colouring with probability
+$p=\prod_l\mult(v_l)/\mult(v)$ by counting. Greedily choose the
+order hitting most remaining colourings. Averaging gives a factor
+at most $1-p$ on the number remaining. Since
+$(1-p)^{\lceil1/p\rceil}\le 1/2$ by the binomial inequality and
+there are at most $3^{|v|}$ colourings, $(4|v|+2)/p$ orders suffice.
+Use this on one block $H=N\vh$ to obtain a fixed list of splits.
+Its $b$th Cartesian power has the asserted split rate.
+
+\lead{Balancing three colours.}Write $G,Y,f$ for the integer counts
+of the outer prefix, ordinary suffix and frozen set. Choose a further
+large fixed $L\ge 2$, and set $R=L^6$, $\delta=L^4$ and
+$h=\lfloor n/R\rfloor$. Assume $n\ge R^2$. Place the first $Rh$
+positions in $R$ rows of length $h$. Try all $h^R$ vectors of
+independent cyclic row shifts. For any colouring some choice gives
+column counts $v_j$ and total $V=\sum_j v_j$ satisfying
+\[
+ \sum_j\|v_j-V/h\|^2\le Rh .
+\]
+Indeed when inserting a row of counts $u$, the sum of squared column
+norms grows by $h$ plus twice a dot product of the old counts with the
+new indicators. Its dot product has mean $V_{\rm old}\cdot u/h$ over
+shifts. Choose at most the mean. Since $\|V\|^2/h$ grows by at least
+twice this mean, the variance grows by at most $h$.
+
+Discard $k=\lfloor Rh/\delta^2\rfloor$ columns by trying all bit masks
+of length $h$ and retaining $s=h-k$ columns. Some such mask discards
+every column that falls short of its mean by $\delta$ or more in
+any colour. The fewer than $R\le h$ unused positions change each
+mean from the full colour total divided by $h$ by less than one.
+
+\lead{One common table.}Replace each entry $a$ of $G,Y,f,b$ by
+$a'=\max(0,\lfloor a/h\rfloor-\delta-1)$. Each retained column in
+the good choice can supply the type
+$P'=G'+Y'+(f',0,0)+b'H$. Indeed any nonzero colour demand has lost
+at least $\delta+1$ from its full mean. Put $d'=R-|P'|$ and
+$E=n-s|P'|$. We have
+\[
+ d'\le(7+|H|)(\delta+2),\qquad E\le R+kR+hd'.
+\]
+In each retained column use a fixed greedy table for
+$G',Y',(f',0,0)$ and $b'$ copies of $H$, followed by one final part
+of size $d'$. Take the union over its at most $(R+1)^2$ histograms.
+Appending the $d'$ letters increases the numerator of the reciprocal
+hit probability by at most $R^{d'}$, since each letter costs at
+most the new length. Guess the colours of all
+$E$ unused positions and assign them in order to the remaining
+demands. Skip inconsistent guesses. Some guess agrees with the
+given colouring and the remaining demands are nonnegative. The
+tables have bounded arguments and may be included in the program.
+
+\lead{Counting orders.}Concatenation gives
+$\mult(P')^s\le\mult(n\vP)$. Conversely add
+$J=2(\delta+3+L^4)$ to each coordinate of $G'$. The $s$ copies of
+this larger type dominate $G$ coordinatewise since $s\ge h/2$,
+$kR\le hL^4$ and $G_i\le h(G'_i+\delta+2)$.
+Each added letter grows the multinomial by a factor between one
+and the new length. The type bounds above and homogeneity give
+\[
+ \mult(G)\le\big((R+3J+1)^{3+3J}\mult(G')\big)^s .
+\]
+The same holds for $Y$. The remaining copies of $H$ use at most $E$
+positions, so $\mult(H)^{b-sb'}\le3^E$. Thus the task count divided by
+$\mult(n\vP)/(\mult(G)\mult(Y)\mult(H)^b)$ is at most
+\[
+ h^R 2^h R^{d's}(R+1)^{2s}(4R+2)^s3^{2E}(R+3J+1)^{(6+6J)s}.
+\]
+The first factor is polynomial in $n$. The rest has logarithm
+$O((1+|H|)n\log L/L^2)$, at most $\epsilon n$ by choosing $L$
+after $N$. All products can be streamed by mixed-radix counters.
+Selecting positions, testing guesses and concatenating parts take
+polynomial time per index. Applying the multinomial estimates to
+the task ratio proves the claim.
+\end{proof}
+
+\subsection{Choosing a finite integer formula}
+For a prefix vector $v=(i,j,l)$ write
+\[
+ R(v)=\HH(v),\quad B(v)=\HH(j,i+l),\quad
+ D(v)=B(v)+i+l,\quad M(v)=2R(v)-D(v).
+\]
+Subscripts 0 and 1 refer to $\vG$ and $\vZ$ respectively.
+These functions have a vector argument, while the italic $B$ alone
+is the second component of $\vG$.
+The column count per block has log at most
+$N(D_1+q)+O(\log(N+1))$, counting splits, $J'$ and all $I'$.
+The whole first set count has log at most
+$N\HH(h_1,h_2+h_3)$ with $\vh=(h_1,h_2,h_3)$.
+The whole second set count has log at most $N|\vh|$.
+
+The rational certificate of Section~\ref{sec:cert} gives
+$\omega,\xi>0$ such that
+\begin{align}
+ D_1+q &< r+\omega,&
+ \HH(h_1,h_2+h_3)&<\xi,\nonumber\\
+ r+\frac{(W\omega+\omega\xi+\xi W)^2}{4W\omega\xi}
+ &<\Phi,& \max\{W+r+\xi,W+r+\omega,r+\omega+\xi,|\vh|\}&<\Phi .
+ \label{eq:local}
+\end{align}
+For every sufficiently large admissible $N$ apply
+Lemma~\ref{lem:grouped} with $(a,d,c)=(NW,N\omega,N\xi)$,
+$p=N(\Phi-r)-1$, $f=2^{Nr}$ and $J_*=2^{N\Phi}$.
+The strict inequalities allow the subtracted unit and the counting loss.
+Thus for some $k>0$ a list of at most $2^{Nk\Phi}$ integer rank terms
+represents $\Delta\,\cT^{\otimes k}$, where
+$\Delta=2^{kN(\vZ_1+\vZ_3)}$. All three axis lengths of $\cT$
+are at most $2^{N\Phi}$.
+
+\lead{Fixed formula.}Fix such an $N,k$ and a finite list of
+integer vectors once per design. All local tables use fixed tie rules.
+If desired, the list can be found by enumerating finite integer
+descriptions and testing the tensor identity at every entry of
+the indicated power. The existence argument ensures termination.
+This choice is independent of the input length and values.
+
+\lead{Cost of the power.}Use $m=\lfloor b/k\rfloor+1$ groups of $k$
+blocks, padding missing coordinates by a fixed entry of $\cT$ equal to
+one. Such an entry is obtained from any split and valid colouring at
+address zero. Embed by zeros on the input axes and restrict on the free
+axis. The multiplier is exactly $\Delta^m$, including the padding.
+Divide each output coefficient by it before correction. The identity
+of the tensors proves exact division, also for signed inputs and any
+free leg. Equivalently the special power of two above can be generated
+by $m$ multiplications.
+
+Apply a linear map of the grouped formula one factor at a time.
+In an intermediate array each dimension is a grouped axis length or
+the rank. The total length is at most $2^{Nkm\Phi}$. Even applying a
+grouped matrix densely uses at most a further factor $2^{O(Nk)}$.
+Since $Nk$ is fixed, the contraction costs rate $\lambda\Phi$
+in group operations and group elements at one ordinary index.
+The coefficients in the description are fixed integers,
+and at each step a sum over exponentially many indices adds at most
+a polynomial number of bits. Products of the fixed factors, the
+multiplier, numerical weights and offsets have polynomial bit length.
+The same bounds cover transposes, initialization and index conversion.
+
+\section{Choosing masks and accounting for every list}\label{sec:masks}
+For a prefix with colour proportions $v=(i,j,l)$ define
+\[
+ \Lrate(v,u,w)=
+ |v|\log\frac{2+u+w+uw}{2}-i\log u-l\log w,\qquad u,w>0.
+\]
+The subscript convention for $\Lrate_0,\Lrate_1$ is as above.
+For integer counts $(i,j,l)$ put $a'=i+l$, $m=a'+j$ and let
+$h$ be the mask size. We bound four counts on the prefix by weights.
+For each row of the following table the count times $F$ is at most
+$A^{m-h}B^h$, with $0^0=1$.
+\[
+\begin{array}{lccc}
+ & A & B & F\\
+\text{Donors} & 2i^2+ja'+2l^2 &4il+ja' &(2i^2)^i(ja')^j(2l^2)^l\\
+\text{Left pairs} & 1+u+w &1+uw &u^iw^l\\
+\text{Right choices} &2&3&1\\
+\text{Second sets containing the mask} &2a'+j&j&(2a')^{a'}j^j
+\end{array}
+\]
+Use ones throughout the donor row if $a'=0$.
+Donors are prefix colourings for which the first and third counts
+on the mask agree, including genuine occurrences. Off the mask use
+colour weights $(2i^2,ja',2l^2)$ and on it use $(2il,ja',2il)$.
+Each paired first and third colour contributes the same product in
+both cases. This proves the first bound by expansion. The second
+uses the membership polynomial for $(E,O)$ before attaching the suffix.
+The third counts $(J,H')$, allowing the empty change and ignoring
+sizes. The last gives weight $2a'$ to exclusion and $j$ to inclusion,
+forbidding exclusion on the mask.
+
+The mean score $A^{m-h}B^h/F$ under a uniform mask is
+$((A+B)/2)^m/F$. Taking logs for these four rows gives exactly
+\[
+ M(i,j,l),\qquad \Lrate((i,j,l),u,w),\qquad
+ m\log(5/2),\qquad \HH(j,a')-a'.
+\]
+For example the first mean is $m^m(a')^{a'}/(2^{a'} i^{2i}j^j l^{2l})$.
+Clear denominators before comparisons. All scores have polynomial
+bit length and require only powers, products and sums.
+
+\lead{Local map.}Choose the $Nr$ columns of the binary matrix in
+order. At a new column consider all addresses whose highest one is
+in that column. Minimize the sum of the four scores over these
+addresses, each score divided by its uniform mean. A uniform column
+gives a uniform mask at each such address even after adding the
+earlier image. The minimum sum is at most four times the number of
+addresses. Thus on nonzero addresses each average score is at most
+four times its mean. At local address zero replace the first two
+scores by $\mult(N\vZ)$ and the third by $2^{N|\vZ|}$, valid
+bounds on the respective counts. The inequalities
+\[
+ \Lrate_1 < R_1-r < M_1
+\]
+give upper log rates per $N$ of $M_1,R_1-r,|\vZ|\log(5/2)$ for
+these three averages including zero, up to $O(\log(N+1)/N)$.
+They are independent of the split.
+
+\lead{Global map.}Choose columns into the outer mask space and the
+$b$ local address spaces in the same way. For the first three scores
+take products over pieces, using the modified local scores. The
+means multiply by independence. Use the last score for the outer
+mask alone. Dividing its mean by $\binom mj$ bounds the expected
+fraction of prescribed $J_0$ containing the outer mask by
+$(m+1)^3 2^{-a'}$, with $m=|P_0|$ and $a'=|P_0\setminus J|$.
+For every initial width $0\le\tau\le\lfloor nt\rfloor\le a'$ of this
+one matrix, the mean outer kernel size over $J_0$ is at most
+$1+4(m+1)^3(2^\tau-1)2^{-a'}$, a polynomial.
+For the other scores we use only nonzero global addresses in the
+correction. The local table gives each single-block mean, so there
+is no need to enumerate all tuples. Exhausting candidate columns
+and earlier addresses costs at most
+$2^{|P_0|+bNr+\lfloor nt\rfloor}$ evaluations per column.
+This can be done once per profile.
+
+\subsection{Time and peak space}
+Use the following quantities, all normalized by the original $n$,
+\begin{gather*}
+ a=A+C,\quad d=|\vY|,\quad m_P=|\vG|+\lambda|\vZ|,
+ \quad S_0=\HH(x+y,z),\\
+ K=\HH(x,y)+\lambda\HH(\vX),\qquad
+ k_0=x+y+\lambda|\vX|,\qquad
+ C_*=R_0+\lambda R_1+S_0 .
+\end{gather*}
+In particular $\log\K=nK+O(\epsilon n)+o(n)$ and $K\le k_0$ by the binomial
+bound. The profile satisfies $0\le t\le\min(a,K)$.
+The work rates, including all tasks, are bounded by
+\begin{equation}\label{eq:work}
+\begin{array}{ll}
+ \text{Dense contractions} &
+ \task+B_0+\lambda\Phi+d+K+\positive{a-t-\lambda W}\\
+ \text{Moving hits} &
+ \task+\lambda q+M_0+\lambda M_1+S_0+t\\
+ \text{Left records} &
+ \task+\lambda q+\Lrate_0+\lambda(R_1-r)+S_0+K+t\\
+ \text{Sparse inputs} & \task+D_0+1-|\vG|\\
+ \text{Right records} &
+ \task+\lambda q+m_P\log(5/2)+d+\lambda\HH(\vX)+t\\
+ \text{Cell visits} & \task+\lambda q+C_*\\
+ \text{Scans} & \task+\lambda q+1+k_0 .
+\end{array}
+\end{equation}
+The peak space rate is at most
+\begin{equation}\label{eq:space}
+ \max\{ C_*+\lambda q,\quad \lambda\Phi+d+k_0,\quad
+          m_P\log 3,\quad 1+k_0 \}.
+\end{equation}
+
+\begin{proof}[Proof of the bounds]
+For an outer $J_0$ at stage $j$, the number of cosets is
+$2^{|P_0\setminus J|-\tau_j}$ times the outer kernel size.
+Divide by $2^{bNW}$ and round up to count row batches. Sum over
+$J_0$ using the polynomial mean bound. A batch pays for the
+block contraction over the cyclic group of log size
+$|Q_0|+e_j$. The schedule and $t\le\min(a,K)$ give
+\[
+ e_j\le nK+O(\epsilon n)+o(n),\quad
+ e_j-\tau_j\le n(K-t)+O(\epsilon n)+o(n).
+\]
+Indeed $t_*=nt+O(\epsilon n)+o(n)$, $e_j\le L+12h$ and
+$e_j-\tau_j\le L-t_*+12h$. These bounds give the dense row
+including the last incomplete batch.
+
+In sparse first input reads, looping over addresses cancels the
+factor $2^{-\tau_j}$ in the coset count. The remaining choices
+outside $P_0$ number at most $2^{n-|P_0|}$.
+The second input needs no more. A generated entry touches only its
+group coefficient. Enumerate the output cells by the same outer
+preimages, testing the canonical preimage before entering the local
+loops. Equivalently enumerate $I_0$ directly in the current cosets
+using a basis of the image. Each cell then needs just its offset probes.
+This accounts for the sparse and cell rows, including transposes,
+without a group vector per sparse visit.
+
+For the moving row, the donor count already includes all prefix
+choices. Suffix pairs have rate $S_0+K$. When $\tau_j>0$,
+$2^{\tau_j-d_j}\K\le 2\cdot2^{nt}$ by the definition of $s_*$.
+Use Lemma~\ref{lem:join}. When $\tau_j=0$ there are no moving hits.
+For the left row include all records whether or not they match.
+Their suffix cost is $S_0+K$. The right suffix uses just $V$ and
+costs at most $d+\lambda\HH(\vX)$. At most $2^n$ keys are needed
+for each address and split. The scan row covers this and column
+selection, since $t\le k_0$ and $Nr<N|\vZ|$. A polynomial number
+of scans per tag choice and a factor $2^{O(\sqrt{n+1})}$ for
+candidate coordinates and offsets only contribute sublinear log loss.
+
+Reuse the same memory between tasks, trials and batches. Store cell
+data for one task and the dense arrays for one batch. For each join
+key stream the left records and store only the sorted right dictionary.
+The key fixes $V$, so at most three choices per prefix position remain.
+For each fixed $J_0$ there are at most $2^{|P_0|}$ rows,
+$2^{\tau_j}$ addresses per row and $2^{n-|P_0|}$ choices outside
+the prefix. Their product is at most $2^{n(1+k_0)}$. The final space
+term thus covers the sparse arrays as well as the original tables
+and temporary indices. Stream all moving hits. Lexicographic
+ranking and unranking of prescribed sets use binomial counts by
+prefix decisions, and tuples use mixed radix. A sorted array can be
+built by stable binary partitions from low to high bits.
+These operations cost polynomial work per entry.
+Counts, addresses and weights have polynomial bit length.
+The losses $O(b\log(N+1))$, $O((N+1)\log(n+2))$ and all previously
+bounded overheads are uniformly $O(\epsilon n)+o(n)$ in the logarithm
+apart from factors polynomial in $n+\beta+2$.
+\end{proof}
+
+\section{An integral rectangular multiplication formula}\label{sec:packing}
+This section gives an elementary proof of the rate used in
+Lemma~\ref{lem:grouped}. It adapts the polynomial exchanges and
+separation of shared inputs in~\cite{pass} to the rectangular
+rate of~\cite{uzn}. The argument uses unequal short lengths, a
+staggered sequence of three exchanges, and finite integer interpolation.
+We give it separately because its parameters have no dependence on
+the numerical filter.
+
+\begin{theorem}\label{th:rectangle}
+Let $A,B,C$ be positive integers and suppose
+$(AB+BC+CA)^2<4ABCP$ for an integer $P$. For some integer $m>0$
+multiplication with row, column and inner dimensions
+$2^{mA},2^{mB},2^{mC}$ has a formula of length at most $2^{mP}$
+over the integers. The same statement holds for positive rational
+parameters after clearing a common denominator.
+\end{theorem}
+
+\subsection{Certificates and sampling}
+Pair the output with an arbitrary test vector. A formula of length
+$r$ is a sum of $r$ products of three linear forms, one on each leg.
+A certificate of size $r$ and order $e$ for a tensor $T$ is such
+a formula over $\Z[q]$ for
+\[
+ q^e(T+qU(q)).
+\]
+Here the indeterminate $q$ is unrelated to the split rate.
+A substitution from $S$ to $T$ uses three polynomial linear maps
+taking $S$ to this same form. Certificates and substitutions can be
+tensored, with sizes multiplying and orders adding. To compose an
+order-$a$ source with an order-$e$ substitution, first evaluate the
+source at $q^{e+1}$. The new order is $a(e+1)+e$ because all earlier
+errors now have strictly higher degree.
+
+If the vector degrees in a certificate are at most $D$, tensoring $h$
+times and extracting the coefficient of $q^{he}$ gives an exact
+integer formula for $T^{\otimes h}$ with at most
+$r^h(Dh+1)^3$ terms. Indeed each of the three powered vectors has
+degree at most $Dh$. Sum products of their coefficient vectors over
+triples of degrees with sum $he$. Thus any strict exponential budget
+for the certificate absorbs extraction at a sufficiently large fixed
+power. We use repeatedly the elementary fact that $(1+\delta)^h$
+beats any fixed polynomial in $h$ for $\delta>0$. For a degree-$d$
+polynomial use the binomial term of degree $d+1$ in $\delta$,
+which grows at least as a positive constant times $h^{d+1}$.
+
+\lead{Sampling without division.}For $0\le i<s$ let
+\[
+ L_i(x)=\prod_{0\le j<s,\ j\ne i}\pm(x-q^j),\qquad
+ d_i=\sum_{j\ne i}\min(i,j)
+\]
+with plus sign when $i<j$ and minus otherwise. Then
+$L_i(q^i)=q^{d_i}(1+qU_i(q))$ and $L_i(q^j)=0$ for $j\ne i$.
+For any polynomial $f$ in $x$ of degree below $s$,
+\[
+ \sum_{j=0}^{s} f(q^j)
+   \sum_{i=0}^{s-1} x^i q^{s^2-d_i}[z^j]L_i(z)
+     =q^{s^2}\big(f(x)+qE\big).
+ \tag{1}
+\]
+Check this on $f(x)=x^m$ by evaluating $L_i(q^m)$.
+The last sample is unused. The coefficients of $f$ and the new
+evaluation point may themselves be polynomials in $q$. Changing
+only the sampling parameter to $q^K$ gives an error divisible by
+$q^K$ inside the parentheses. Two polynomials of lengths $a,b$
+can therefore be multiplied and paired with all $a+b$ test
+coordinates by a certificate of size $a+b+1$. We allow the last
+test coordinate of a product to have zero coefficient.
+
+\subsection{Changing the long leg}
+A polynomial product has two short legs, the inputs of lengths
+$a,b$, and a long leg of length $a+b$ on the tests.
+Its coefficient on the three coordinates is $[x+y=z]$ where
+$[\cdot]$ is an indicator and indices start at zero.
+Keep the first short leg fixed. Suppose $a,b,d,c,t$ are positive
+integers with $ct\ge a+b+d$. We show that $c$ products of lengths
+$a,b+t$ sharing the first input give a substitution of order one
+to $c+1$ products of lengths $a,b$ and one product of lengths $a,d$
+with the last two legs interchanged.
+
+Take $c+1$ inputs $P_0,\ldots,P_c$ of length $b$ and a vector $Q$ of
+length $a+d$. Reverse $Q$ to form a polynomial $Q^*$ and split it
+into length-$t$ blocks $Q_j$, padding with zeros. On a common
+polynomial $A$ of length $a$ use
+\[
+ W_j=A(P_j-z^tP_{j+1}+qz^b Q_j),\qquad 0\le j<c .
+\]
+For the full products take $q$ times the following linear decoding.
+If $it+u<ct$, take coefficient $it+u$ of
+$\sum_{j=i}^{c-1}z^{jt}W_j$. Otherwise take its negative in
+$\sum_{j=0}^{i-1}z^{jt}W_j$. Modulo $q$ the first sum telescopes
+to $z^{it}AP_i-z^{ct}AP_c$ and the second to $AP_0-z^{it}AP_i$.
+The chosen coefficients thus recover every $[z^u]AP_i$.
+For the transposed product take coefficient $a+b+d-1-l$ of the
+full sum, $0\le l<d$. Both endpoint terms vanish there and the
+result is exactly $q\sum_x A_xQ_{x+l}$. This proves the substitution
+with no divisions. All options have independent coordinates on
+the two noncommon legs.
+
+\subsection{Separating the common input}
+Let $E_i(v)$ mean the scalar on leg $i$ times the dot product of
+length $v$ on the other two legs. A family of $w$ products sharing
+leg $i$ has separate inputs and tests on the other legs, with no
+cross terms between different products. Suppose such a family
+consists of copies of $T$ up to permutations which may differ even
+on leg $i$. We show that $2w$ independent copies of the family
+give by substitution $w$ independent copies of $T\otimes E_i(w)$.
+
+Call leg $i$ the first input and one other the second. For group $l$
+and coordinate $m$ in $0,\ldots,w-1$ put
+\[
+ G=2w^2+1,\qquad H=wG+2w^2,\qquad x_{lm}=q^l+q^Gq^m .
+\]
+Combine the independent first input vectors indexed by $i'$ with
+weights $L_{i'}(x)$ for $s=w$. Within group $l$ combine the second
+vectors indexed by $j$ with weights
+\[
+ B_{lj}(x)=q^G\prod_{k\ne j}\pm(x-x_{lk})
+\]
+using the same sign convention. At $x_{lm}$ the second weight
+vanishes unless $j=m$ and then equals $q^{wG} L_m(q^m)$.
+Also $L_{i'}(x_{lm})\equiv L_{i'}(q^l)\pmod{q^G}$.
+Hence
+\[
+ q^{2w^2-d_l-d_m}L_{i'}(x_{lm})B_{lj}(x_{lm})
+   =q^H\big([i'=l][j=m]+qE\big).
+\]
+To realize these evaluations, the bilinear output has degree at
+most $2w-2$ in $x$. Use (1) with $s=2w-1$ and sampling parameter
+$q^{H+1}$. Its $2w$ samples use exactly the available independent
+copies. Multiply each output test by the indicated monomial and
+sum over $m$. The sampling error remains beyond the retained order.
+This separates the $w$ first inputs, each now shared over its own
+$w$ coordinates. Any different permutations on the first leg can
+now be applied independently.
+
+\subsection{Three successive exchanges}
+Set $s_1=AC$, $s_2=BC$, $s_3=AB$, and $S=s_1+s_2+s_3$.
+Let $M>3S$ be a large multiple of the three $s_i$ and put
+\[
+ c_i=M/s_i-2,\quad d=M-3S,\quad L_0=1,\quad
+ L_{h+1}=L_h+\lfloor SL_h/d\rfloor+1 .
+\]
+Then $c_i s_i\ge d+S$. Use $n_i=D s_i$ polynomial factors whose
+long leg is $i$, with $D$ a large multiple of $M$.
+In the following table each entry gives the levels of the two
+short legs in increasing order of their indices. Multiply each
+level by its leg's $s_i$ to obtain the length. Here
+$L,L',L''$ denote $L_h,L_{h+1},L_{h+2}$.
+\[
+\begin{array}{c|cccc}
+ \text{Long leg}&\text{Start}&\text{After 1}&\text{After 2}&\text{After 3}\\ \hline
+ 1&(L',L)&(L',L)&(L',L')&(L'',L')\\
+ 2&(L,L)&(L,L')&(L,L')&(L',L')\\
+ 3&(L,L)&(L,L')&(L',L')&(L',L')
+\end{array}
+\]
+Each column after a step is the source for a substitution to the
+previous column. The last column starts the next round.
+At step $i$, leave long-$i$ factors alone. In both other families
+the common leg $i$ has the same length. When a long-$k$ factor
+grows on short leg $j$, use the exchange with
+$c=c_j$, $t=s_j(L'-L)$ and middle width equal to the short length
+on $k$ of a long-$j$ factor before growth. The required three lengths
+sum to at most $SL'$, and
+$c_jt\ge(d+S)(L'-L)\ge SL'$. The single growth $L'\to L''$
+uses this inequality one level later. Thus the options are $c_j+1$
+copies keeping the long leg and one switching to $j$.
+The other family uses the reverse exchange.
+
+Tensor the exchanges. The common input is unchanged. On the other
+legs the distinct words of options have disjoint coordinates and no
+cross terms. The source needs the extra factor $E_i(u_i)$, where
+$u_i=c_j^{n_k}c_k^{n_j}$. Retain words with exactly
+\[
+ h_i=n_k/(c_j+2)=n_j/(c_k+2)=Ds_js_k/M
+\]
+switches in each direction. This gives
+$w_i=\binom{n_k}{h_i}(c_j+1)^{n_k-h_i}
+      \binom{n_j}{h_i}(c_k+1)^{n_j-h_i}$ words. Each reproduces
+the entire preceding column after its factors are reordered.
+The switch count is the integer mean of each corresponding binomial
+law and hence a mode. Consequently
+\[
+ w_i\ \ge\
+ \frac{(c_j+2)^{n_k}(c_k+2)^{n_j}}{(n_k+1)(n_j+1)}.
+\]
+Separate the shared input before reordering. This produces $w_i$
+independent preceding columns with $E_i(w_i)$ from $2w_i$ independent
+new columns with $E_i(u_i)$, keeping all other factors as spectators.
+
+\lead{Finite copy counts.}Write $b_i=\lfloor w_i/u_i\rfloor$ and
+$Z=w_1w_2w_3$. We will have $b_i\ge 1$. A dot product of length
+$w_i$ restricts to length $b_i u_i$, or equivalently
+$E_i(b_i)\otimes E_i(u_i)$. To supply $Z$ copies at the start,
+after $p$ steps request $2^p Z$ copies, always divisible by the next
+$w_i$. The $u_i$ factors persist and each step supplies one $b_i$
+factor. After $l$ rounds we can discard all but one initial copy
+and restrict the initial polynomial factors and the $u_i$ factors
+to coefficient one. At the source use (1) separately on each polynomial
+factor and the ordinary formulas for the dot products. This yields
+a certificate for $\bigotimes_i E_i(b_i^l)$ of size at most
+\[
+ R_l=8^l Z u_1u_2u_3(S L_{l+1}+1)^{DS}.
+\]
+The retained tensor is matrix multiplication with row, column and
+inner dimensions $b_2^l,b_1^l,b_3^l$. Indeed the first leg carries
+row and inner indices, the second inner and column, and the last
+row and column.
+
+\subsection{Fitting the desired dimensions}
+\begin{proof}[Completion of the proof of Theorem~\ref{th:rectangle}]
+Put $\rho=(d+S)/d$ and
+\[
+ G_i=\left(\frac{c_j+2}{c_j}\right)^{s_k}
+     \left(\frac{c_k+2}{c_k}\right)^{s_j},
+ \qquad (a_1,a_2,a_3)=(B,A,C).
+\]
+For all sufficiently large $M$, $G_i^P>\rho^{Sa_i}$. Indeed
+\[
+ G_i^P\ge 1+\frac{4s_js_k P}{M},\qquad
+ \rho^{Sa_i}\le\frac{d}{d-S^2a_i}.
+\]
+Expand the binomials for the first bound. For the second apply
+$(1-x)^m\ge 1-mx$ at $x=S/(d+S)$ and weaken the denominator
+to $d$. These estimates suffice once
+$4s_js_k P(d-S^2a_i)>M S^2a_i$. The coefficient of $M$ on the
+left exceeds that on the right because $s_js_k=ABC a_i$ and
+$4ABCP>S^2$.
+
+Choose $D$ sufficiently large through multiples of $M$. The bound
+on $w_i$ gives
+\[
+ G_i^D\le(n_k+1)(n_j+1)w_i/u_i
+       \le(n_k+1)(n_j+1)(b_i+1).
+\]
+The strict exponential gain first gives $b_i\ge 1$ and then, using
+$b_i+1\le 2b_i$, gives simultaneously
+$b_i^P>(8\rho^{DS})^{a_i}$.
+The recurrence satisfies $S L_{h+1}+d\le\rho(S L_h+d)$.
+Thus $R_l\le K_0(8\rho^{DS})^l$ with $K_0$ independent of $l$.
+For large $l$, $b_i^{lP}>(2^P R_l)^{a_i}$ for every $i$.
+Let $m$ be least with $2^{mP}>R_l$. Since $R_l\ge 1$,
+$0<m$ and $2^{mP}\le 2^P R_l$. Hence $2^{m a_i}\le b_i^l$.
+Restrict to the desired dimensions. The certificate now has strict
+slack, so coefficient extraction at a further positive power gives the
+exact integer formula, multiplying $m$ by that power. Matrix powers
+correspond to products of the three dimensions by reading tuples as
+mixed-radix indices. This proves the theorem.
+\end{proof}
+
+\section{Checking all profiles}\label{sec:cert}
+The file \texttt{scripts/check\_rates.py} gives the exact
+rational design data and checks the inequalities. It runs with the
+Python standard library. All comparisons in the certificate are
+rational. This section describes precisely how its finite checks
+give bounds for the entire profile triangle.
+
+\lead{Interpolation.}The vertices of the sorted triangle are
+$U=(1,1,1)/3$, $E=(0,1,1)/2$, $F=(0,1,0)$.
+Put $e=U+\alpha(E-U)$, $f=U+(\alpha/2)(F-U)$ with
+$\alpha=.096$. On $Uef$ interpolate the central data
+$(x,y,z,t,\lambda,\eta)$ affinely. On $efE$ and $fEF$ interpolate the
+separate exterior data affinely with $\lambda=\eta=0$. Use the central
+choice on $ef$. This prescription is rational and covers the domain.
+The nonnegativity constraints and $t\le A+C$ are affine.
+The bound $t\le K$ extends by concavity of $\HH$.
+
+For a positive anchor $w$ use the upper tangent
+\[
+ T_w(v)=\sum_i v_i\log(|w|/w_i).
+\]
+Indeed on the positive orthant the second derivative of $\HH$ in
+direction $z$, multiplied by $\ln 2$, is
+$(\sum_i z_i)^2/|v|-\sum_i z_i^2/v_i\le 0$ by Cauchy--Schwarz.
+The gradient gives the stated tangent, and continuity covers zero
+components. Replace positive variable entropies by their upper
+tangents and retain negative entropies. With a fixed anchor this
+produces a convex upper bound. Its maximum on a polygon is at most
+the largest vertex value by the defining convexity inequality.
+
+\lead{The three leading costs.}Before taking tangents, cancel terms
+in the first three rows of~\eqref{eq:work} on $Uef$. In order they
+become
+\begin{align*}
+ &\HH(\vP)-\HH(A,C)-S_0+
+    \lambda(\Phi-\HH(\vh)+\HH(\vX))+d+\positive{a-t-\lambda W},\\
+ &\HH(\vP)+\HH(A,C)-a-\HH(x,y)+
+    \lambda(M_1-R_1-\HH(\vX))+t,\\
+ &\HH(\vP)-R_0+\Lrate_0+t-\lambda r.
+\end{align*}
+Here we used $R_0=B_0+\HH(A,C)$ and
+$\HH(\vY)=S_0+\HH(x,y)$. Use the design at $U$ for the
+tangents and a single pair of left-record weights on $Uef$.
+
+\lead{Remaining costs.}For the other central rows and all central
+space estimates use the anchor at $U$, expanding
+\[
+ \task+\lambda q=\HH(\vP)-\HH(\vG)-\HH(\vY)
+                         -\lambda(\HH(\vZ)+\HH(\vX)).
+\]
+In the exterior use
+\[
+ \task=\HH(|\vG|,d)-\HH(A,x)-\HH(B,y)-\HH(C,z)
+\]
+by expansion of the logarithms. Use $K\le k_0$ in the exterior
+dense bound, $M_0=B_0+2\HH(A,C)-a$ in the moving bound and
+$S_0+K=\HH(\vY)$ in the left bound. The exterior anchors and weights
+are in the function \texttt{exterior}. All fixed local entropies
+multiplied by $\lambda$ are affine.
+
+\lead{Interval computation.}To enclose a binary logarithm, extract
+an integral power of two leaving $1\le x\le 2$. Put
+$z=(x-1)/(x+1)$. Integrating the geometric series for $1/(1-z^2)$
+shows that $\tfrac12\ln x$ is between
+$\sum_{j=0}^{23}z^{2j+1}/(2j+1)$ and this sum plus
+$z^{49}/(49(1-z^2))$. Divide intervals by that for $\tfrac12\ln 2$
+and round outwards in multiples of $10^{-23}$.
+The checker verifies~\eqref{eq:local}, both local mask inequalities, and the time and space
+bounds at the vertices just specified. For example the first
+design has
+\[
+\begin{aligned}
+ \vZ&=(.008734724924,.015809932192,.020436275801),\\
+ \vX&=(.012152897588,.013096746020,0),\\
+ (r,W)&=(.015705587218,.282058932073),\\
+ (\omega,\xi,\Phi)&=(.072512266834,.061670027482,.370672899492).
+\end{aligned}
+\]
+Its upper log rates, rounded upwards to eleven decimal places, are
+$1.48875023711$ and $1.36763506025$, strictly below
+$\log 2.80645755$ and $\log 2.58048$. Each remaining line uses its
+own strict comparisons.
+
+\begin{proof}[Completion of the proof of Theorem~\ref{th:main}]
+Choose a design for the desired cap. Section~\ref{sec:bits} reduces
+the problem to equality witnesses in all profiles.
+Lemma~\ref{lem:cover} guarantees coverage. Each task preserves
+all equality contributions by the filter and exact correction.
+The local formulas and transposes compute the required occurrence
+sums. The bounds \eqref{eq:work} and~\eqref{eq:space} hold
+uniformly. Choose $\epsilon$ small enough to absorb the linear
+log losses within half of the strict slack. For all sufficiently
+large $n$ the remaining slack absorbs every sublinear loss. Polynomial factors cover bit steps, profiles, rounds,
+word widths and control. A constant covers the finite exceptional
+lengths, since direct enumeration has polynomial dependence on
+$\beta$ at each one.
+\end{proof}
+
+\section{Code and formal verification}\label{sec:scope}
+The \href{https://github.com/nikat/ai-math-results/tree/e7e107bc644e6ccf1f9c94095fe24c5c9d94f74b/results/min-sum-subset-convolution}{proof project}
+uses Lean 4.37.1 with a pinned version of Mathlib. Its commit is
+\begin{center}
+\texttt{\detokenize{e7e107bc644e6ccf1f9c94095fe24c5c9d94f74b}}
+\end{center}
+Run \texttt{make replay} from that directory to build both libraries,
+check the examples and audit the project theorems. Run
+\texttt{make verify} to include the independent Python checks.
+We omit the prefix \texttt{MSSC.} below.
+
+\lead{Main statement.}\texttt{Edition2.signed\_bounds} proves
+Theorem~\ref{th:main}. The statement \texttt{Edition2.Claim}
+quantifies over the seven entries of \texttt{Edition2.designs}.
+For each entry, \texttt{Edition2.Bound} places the program and two
+polynomial constants before $n,\beta,f,g$. It starts the execution
+at \texttt{RAM.initial}, requires a halt with the full convolution
+and bounds both elapsed time and peak space using the exact decimal
+fractions. The proof includes every bit width and the empty ground set.
+
+\lead{Construction.}\texttt{Pack.integral\_rate} gives the integer
+formula of Theorem~\ref{th:rectangle} for integer exponents. The Walsh reduction is
+\texttt{Pack.Walsh.scaled\_fits}. In \texttt{Edition2.Profile},
+\texttt{Sample.all\_bounds} verifies the profile estimates and
+\texttt{fixed} supplies the same local kernel at every size.
+\texttt{Fixed.single} runs the corrected trials for one order.
+\texttt{Fixed.Single.worker} generates the orders for a profile.
+\texttt{Fixed.Worker.bound} includes the profile loops, signed
+inputs, bit steps and conversion to the stated time and space bases.
+The rank construction and the numerical inequalities are proved
+inside Lean. The Python checker is independent.
+
+\paragraph{Contributions.}
+OpenAI ChatGPT and Codex did most of the research work,
+including the construction, proofs, verification code and manuscript,
+under the direction of Nikita Miropolskiy.
+
+\begin{thebibliography}{9}
+\bibitem{row}
+\emph{Faster min-sum subset convolution by sharing rows}.
+Hexagon, 2026. \href{https://hexagonmath.org/pdf/2612.06592v1}{2612.06592v1}.
+\bibitem{pass}
+Rafael Pass. \emph{Matrix multiplication from polynomial packings}.
+2026. \href{https://arxiv.org/pdf/2610.28627v2}{arXiv 2610.28627v2}.
+\bibitem{uzn}
+Przemys\l aw Uzna\'nski. \emph{Rectangular matrix multiplication
+from polynomial products}.
+2026. \href{https://arxiv.org/pdf/2610.10494v2}{arXiv 2610.10494v2}.
+\end{thebibliography}
+\end{document}
