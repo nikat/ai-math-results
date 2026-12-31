@@ -1,0 +1,3 @@
+0 checked 2129920 both_even 32768 cached 2688
+1 checked 4194304 both_even 0 cached 2830
+2 checked 4194304 both_even 0 cached 2830

@@ -1,0 +1,287 @@
+ClockSpectra.classification {n : Nat} (hn : 1 ≤ n) (hn' : n ≤ 3) (Q : ClockSpectra.Table (Fin n)) :
+  ∃ c, ClockSpectra.HasClass Q c ∧ ∀ (d : ClockSpectra.Label), ClockSpectra.HasClass Q d → d = c
+ClockSpectra.stream_iff {α : Type} {P : ClockSpectra.Table α} {w : List α} {m : ClockSpectra.Mask} :
+  ClockSpectra.Realizes P w m ↔
+    (∃ B, ∀ (p : ClockSpectra.Mask) (n : Nat), (ClockSpectra.run P w (ClockSpectra.history p n)).length ≤ B) ∧
+      ∀ (p : ClockSpectra.Mask), ClockSpectra.action P w p = ClockSpectra.add p m
+ClockSpectra.interleaving {α : Type} (P : ClockSpectra.Table α) (a : Bool) (m : ClockSpectra.Mask) (n : Nat) :
+  ClockSpectra.ProgramLength P (ClockSpectra.prepend a m) n ↔
+    ∃ j, n = 2 * j + a.toNat ∧ ClockSpectra.TokenLength P m j ∧ ClockSpectra.TokenLength P m (j + a.toNat)
+ClockSpectra.suffix_member_iff {α : Type} (P : ClockSpectra.Table α) (m : ClockSpectra.Mask) :
+  (∃ k, ClockSpectra.spectrum P k ∧ ClockSpectra.shift k = m) ↔ ∃ j, ClockSpectra.TokenLength P m j
+ClockSpectra.nonzero_iff_gcd_one {α : Type} (P : ClockSpectra.Table α) :
+  (∃ m, ClockSpectra.spectrum P m ∧ m ≠ ClockSpectra.zero) ↔
+    ClockSpectra.LengthGcd (ClockSpectra.TokenLength P ClockSpectra.zero) 1
+ClockSpectra.minimum_with_eraser {α : Type} {P : ClockSpectra.Table α} {e : α} (he : P e = []) (a : Bool)
+  (m : ClockSpectra.Mask) (n : Nat) :
+  ClockSpectra.Minimum (ClockSpectra.ProgramLength P (ClockSpectra.prepend a m)) n ↔
+    ∃ d, n = 2 * d + a.toNat ∧ ClockSpectra.Minimum (ClockSpectra.TokenLength P m) d
+ClockSpectra.classification_named {α : Type} {n : Nat} (hn : 1 ≤ n) (hn' : n ≤ 3) (f : α → Fin n) (g : Fin n → α)
+  (fg : ∀ (i : Fin n), f (g i) = i) (gf : ∀ (i : α), g (f i) = i) (Q : ClockSpectra.Table α) :
+  ∃ c, ClockSpectra.HasClass Q c ∧ ∀ (d : ClockSpectra.Label), ClockSpectra.HasClass Q d → d = c
+ClockSpectra.class_exists_iff (n : Nat) (hn : 0 < n) (c : ClockSpectra.Label) :
+  (∃ P, ClockSpectra.HasClass P c) ↔ ClockSpectra.Examples.letters c ≤ n
+ClockSpectra.mem_masks (c : ClockSpectra.Label) (m : ClockSpectra.Mask) :
+  m ∈ ClockSpectra.masks c ↔ ClockSpectra.space c m
+ClockSpectra.masks_length (c : ClockSpectra.Label) : (ClockSpectra.masks c).length = ClockSpectra.size c
+ClockSpectra.masks_nodup (c : ClockSpectra.Label) : (ClockSpectra.masks c).Nodup
+ClockSpectra.at_most_eight {n : Nat} (hn : 1 ≤ n) (hn' : n ≤ 3) (Q : ClockSpectra.Table (Fin n)) :
+  ∃ ms, ms.Nodup ∧ ms.length ≤ 8 ∧ ∀ (m : ClockSpectra.Mask), ClockSpectra.spectrum Q m ↔ m ∈ ms
+ClockSpectra.union_sixteen :
+  ClockSpectra.allMasks.Nodup ∧
+    ClockSpectra.allMasks.length = 16 ∧
+      ∀ (m : ClockSpectra.Mask), m ∈ ClockSpectra.allMasks ↔ ∃ Q, ClockSpectra.spectrum Q m
+ClockSpectra.Decision.total (P : ClockSpectra.Profile.Rules) :
+  ∃ c, ClockSpectra.Decision.recognize P = Option.some c ∧ ClockSpectra.HasClass P c
+ClockSpectra.Decision.classify_correct (P : ClockSpectra.Profile.Rules) :
+  ClockSpectra.HasClass P (ClockSpectra.Decision.classify P)
+ClockSpectra.Decision.classifyFinite_correct {n : Nat} (lo : 1 ≤ n) (hi : n ≤ 3) (P : ClockSpectra.Table (Fin n)) :
+  ClockSpectra.HasClass P (ClockSpectra.Decision.classifyFinite n lo hi P)
+ClockSpectra.Decision.named_correct {α : Type} {n : Nat} (lo : 1 ≤ n) (hi : n ≤ 3) (f : α → Fin n) (g : Fin n → α)
+  (fg : ∀ (i : Fin n), f (g i) = i) (gf : ∀ (i : α), g (f i) = i) (P : ClockSpectra.Table α) :
+  ClockSpectra.HasClass P (ClockSpectra.Decision.named lo hi f g P)
+ClockSpectra.MaskInput.contains_iff_spectrum {α : Type} {P : ClockSpectra.Table α} {c : ClockSpectra.Label}
+  (hc : ClockSpectra.HasClass P c) (x : ClockSpectra.MaskInput) :
+  ClockSpectra.MaskInput.contains c x = Bool.true ↔ ClockSpectra.spectrum P x.stream
+ClockSpectra.Decision.accepts_correct (P : ClockSpectra.Profile.Rules) (x : ClockSpectra.MaskInput) :
+  ClockSpectra.Decision.accepts P x = Bool.true ↔ ClockSpectra.spectrum P x.stream
+ClockSpectra.Binary.Correction.correction :
+  List.count 1 (ClockSpectra.stripe Bool.false (ClockSpectra.Binary.Correction.exampleTable 1)) = 2 ∧
+    List.count 1 (ClockSpectra.stripe Bool.true (ClockSpectra.Binary.Correction.exampleTable 1)) = 0 ∧
+      (∀ (xs : List Bool), (ClockSpectra.run ClockSpectra.Binary.Correction.exampleTable [1] xs).length ≤ 20) ∧
+        (∃ xs, (ClockSpectra.run ClockSpectra.Binary.Correction.exampleTable [1] xs).length = 20) ∧
+          ClockSpectra.HasClass ClockSpectra.Binary.Correction.exampleTable ClockSpectra.Label.I
+ClockSpectra.Exceptional.second : ClockSpectra.Exceptional.check 3 ClockSpectra.Exceptional.signed = Bool.true
+ClockSpectra.Cost.worst_spec (L : Nat) :
+  ClockSpectra.Cost.Attained L (ClockSpectra.Cost.worst L) ∧
+    ∀ (j : Nat), ClockSpectra.Cost.Attained L j → j ≤ ClockSpectra.Cost.worst L
+ClockSpectra.Cost.exact_costs :
+  ClockSpectra.Cost.worst 0 = 1 ∧
+    ClockSpectra.Cost.worst 1 = 7 ∧
+      ClockSpectra.Cost.worst 2 = 9 ∧ ∀ (L : Nat), 3 ≤ L → ClockSpectra.Cost.worst L = Max.max 19 (2 * L - 3)
+ClockSpectra.Nine.minimum19 :
+  ClockSpectra.Minimum
+    (ClockSpectra.ProgramLength ClockSpectra.Nine.table (ClockSpectra.prepend Bool.true ClockSpectra.pulse)) 19
+ClockSpectra.Reflect.minimum_linear (m : Nat) :
+  ClockSpectra.Minimum (ClockSpectra.ProgramLength (ClockSpectra.Reflect.table m) ClockSpectra.Reflect.omegaMask)
+    (2 * m + 3)
+ClockSpectra.Four.four_symbols :
+  (∀ (m : ClockSpectra.Mask), ClockSpectra.spectrum ClockSpectra.Four.table m ↔ ClockSpectra.Four.Dyadic m) ∧
+    ∀ (a : Bool) (xs : List Int),
+      xs.Nodup →
+        ClockSpectra.Minimum
+          (ClockSpectra.ProgramLength ClockSpectra.Four.table (ClockSpectra.prepend a (ClockSpectra.Four.lights xs)))
+          (a.toNat + 2 * xs.length + 4 * ClockSpectra.Four.radius xs)
+ClockSpectra.Four.dyadic_iff (m : ClockSpectra.Mask) :
+  ClockSpectra.Four.Dyadic m ↔ ∃ xs, xs.Nodup ∧ ClockSpectra.Four.lights xs = m
+ClockSpectra.Four.lights_unique {xs ys : List Int} (hx : xs.Nodup) (hy : ys.Nodup)
+  (he : ClockSpectra.Four.lights xs = ClockSpectra.Four.lights ys) : xs.Perm ys
+ClockSpectra.spectrum_eventually_periodic {n : Nat} {P : ClockSpectra.Table (Fin n)} {m : ClockSpectra.Mask}
+  (h : ClockSpectra.spectrum P m) : ∃ d N, 0 < d ∧ ∀ (j : Nat), N ≤ j → m (j + d) = m j
+ClockSpectra.Four.infinite_spectrum :
+  ∃ f, (∀ (i : Nat), ClockSpectra.spectrum ClockSpectra.Four.table (f i)) ∧ ∀ (i j : Nat), f i = f j → i = j
+ClockSpectra.Four.unbounded_period (B : Nat) :
+  ∃ m, ClockSpectra.spectrum ClockSpectra.Four.table m ∧ ∀ (d N : Nat), 0 < d → d ≤ B → ∃ j, N ≤ j ∧ m (j + d) ≠ m j
+ClockSpectra.Four.word25_correct :
+  ClockSpectra.Four.word25.length = 25 ∧
+    ClockSpectra.Realizes ClockSpectra.Four.table ClockSpectra.Four.word25 ClockSpectra.Four.signal
+ClockSpectra.Four.optimal25 :
+  ClockSpectra.Minimum (ClockSpectra.ProgramLength ClockSpectra.Four.table ClockSpectra.Four.signal) 25
+ClockSpectra.Four.small_exclusion {n : Nat} (hn : 1 ≤ n) (hn' : n ≤ 3) (P : ClockSpectra.Table (Fin n)) :
+  ¬ClockSpectra.spectrum P ClockSpectra.Four.signal
+ClockSpectra.Examples.sharpness_three (c : ClockSpectra.Label) : ∃ P, ClockSpectra.HasClass P c
+ClockSpectra.Nine.short_product_iff {w : List (Fin 3)} (hlen : w.length ≤ 9) :
+  ClockSpectra.Realizes ClockSpectra.Nine.table (List.flatMap ClockSpectra.Nine.table w) ClockSpectra.pulse ↔
+    w = ClockSpectra.Nine.W ∨ w = ClockSpectra.Nine.W.reverse
+ClockSpectra.Nine.shortest18_iff {w : List (Fin 3)} (hlen : w.length = 18) :
+  ClockSpectra.Realizes ClockSpectra.Nine.table w (ClockSpectra.prepend Bool.false ClockSpectra.pulse) ↔
+    ∀ (x : Bool), ClockSpectra.stripe x w = ClockSpectra.Nine.W ∨ ClockSpectra.stripe x w = ClockSpectra.Nine.W.reverse
+ClockSpectra.Cost.exists_max (L : Nat) :
+  ∃ k, ClockSpectra.Cost.Attained L k ∧ ∀ (j : Nat), ClockSpectra.Cost.Attained L j → j ≤ k
+ClockSpectra.Cost.worst_zero : ClockSpectra.Cost.worst 0 = 1
+ClockSpectra.Cost.worst_lower (L : Nat) (h : 3 ≤ L) : Max.max 19 (2 * L - 3) ≤ ClockSpectra.Cost.worst L
+ClockSpectra.SmallExamples.minimum7 :
+  ∃ m, ClockSpectra.Minimum (ClockSpectra.ProgramLength ClockSpectra.SmallExamples.one m) 7
+ClockSpectra.SmallExamples.minimum9 :
+  ∃ m, ClockSpectra.Minimum (ClockSpectra.ProgramLength ClockSpectra.SmallExamples.two m) 9
+ClockSpectra.Cost.recognize_sound (P : ClockSpectra.Cost.Rules) (he : P 2 = []) (d : Nat) {c : ClockSpectra.Label}
+  (h : ClockSpectra.Cost.recognize P d = Option.some c) :
+  ClockSpectra.HasClass P c ∧
+    ∀ (m : ClockSpectra.Mask), ClockSpectra.space c m → ∃ k, k ≤ 2 * d + 1 ∧ ClockSpectra.ProgramLength P m k
+ClockSpectra.Cost.checked_small :
+  ClockSpectra.Cost.checkCap 1 3 = Bool.true ∧ ClockSpectra.Cost.checkCap 2 4 = Bool.true
+ClockSpectra.Cost.classifySmall_correct (P : ClockSpectra.Cost.Rules) (hc : ClockSpectra.Cost.Capped 2 P) :
+  ClockSpectra.HasClass P (ClockSpectra.Cost.classifySmall P)
+ClockSpectra.Cost.small_and_lower :
+  ClockSpectra.Cost.worst 0 = 1 ∧
+    ClockSpectra.Cost.worst 1 = 7 ∧
+      ClockSpectra.Cost.worst 2 = 9 ∧ ∀ (L : Nat), 3 ≤ L → Max.max 19 (2 * L - 3) ≤ ClockSpectra.Cost.worst L
+ClockSpectra.Binary.classify_correct {α : Type} [DecidableEq α] {A B : α} (ne : A ≠ B) (c : ∀ (i : α), i = A ∨ i = B)
+  (P : ClockSpectra.Table α) : ClockSpectra.HasClass P (ClockSpectra.Binary.classify P A B)
+ClockSpectra.Prune.remaining {P : ClockSpectra.Prune.Rules} (h : ClockSpectra.Prune.recognize P = Option.none) :
+  ClockSpectra.Prune.Proper P ∧
+    ClockSpectra.Prune.allEven P = Bool.false ∧
+      ClockSpectra.Prune.parityTest P = Bool.false ∧
+        ((∃ i, P i = []) ∨ ClockSpectra.Prune.positiveTerm P = ClockSpectra.Prune.negativeTerms P)
+ClockSpectra.OneCopy.settled (P : ClockSpectra.OneCopy.Rules) (he : P 2 = []) (hl : ¬0 ∈ P 1)
+  (hu : List.count 0 (P 0) = 1) : ClockSpectra.Profile.Settled P (ClockSpectra.OneCopy.classify P) 9
+ClockSpectra.Profile.coupled_correct (P : ClockSpectra.Profile.Rules) (he : P 2 = []) (hx : 1 ∈ P 0) (hy : 0 ∈ P 1) :
+  ClockSpectra.Profile.Settled P (ClockSpectra.Profile.coupled P) 9
+ClockSpectra.Opposite.analyze_sound {P : ClockSpectra.Table (Fin 3)} {c : ClockSpectra.Label}
+  (h : ClockSpectra.Opposite.analyze P = Option.some c) :
+  ClockSpectra.HasClass P c ∧
+    ∀ (L : Nat),
+      3 ≤ L →
+        (∀ (i : Fin 3), (P i).length ≤ L) →
+          ∀ (m : ClockSpectra.Mask), ClockSpectra.spectrum P m → ∃ k, k ≤ 2 * L - 3 ∧ ClockSpectra.ProgramLength P m k
+ClockSpectra.Same.analyze_sound {P : ClockSpectra.Table (Fin 3)} {c : ClockSpectra.Label}
+  (h : ClockSpectra.Same.analyze P = Option.some c) :
+  ClockSpectra.HasClass P c ∧
+    ∀ (m : ClockSpectra.Mask), ClockSpectra.space c m → ∃ k, k ≤ 7 ∧ ClockSpectra.ProgramLength P m k
+ClockSpectra.Eraser.withEraser_correct (P : ClockSpectra.Profile.Rules) {e : Fin 3} (he : P e = []) :
+  ClockSpectra.Eraser.Budget P (ClockSpectra.Eraser.withEraser P e)
+ClockSpectra.NonErase.classify_correct (P : ClockSpectra.Profile.Rules) (hc : ∀ (i : Fin 3), (P i).length ≤ 2) :
+  ClockSpectra.Profile.Settled P (ClockSpectra.NonErase.classify P) 4
+ClockSpectra.NonErase.closedSingleton_correct {P : ClockSpectra.Profile.Rules} {e : Fin 3} (he : P e = [e, e]) :
+  ClockSpectra.HasClass P (ClockSpectra.NonErase.closedSingleton P e he)
+ClockSpectra.NonErase.closedCheck_complete {P : ClockSpectra.Profile.Rules} {i j : ClockSpectra.Profile.Letter}
+  (h : ClockSpectra.NonErase.CriticalPair P i j) : ∃ c, ClockSpectra.NonErase.closedCheck P = Option.some c
+ClockSpectra.Singleton.analyze_complete {P : ClockSpectra.Table (Fin 3)} {X B C : Fin 3}
+  (cover : ∀ (i : Fin 3), i = X ∨ i = B ∨ i = C) (h : ClockSpectra.Singleton.eligible P X B C) :
+  ∃ c, ClockSpectra.Singleton.analyze P = Option.some c
+ClockSpectra.Trace.trace_odd (P : ClockSpectra.Trace.Rules) (hc : P 2 = [2]) (ha : List.count 0 (P 0) = 1)
+  (hb : List.count 1 (P 1) = 0) (hp : 0 < List.count 2 (P 0) + List.count 2 (P 1))
+  (hm : List.count 1 (P 0) = 1 ∧ List.count 0 (P 1) = 2 ∨ List.count 1 (P 0) = 2 ∧ List.count 0 (P 1) = 1) :
+  ClockSpectra.HasClass P ClockSpectra.Label.I
+ClockSpectra.Extra.check_sound {P : ClockSpectra.Profile.Rules} {c : ClockSpectra.Label}
+  (h : ClockSpectra.Extra.check P = Option.some c) : ClockSpectra.HasClass P c
+ClockSpectra.Exceptional.size :
+  (List.flatMap ClockSpectra.Exceptional.pos ClockSpectra.Exceptional.signed).length = 34304
+ClockSpectra.Decision.ledger_sound {t : ClockSpectra.Pump.Triple} {c : ClockSpectra.Label}
+  (hm : (t, c) ∈ ClockSpectra.Decision.ledger) : ClockSpectra.HasClass (ClockSpectra.Pump.table t) c
+ClockSpectra.Decision.coverage : ClockSpectra.WeightList.covers ClockSpectra.Decision.ledger = Bool.true
+ClockSpectra.Decision.classifyConnected_correct {P : ClockSpectra.Profile.Rules}
+  (h : ClockSpectra.Pump.connected P = Bool.true) :
+  ClockSpectra.HasClass P (ClockSpectra.Decision.classifyConnected P h)
+ClockSpectra.Decision.solve_sound {P : ClockSpectra.Profile.Rules} {c : ClockSpectra.Label}
+  (h : ClockSpectra.Decision.solve P = Option.some c) : ClockSpectra.HasClass P c
+ClockSpectra.Decision.unresolved {P : ClockSpectra.Profile.Rules} (h : ClockSpectra.Decision.solve P = Option.none) :
+  ClockSpectra.Decision.Unresolved P
+ClockSpectra.Decision.contains_correct {P : ClockSpectra.Profile.Rules} {x : ClockSpectra.MaskInput} {b : Bool}
+  (h : ClockSpectra.Decision.contains P x = Option.some b) : b = Bool.true ↔ ClockSpectra.spectrum P x.stream
+ClockSpectra.Trace.Mixed.test_sound {P : ClockSpectra.Trace.Rules} (h : ClockSpectra.Trace.Mixed.test P = Bool.true) :
+  ClockSpectra.HasClass P ClockSpectra.Label.I
+ClockSpectra.Trace.SplitDouble.recognize_sound {P : ClockSpectra.Trace.Rules} {c : ClockSpectra.Label}
+  (h : ClockSpectra.Trace.SplitDouble.recognize P = Option.some c) : ClockSpectra.HasClass P c
+ClockSpectra.EqualSplit.recognize_sound {P : ClockSpectra.Profile.Rules} {c : ClockSpectra.Label}
+  (h : ClockSpectra.EqualSplit.recognize P = Option.some c) : ClockSpectra.HasClass P c
+ClockSpectra.OddSink.check_sound {P : ClockSpectra.Profile.Rules} (h : ClockSpectra.OddSink.check P = Bool.true) :
+  ClockSpectra.HasClass P ClockSpectra.Label.I
+ClockSpectra.Decision.Cap3.cover {P : ClockSpectra.Profile.Rules} (h : ClockSpectra.Decision.solve P = Option.none)
+  (hc : ∀ (i : Fin 3), (P i).length ≤ 3) (h0 : (P 0).length = 3) (h1 : (P 1).length = 2) :
+  ClockSpectra.Pump.raw P ∈ ClockSpectra.Decision.Cap3.representatives
+ClockSpectra.Decision.recognize_sound {P : ClockSpectra.Profile.Rules} {c : ClockSpectra.Label}
+  (h : ClockSpectra.Decision.recognize P = Option.some c) : ClockSpectra.HasClass P c
+ClockSpectra.Decision.classifyThree_correct {P : ClockSpectra.Profile.Rules} (hc : ∀ (i : Fin 3), (P i).length ≤ 3) :
+  ClockSpectra.HasClass P (ClockSpectra.Decision.classifyThree P hc)
+ClockSpectra.Decision.member_correct {P : ClockSpectra.Profile.Rules} {x : ClockSpectra.MaskInput} {b : Bool}
+  (h : ClockSpectra.Decision.member P x = Option.some b) : b = Bool.true ↔ ClockSpectra.spectrum P x.stream
+ClockSpectra.Decision.remaining {P : ClockSpectra.Profile.Rules} (h : ClockSpectra.Decision.recognize P = Option.none) :
+  ClockSpectra.Decision.Unresolved P ∧
+    (∃ i, 3 < (P i).length) ∧ ((∃ i, List.count i (P i) = 2) ∨ ∃ i j k, ClockSpectra.Decision.FeedingPair P i j k)
+ClockSpectra.Decision.affine_example :
+  ClockSpectra.Decision.recognize (ClockSpectra.Pump.table ([0, 1, 2], [0, 1, 2, 2], [2])) =
+    Option.some ClockSpectra.Label.IV
+ClockSpectra.OddGeneral.check_sound {P : ClockSpectra.Profile.Rules} (h : ClockSpectra.OddGeneral.check P = Bool.true) :
+  ClockSpectra.HasClass P ClockSpectra.Label.I
+ClockSpectra.RadixGeneral.check_sound {P : ClockSpectra.Profile.Rules}
+  (h : ClockSpectra.RadixGeneral.check P = Bool.true) : ClockSpectra.HasClass P ClockSpectra.Label.I
+ClockSpectra.EqualAffine.recognize_sound {P : ClockSpectra.Profile.Rules} {c : ClockSpectra.Label}
+  (h : ClockSpectra.EqualAffine.recognize P = Option.some c) : ClockSpectra.HasClass P c
+ClockSpectra.Linear.check_iff {ι : Type} {xs : List (ClockSpectra.Linear.V ι)} {v : ClockSpectra.Linear.V ι}
+  (I : ClockSpectra.Linear.Index ι) : ClockSpectra.Linear.check I xs v = Bool.true ↔ ClockSpectra.Linear.Span xs v
+ClockSpectra.Linear.hit_paths {Q ι : Type} {E : ClockSpectra.Linear.Graph Q ι} {S : List Q} {x y : Q}
+  {v : ClockSpectra.Linear.V ι} :
+  ClockSpectra.Linear.Hit (ClockSpectra.Linear.paths E S x y) v ↔ ClockSpectra.Linear.Path E S x y v
+ClockSpectra.PeriodTable.build3 (P : ClockSpectra.Profile.Rules) (hb : ∀ (i : Fin 3), ClockSpectra.Bounded P (P i))
+  (hg : ∀ (i : Fin 3), ClockSpectra.PeriodTable.ThirdGrade (ClockSpectra.Same.op P Bool.true (P i))) :
+  ClockSpectra.PeriodTable.ShiftChart P
+ClockSpectra.PeriodTable.ShiftChart.classify_correct {P : ClockSpectra.Profile.Rules}
+  (C : ClockSpectra.PeriodTable.ShiftChart P) (hb : ∀ (i : Fin 3), ClockSpectra.Bounded P (P i)) :
+  ClockSpectra.HasClass P C.classify
+ClockSpectra.PeriodSource.complete {P : ClockSpectra.Profile.Rules}
+  (ha : ClockSpectra.Extra.sourceTest P 0 1 = Bool.true)
+  (hb : List.count 1 (P 1) = 0 ∨ ClockSpectra.Extra.sourceTest P 1 0 = Bool.true)
+  (hn : ClockSpectra.PeriodSource.exclude P = Option.none) : ClockSpectra.PeriodSource.admissible P = Bool.true
+ClockSpectra.Decision.classifySource_correct {P : ClockSpectra.Profile.Rules} (hs : ∃ i, List.count i (P i) = 2) :
+  ClockSpectra.HasClass P (ClockSpectra.Decision.classifySource P hs)
+ClockSpectra.Decision.feeding_only {P : ClockSpectra.Profile.Rules}
+  (h : ClockSpectra.Decision.recognize P = Option.none) :
+  ClockSpectra.Decision.Unresolved P ∧
+    (∃ i, 3 < (P i).length) ∧
+      (∀ (i : Fin 3), List.count i (P i) ≠ 2) ∧ ∃ i j k, ClockSpectra.Decision.FeedingPair P i j k
+ClockSpectra.Trace.Four.classify_correct {P : ClockSpectra.Trace.Rules} (h : ClockSpectra.Trace.Four.Pattern P) :
+  ClockSpectra.HasClass P (ClockSpectra.Trace.Four.classify h)
+ClockSpectra.DoubleLump.recognize_complete {P : ClockSpectra.Profile.Rules} (hc : P 2 = [2])
+  (ha : List.count 0 (P 0) = 0) (hx : List.count 1 (P 0) = 2) (hy : List.count 0 (P 1) = 2)
+  (hb : List.count 1 (P 1) = 0) : ∃ c, ClockSpectra.DoubleLump.recognize P = Option.some c
+ClockSpectra.EqualLump.half_mark {P : ClockSpectra.Profile.Rules} {f : ClockSpectra.DoubleLump.Frame}
+  {s : ClockSpectra.EqualLump.Order} {a : ClockSpectra.EqualLump.Rows} (h : ClockSpectra.DoubleLump.Valid P f)
+  (t : ClockSpectra.EqualLump.Together P f s a) (i : Bool) (ha : ClockSpectra.EqualLump.aligned P f s a i) :
+  2 * ClockSpectra.EqualLump.mark P (ClockSpectra.EqualLump.down f s a) s (ClockSpectra.EqualLump.descend P f s a) i =
+    ClockSpectra.EqualLump.mark P f s a i
+ClockSpectra.EqualLump.classify_correct {P : ClockSpectra.Profile.Rules} (h : ClockSpectra.EqualLump.Domain P) :
+  ClockSpectra.HasClass P (ClockSpectra.EqualLump.classify P h)
+ClockSpectra.Decision.pair_complete_of {P : ClockSpectra.Profile.Rules} {i j k : ClockSpectra.Profile.Letter}
+  (ha : ClockSpectra.EqualLink.CompleteOdd) (h : ClockSpectra.Decision.FeedingPair P i j k)
+  (hn : ClockSpectra.Decision.pairStage.renamed.run P = Option.none) : False
+ClockSpectra.Decision.total_of_odd (ho : ClockSpectra.EqualLink.CompleteOdd) (P : ClockSpectra.Profile.Rules) :
+  ∃ c, ClockSpectra.Decision.recognize P = Option.some c ∧ ClockSpectra.HasClass P c
+ClockSpectra.EqualAffine.Relation.Z_true {P : ClockSpectra.EqualAffine.Rules} (d : ClockSpectra.EqualAffine.Inverse P) :
+  ClockSpectra.EqualAffine.Relation.ev P (ClockSpectra.EqualAffine.Relation.Z P) = id
+ClockSpectra.EqualAffine.Relation.square_zero {P : ClockSpectra.EqualAffine.Rules}
+  (d : ClockSpectra.EqualAffine.Inverse P) (u v : ClockSpectra.EqualAffine.Relation.Word) :
+  ClockSpectra.EqualAffine.Relation.diff
+      (ClockSpectra.EqualAffine.Relation.conj
+        (ClockSpectra.EqualAffine.Relation.image d (ClockSpectra.EqualAffine.Relation.up P u))
+        (ClockSpectra.EqualAffine.Relation.rotation d * ClockSpectra.EqualAffine.Relation.rotation d))
+      (ClockSpectra.EqualAffine.Relation.diff
+        (ClockSpectra.EqualAffine.Relation.rotation d * ClockSpectra.EqualAffine.Relation.rotation d)
+        (ClockSpectra.EqualAffine.Relation.conj (ClockSpectra.EqualAffine.Relation.image d v)
+          (ClockSpectra.EqualAffine.Relation.E d))) =
+    1
+ClockSpectra.EqualAffine.Relation.full {P : ClockSpectra.EqualAffine.Rules} {n : Nat}
+  (hn : ClockSpectra.EqualAffine.Level P n) (hk : ClockSpectra.EqualAffine.K P = 0)
+  (hc : ClockSpectra.EqualAffine.common P = 1) : ClockSpectra.HasClass P ClockSpectra.Label.II
+ClockSpectra.EqualAffine.odd_complete (P : ClockSpectra.EqualAffine.Rules)
+  (hc : ClockSpectra.EqualAffine.checkRows P = Bool.true) (hd : ClockSpectra.EqualAffine.delta P % 2 = 1) :
+  ∃ c, ClockSpectra.EqualAffine.recognize P = Option.some c
+ClockSpectra.Decision.inverse_example :
+  ClockSpectra.Decision.recognize (ClockSpectra.Pump.table ([0, 2, 2, 1, 2], [1, 2, 2, 2, 2, 0], [2])) =
+    Option.some ClockSpectra.Label.II
+ClockSpectra.Primitive.exclude {P : ClockSpectra.Table ClockSpectra.Primitive.A} (hf : ClockSpectra.FullProjection P)
+  (hs : ∃ l, ClockSpectra.shear P (P l) = Bool.true) (span : ClockSpectra.Spanned P) (h : ClockSpectra.NoChildShear P)
+  (hr : ClockSpectra.Recurs P Bool.true Bool.true) : False
+ClockSpectra.Flat.no_primitive {α : Type} {P : ClockSpectra.Table α} (i j k : α)
+  (cover : ∀ (l : α), l = i ∨ l = j ∨ l = k) (hf : ClockSpectra.FullProjection P)
+  (hb : ∀ (x : Bool) (w : List α), ClockSpectra.shear P (ClockSpectra.sweep P x w) = Bool.false) :
+  ¬ClockSpectra.Flat.Evolves P Bool.true Bool.true
+ClockSpectra.upper_three_flat {α : Type} {P : ClockSpectra.Table α} (i j k : α)
+  (cover : ∀ (l : α), l = i ∨ l = j ∨ l = k) (hf : ClockSpectra.FullProjection P)
+  (hb : ∀ (x : Bool) (w : List α), ClockSpectra.shear P (ClockSpectra.sweep P x w) = Bool.false) :
+  (∀ (m : ClockSpectra.Mask), ClockSpectra.spectrum P m → ClockSpectra.space ClockSpectra.Label.V m) ∨
+    (∀ (m : ClockSpectra.Mask), ClockSpectra.spectrum P m → ClockSpectra.space ClockSpectra.Label.VI m) ∨
+      ∀ (m : ClockSpectra.Mask), ClockSpectra.spectrum P m → ClockSpectra.space ClockSpectra.Label.VII m
+ClockSpectra.lower_dichotomy {P : ClockSpectra.Table (Fin 3)} (hf : ClockSpectra.FullProjection P)
+  (hd : ClockSpectra.Diagonal P) (A B C : Fin 3) (cover : ∀ (i : Fin 3), i = A ∨ i = B ∨ i = C)
+  (ha : ClockSpectra.shear P (P A) = Bool.true) (hb : ClockSpectra.shear P (P B) = Bool.false)
+  (hc : ClockSpectra.shear P (P C) = Bool.false) (rb : ClockSpectra.parity (P B) = Bool.true)
+  (rc : ClockSpectra.parity (P C) = Bool.false) :
+  P B = [C] ∧ P C = [B, B] ∨
+    ClockSpectra.Translates P (P C) ClockSpectra.zero ∧
+      ∃ ν, ClockSpectra.Translates P (P B) fun n => if n = 0 then Bool.true else ν
+ClockSpectra.diagonal_exception {P : ClockSpectra.Table (Fin 3)} (span : ClockSpectra.Spanned P)
+  (hf : ClockSpectra.FullProjection P) (hd : ClockSpectra.Diagonal P) (B C : Fin 3) (hb : P B = [C])
+  (hc : P C = [B, B]) : False
+ClockSpectra.shear_recurrence {α : Type} {P : ClockSpectra.Table α} (span : ClockSpectra.Spanned P)
+  (hf : ClockSpectra.FullProjection P) (h : ClockSpectra.NoChildShear P) : ∃ r s, ClockSpectra.Recurs P r s

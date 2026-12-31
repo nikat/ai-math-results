@@ -1,0 +1,61 @@
+Maximum minimum product costs at caps 0 through 3 [0, 3, 4, 9]
+All 1600 tables {'II': 1062, 'III': 256, 'IV': 156, 'V': 70, 'VI': 52, 'VII': 4}
+Previously unresolved {'II': 44, 'III': 12}
+Minimum product lengths for nonzero suffixes {1: 582, 2: 102, 3: 78, 4: 24, 9: 4}
+A	B	Previous candidates	Spectrum	Proof	Pulse product
+E	ABB	III/V/VI	III	triangular	A
+E	BBA	III/V/VI	III	triangular	A
+AB	AAE	II/IV	II	constant tail	-
+AB	ABE	II/III/IV/V/VI/VII	II	affine	-
+AB	BAE	II/III/IV/V/VI/VII	II	affine	-
+AB	EAA	II/IV	II	constant tail	-
+AB	EAB	II/III/IV/V/VI/VII	II	affine	-
+AB	EBA	II/III/IV/V/VI/VII	II	affine	-
+AE	ABB	II/IV	II	triangular	-
+AE	BAB	II/III	II	triangular	-
+BA	AAE	II/IV	II	constant tail	-
+BA	ABE	II/III/IV/V/VI/VII	II	affine	-
+BA	BAE	II/III/IV/V/VI/VII	II	affine	-
+BA	EAA	II/IV	II	constant tail	-
+BA	EAB	II/III/IV/V/VI/VII	II	affine	-
+BA	EBA	II/III/IV/V/VI/VII	II	affine	-
+EA	BAB	II/III	II	triangular	-
+EA	BBA	II/IV	II	triangular	-
+AAB	E	III/V/VI	III	triangular	B
+AAB	EB	II/IV	II	triangular	-
+AAB	EEE	III/V/VI	III	triangular	B
+ABA	BE	II/III	II	triangular	-
+ABA	EB	II/III	II	triangular	-
+ABE	AB	II/III/IV/V/VI/VII	II	affine	-
+ABE	BA	II/III/IV/V/VI/VII	II	affine	-
+ABE	AEA	II/III	III	closed products	AABAAABAB
+AEB	AAE	II/IV	II	constant tail	-
+AEB	EAA	II/IV	II	constant tail	-
+BAA	E	III/V/VI	III	triangular	B
+BAA	BE	II/IV	II	triangular	-
+BAA	EEE	III/V/VI	III	triangular	B
+BAE	AB	II/III/IV/V/VI/VII	II	affine	-
+BAE	BA	II/III/IV/V/VI/VII	II	affine	-
+BAE	AEA	II/III	II	alternating powers	-
+BBE	AB	II/IV	II	constant tail	-
+BBE	BA	II/IV	II	constant tail	-
+BBE	AEB	II/IV	II	constant tail	-
+BBE	BEA	II/IV	II	constant tail	-
+BEA	AAE	II/IV	II	constant tail	-
+BEA	EAA	II/IV	II	constant tail	-
+BEB	ABE	II/III	II	alternating powers	-
+BEB	BAE	II/III	III	closed products	ABABBBABB
+BEB	EAB	II/III	III	closed products	ABABBBABB
+BEB	EBA	II/III	II	alternating powers	-
+EAB	AB	II/III/IV/V/VI/VII	II	affine	-
+EAB	BA	II/III/IV/V/VI/VII	II	affine	-
+EAB	AEA	II/III	II	alternating powers	-
+EBA	AB	II/III/IV/V/VI/VII	II	affine	-
+EBA	BA	II/III/IV/V/VI/VII	II	affine	-
+EBA	AEA	II/III	III	closed products	AABAAABAB
+EBB	AB	II/IV	II	constant tail	-
+EBB	BA	II/IV	II	constant tail	-
+EBB	AEB	II/IV	II	constant tail	-
+EBB	BEA	II/IV	II	constant tail	-
+EEE	ABB	III/V/VI	III	triangular	A
+EEE	BBA	III/V/VI	III	triangular	A

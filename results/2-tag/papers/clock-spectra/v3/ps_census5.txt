@@ -1,0 +1,25 @@
+{
+  "cap": 5,
+  "renamings": false,
+  "tables": 48228544,
+  "classes": {
+    "I": 47422332,
+    "II": 751150,
+    "III": 29052,
+    "IV": 18492,
+    "V": 4104,
+    "VI": 3006,
+    "VII": 408
+  },
+  "routes": {
+    "closed component": 31335,
+    "double pair": 690,
+    "equal pair": 2760,
+    "eraser": 45534,
+    "four copies": 264,
+    "irreducible": 828,
+    "odd trace pair": 3504,
+    "singleton": 14628,
+    "structural": 48129001
+  }
+}
