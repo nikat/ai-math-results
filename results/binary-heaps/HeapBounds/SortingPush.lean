@@ -63,7 +63,7 @@ theorem Classified.left (h : p.Classified) :
     Law p.cuts.first (labels.given left31) (2/315) := by
   have e := p.cuts.first_law (d:=labels) h
     (show 0 < labels.probability right31 by rw [right_prob]; norm_num)
-    (show labels.probability right31 ≤ labels.probability left31 by
+    (show labels.probability right31 < labels.probability left31 by
       rw [right_prob,left_prob]; norm_num)
   rw [show labels.probability p.cuts.right = 2/315 from right_prob] at e
   exact e
@@ -72,7 +72,7 @@ theorem Classified.right (h : p.Classified) :
     Law p.cuts.second (labels.given right31) (2/315) := by
   have e := p.cuts.second_law (d:=labels) h
     (show 0 < labels.probability right31 by rw [right_prob]; norm_num)
-    (show labels.probability right31 ≤ labels.probability left31 by
+    (show labels.probability right31 < labels.probability left31 by
       rw [right_prob,left_prob]; norm_num)
   rw [show labels.probability p.cuts.right = 2/315 from right_prob] at e
   exact e
@@ -80,7 +80,7 @@ theorem Classified.right (h : p.Classified) :
 theorem Classified.rest (h : p.Classified) : Law p.cuts.rest (residual.map normal) (311/315) := by
   apply p.cuts.rest_law (d:=labels) h
     (show 0 < labels.probability right31 by rw [right_prob]; norm_num)
-    (show labels.probability right31 ≤ labels.probability left31 by
+    (show labels.probability right31 < labels.probability left31 by
       rw [right_prob,left_prob]; norm_num)
   intro f
   change labels.eval f = labels.probability right31 *

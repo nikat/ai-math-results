@@ -1,0 +1,142 @@
+import HeapBounds.Variational
+namespace HeapBounds
+open Filter Topology Finset
+/-- Admissibility at a given input size includes a choice of the initial
+tree and a label-safe comparison program producing the complete shape. -/
+def AdmissibleAt (n : ℕ) (p : Prog) : Prop :=
+  ∃ (h : ℕ) (t : Tree), Complete h t ∧ Fits n t ∧ t.keys.length = n ∧ Good n t p
+
+noncomputable def optCost (n : ℕ) : ℝ :=
+  sInf {z : ℝ | ∃ p : Prog, AdmissibleAt n p ∧ mean n p = z}
+
+/-- The infimum over all finite programs is attained, because the total
+over the finite sample space is a natural number. -/
+theorem optCost_min (n : ℕ) :
+    ∃ p, AdmissibleAt n p ∧ mean n p = optCost n ∧
+      ∀ q, AdmissibleAt n q → optCost n ≤ mean n q := by
+  classical
+  let total (p : Prog) := ∑ σ : Ranks n, p.cost (value σ)
+  have asRatio (p : Prog) : mean n p = (total p : ℝ) / (Fintype.card (Ranks n) : ℝ) := by
+    simp [total,mean]
+  have existsCost : ∃ k : ℕ, ∃ p, AdmissibleAt n p ∧ total p = k := by
+    obtain ⟨h,t,ht,ft,len⟩ := complete_exists n
+    obtain ⟨p,g,_⟩ := fallback n t
+    exact ⟨total p,p,⟨h,t,ht,ft,len,g⟩,rfl⟩
+  obtain ⟨p,hp,cost⟩ := Nat.find_spec existsCost
+  have least (q : Prog) (hq : AdmissibleAt n q) : mean n p ≤ mean n q := by
+    rw [asRatio,asRatio]
+    apply div_le_div_of_nonneg_right _ (by positivity)
+    exact_mod_cast (cost.trans_le (Nat.find_min' existsCost ⟨q,hq,rfl⟩))
+  have h : optCost n = mean n p := by
+    apply IsLeast.csInf_eq
+    refine ⟨⟨p,hp,rfl⟩,?_⟩
+    rintro _ ⟨q,hq,rfl⟩
+    exact least q hq
+  exact ⟨p,hp,h.symm,by rw [h]; exact least⟩
+
+theorem optCost_nonneg (n : ℕ) : 0 ≤ optCost n := by
+  obtain ⟨p,_,heq,_⟩ := optCost_min n
+  rw [← heq,mean]
+  exact div_nonneg (sum_nonneg (fun _ _ => by positivity)) (by positivity)
+
+theorem optCost_le {n : ℕ} {p : Prog} (hp : AdmissibleAt n p) : optCost n ≤ mean n p := by
+  obtain ⟨_,_,_,least⟩ := optCost_min n
+  exact least p hp
+
+/-- The exact minimum with the upper-level cost allowance. -/
+noncomputable def adjustedOpt (k : ℕ) : ℝ :=
+  (optCost (2^k-1) + 2 * ((k : ℝ) + 1)) / (2 : ℝ)^k
+
+theorem adjustedOpt_witness (k : ℕ) :
+    ∃ (t : Tree) (p : Prog), Perfect k t ∧ Fits t.keys.length t ∧
+      Good t.keys.length t p ∧ mean t.keys.length p + 2 * ((k : ℝ) + 1) =
+        adjustedOpt k * (2 : ℝ)^k := by
+  obtain ⟨p,⟨_,t,ht,ft,len,g⟩,eq,_⟩ := optCost_min (2^k-1)
+  have count : t.keys.length + 1 = 2^k := by
+    rw [len, Nat.sub_add_cancel (Nat.two_pow_pos k)]
+  refine ⟨t,p,ht.perfect_of_count count,?_⟩
+  rw [len]
+  exact ⟨ft,g,by rw [eq,adjustedOpt, div_mul_cancel₀ _ (by positivity)]⟩
+
+theorem adjustedOpt_feasible (k : ℕ) : PerfectRate (adjustedOpt k) := by
+  obtain ⟨t,p,ht,ft,g,eq⟩ := adjustedOpt_witness k
+  exact ⟨k,t,p,ht,ft,g,eq.le⟩
+
+theorem adjustedOpt_le_of_packet {k : ℕ} {c : ℝ} (hc : Packet k c) : adjustedOpt k ≤ c := by
+  obtain ⟨t,ht,ft,len⟩ := perfect_exists k
+  obtain ⟨p,gp,b⟩ := hc _ t ht ft
+  have hcomp : ∀ {h : ℕ} {s : Tree}, Perfect h s → Complete h s := by
+    intro h s hs
+    induction hs with
+    | zero => exact .zero
+    | step _ b a _ => exact .left a b
+  have ho : optCost (2^k-1) ≤ mean (2^k-1) p := optCost_le ⟨k,t,hcomp ht,ft,len,gp⟩
+  have cnt : (t.keys.length : ℝ) + 1 = (2 : ℝ)^k := by exact_mod_cast ht.count
+  rw [cnt] at b
+  exact (div_le_iff₀ (by positivity)).mpr (le_sub_iff_add_le.mp (ho.trans b))
+
+theorem adjustedOpt_antitone : Antitone adjustedOpt := by
+  intro k h le
+  obtain ⟨s,p,hs,fs,g,eq⟩ := adjustedOpt_witness k
+  have base : Packet k (adjustedOpt k) := by
+    intro n t ht ft
+    obtain ⟨q,gq,cost⟩ := embed_perfect_eq hs ht fs ft g
+    have cnt : (t.keys.length : ℝ) + 1 = (2 : ℝ)^k := by exact_mod_cast ht.count
+    exact ⟨q,gq,by rw [cnt,cost]; exact le_sub_iff_add_le.mpr eq.le⟩
+  exact adjustedOpt_le_of_packet (base.above le)
+
+theorem adjustedOpt_limit :
+    Tendsto adjustedOpt atTop (𝓝 (sInf {c : ℝ | Achievable c})) := by
+  rw [variational]
+  apply tendsto_order.mpr
+  constructor
+  · intro b hb
+    exact Eventually.of_forall fun k =>
+      hb.trans_le (csInf_le perfectRate_bddBelow (adjustedOpt_feasible k))
+  · intro b hb
+    obtain ⟨d,hd,db⟩ := exists_lt_of_csInf_lt ⟨4,perfectRate_four⟩ hb
+    obtain ⟨k,base⟩ := PerfectRate.packet hd
+    exact (eventually_ge_atTop k).mono fun _ hk =>
+      (adjustedOpt_le_of_packet (base.above hk)).trans_lt db
+
+private theorem allowance_vanishes :
+    Tendsto (fun k : ℕ => 2 * ((k : ℝ) + 1) / (2 : ℝ)^k) atTop (𝓝 0) := by
+  apply tendsto_order.mpr
+  constructor
+  · intro b hb
+    exact Eventually.of_forall fun _ => hb.trans_le (by positivity)
+  · intro ε hε
+    have big : ∀ᶠ k : ℕ in atTop, 4 / ε < (k : ℝ) :=
+      tendsto_natCast_atTop_atTop.eventually (eventually_gt_atTop _)
+    filter_upwards [big,eventually_ge_atTop 4] with k hk h4
+    have kl : (4 : ℝ) ≤ k := by exact_mod_cast h4
+    have hm := mul_le_mul_of_nonneg_right ((div_lt_iff₀ hε).mp hk).le
+      (Nat.cast_nonneg (α := ℝ) k)
+    apply (div_lt_iff₀ (by positivity)).mpr
+    apply lt_of_lt_of_le _ (mul_le_mul_of_nonneg_left (height_sq_le_dyadic h4) hε.le)
+    linarith
+
+theorem perfect_optCost_limit :
+    Tendsto (fun k : ℕ => optCost (2^k-1) / (2 : ℝ)^k)
+      atTop (𝓝 (sInf {c : ℝ | Achievable c})) := by
+  simpa only [adjustedOpt,add_div,add_sub_cancel_right,sub_zero]
+    using adjustedOpt_limit.sub allowance_vanishes
+
+/-- The optimal per-key cost is eventually below any strict upper bound
+on the infimal achievable coefficient, along the entire input sequence. -/
+theorem optCost_eventually_lt {b : ℝ} (hb : sInf {c : ℝ | Achievable c} < b) :
+    ∀ᶠ n : ℕ in atTop, optCost n / (n : ℝ) < b := by
+  obtain ⟨d,⟨D,a⟩,db⟩ := exists_lt_of_csInf_lt ⟨4,perfectRate_four.achievable⟩ hb
+  have big : ∀ᶠ n : ℕ in atTop, D / (b-d) < (n : ℝ) :=
+    tendsto_natCast_atTop_atTop.eventually (eventually_gt_atTop _)
+  filter_upwards [big,eventually_gt_atTop 0] with n hn pos
+  obtain ⟨h,t,p,ht,ft,len,gp,cost⟩ := a n
+  have le : optCost n ≤ mean n p := optCost_le ⟨h,t,ht,ft,len,gp⟩
+  apply (div_lt_iff₀ (by positivity)).mpr
+  linarith [(div_lt_iff₀ (sub_pos.mpr db)).mp hn]
+
+theorem optCost_eventually_eps (ε : ℝ) (hε : 0 < ε) :
+    ∀ᶠ n : ℕ in atTop, optCost n / (n : ℝ) < sInf {c : ℝ | Achievable c} + ε :=
+  optCost_eventually_lt (lt_add_of_pos_right _ hε)
+
+end HeapBounds

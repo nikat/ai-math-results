@@ -29,7 +29,7 @@ variable (h : p.Inputs D E F G x y z w)
 include h
 
 theorem Inputs.cut : Forecast (norm p.used) y := by
-  have q := min_raw h.left.total_eq h.right.total_eq
+  have q := min_raw h.left.total_eq h.right.total_eq h.supply.ne'
   rw [min_eq_right h.supply.le] at q
   exact q
 

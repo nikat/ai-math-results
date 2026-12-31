@@ -204,9 +204,38 @@ theorem fixed_pair (site : SingleSite) (ne : j ≠ i) (a b : Fin (2^k)) (f g : T
 /-- Conditioning on the ordered pair of original sources reduces
 adaptive resampling to the one-site identity. -/
 theorem fresh_of_singleSite (site : SingleSite) : Fresh rows := by
-  intro k i j ne f g
-  rw [sum_decompose,sum_decompose]
-  exact sum_congr rfl fun a _ => sum_congr rfl fun b _ => fixed_pair site ne.symm a b f g
+  constructor
+  · intro k i j ne f g
+    rw [sum_decompose,sum_decompose]
+    exact sum_congr rfl fun a _ => sum_congr rfl fun b _ => fixed_pair site ne.symm a b f g
+  intro k i f
+  let one : Test := fun _ _ _ => 1
+  have e (F : Test) (σ : Sample k) :
+      read rows F k i σ * read rows one k i σ = read rows F k i σ := by
+    unfold read
+    cases rows k i σ <;> simp [one]
+  have id (F : Test) : (∑ s, read rows F k i s) =
+      ∑ a, ∑ b, ∑ s, localRead i a b F s * weight i i a b one s := by
+    simpa only [e] using sum_decompose i i F one
+  rw [id f,id (resample f)]
+  refine sum_congr rfl fun a _ => sum_congr rfl fun b _ => ?_
+  by_cases p : ∃ s, Assigned i a b s
+  · obtain ⟨s,h⟩ := p
+    obtain ⟨hi,ha,hb,ab⟩ := assigned_valid h
+    apply site k i a b hi ha hb ab f
+    intro σ τ eq
+    have w (x : Sample k) :
+        weight i i a b one x = if Assigned i a b x then 1 else 0 := by
+      by_cases q : Assigned i a b x
+      · simp [weight,q,read,rows,one]
+      · simp [weight,q]
+    rw [w,w]
+    by_cases t : Assigned i a b σ
+    · rw [ite_eq_left t,ite_eq_left (eq.assigned_iff.mp t)]
+    · rw [ite_eq_right t,ite_eq_right (mt eq.assigned_iff.mpr t)]
+  · have z (s : Sample k) : weight i i a b one s = 0 :=
+      ite_eq_right (fun h => p ⟨s,h⟩)
+    simp only [z,mul_zero]
 
 def readyOfSingleSite (site : SingleSite) : Ready :=
   completeReady (fresh_of_singleSite site)

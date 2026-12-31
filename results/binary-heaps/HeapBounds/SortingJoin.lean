@@ -45,7 +45,7 @@ theorem left (h : p.Correct) :
     Law p.cuts.first (law31.given left31) (2/315) := by
   have e := p.cuts.first_law (d:=law31) h
     (show 0 < law31.probability right31 by rw [right_probability]; norm_num)
-    (show law31.probability right31 ≤ law31.probability left31 by
+    (show law31.probability right31 < law31.probability left31 by
       rw [right_probability,left_probability]; norm_num)
   rw [show law31.probability p.cuts.right = 2/315 from right_probability] at e
   exact e
@@ -54,7 +54,7 @@ theorem right (h : p.Correct) :
     Law p.cuts.second (law31.given right31) (2/315) := by
   have e := p.cuts.second_law (d:=law31) h
     (show 0 < law31.probability right31 by rw [right_probability]; norm_num)
-    (show law31.probability right31 ≤ law31.probability left31 by
+    (show law31.probability right31 < law31.probability left31 by
       rw [right_probability,left_probability]; norm_num)
   rw [show law31.probability p.cuts.right = 2/315 from right_probability] at e
   exact e
@@ -62,7 +62,7 @@ theorem right (h : p.Correct) :
 theorem remainder (h : p.Correct) : Law p.cuts.rest residual (311/315) := by
   apply p.cuts.rest_law (d:=law31) h
     (show 0 < law31.probability right31 by rw [right_probability]; norm_num)
-    (show law31.probability right31 ≤ law31.probability left31 by
+    (show law31.probability right31 < law31.probability left31 by
       rw [right_probability,left_probability]; norm_num)
   intro f
   rw [show law31.probability p.cuts.right = 2/315 from right_probability]

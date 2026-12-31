@@ -1,0 +1,106 @@
+{
+  "title": "Adaptive comparisons for binary heap construction",
+  "label": "HeapBounds",
+  "date": "2026-12-31",
+  "authors": [
+    {
+      "name": "Nikita Miropolskiy",
+      "orcid": "0009-0002-7493-5514"
+    }
+  ],
+  "summary": "A deterministic binary heap construction has limiting mean between 1.5189763059147676622 and 1.5189763059149868007 comparisons per key on uniform permutations of distinct keys. The optimum converges over all sizes. A binary search reduces the perfect-tree allowance, and a packing argument gives finite certificates on arbitrary complete trees.",
+  "manuscript": {
+    "pdf": "HeapBounds.pdf",
+    "tex": "main.tex",
+    "pages": 23
+  },
+  "supplements": [
+    {
+      "title": "Finite blocks and the second term in adaptive heap construction",
+      "pdf": "HeapSupplement.pdf",
+      "tex": "supplement.tex",
+      "pages": 10
+    }
+  ],
+  "lean": {
+    "imports": [
+      "HeapBounds"
+    ],
+    "main_theorem": "HeapBounds.adaptive_v2",
+    "declarations": [
+      "HeapBounds.optCost_min",
+      "HeapBounds.embed_perfect_eq",
+      "HeapBounds.lift_all",
+      "HeapBounds.variational",
+      "HeapBounds.adjustedOpt_antitone",
+      "HeapBounds.adjustedOpt_limit",
+      "HeapBounds.perfect_per_key_limit",
+      "HeapBounds.optCost_limsup",
+      "HeapBounds.finite_criterion",
+      "HeapBounds.binary_heaps",
+      "HeapBounds.Seven.exactLaw",
+      "HeapBounds.Seven.normalizedLaw",
+      "HeapBounds.LocalLaws",
+      "HeapBounds.Rows",
+      "HeapBounds.Rows.enclose",
+      "HeapBounds.Pricing.supply",
+      "HeapBounds.Pricing.price_bound",
+      "HeapBounds.certified_application",
+      "HeapBounds.bound_151898",
+      "HeapBounds.adaptive_limsup",
+      "HeapBounds.Truncation.Concrete.numerical_limit",
+      "HeapBounds.Truncation.Concrete.series_value",
+      "HeapBounds.Truncation.Concrete.absolute",
+      "HeapBounds.Truncation.Concrete.coefficient_error",
+      "HeapBounds.Inventory.Pairing.ConcreteRun.second_supply",
+      "HeapBounds.Inventory.Pairing.ConcreteRun.third_supply",
+      "HeapBounds.Inventory.Pairing.ConcreteRun.spent",
+      "HeapBounds.Inventory.Pairing.ConcreteRun.exact_limit",
+      "HeapBounds.adaptive_coefficient",
+      "HeapBounds.adaptive_heaps",
+      "HeapBounds.finite_certificates",
+      "HeapBounds.optCost_per_key_limit",
+      "HeapBounds.optCost_path_lower",
+      "HeapBounds.Sift.insert_spec",
+      "HeapBounds.Sift.glue_spec",
+      "HeapBounds.Sift.decreasing",
+      "HeapBounds.Sift.rate_limit",
+      "HeapBounds.Sift.criterion",
+      "HeapBounds.Sift.finite_transfer",
+      "HeapBounds.Sift.reuse",
+      "HeapBounds.ShortGrid.enclosure",
+      "HeapBounds.ShortGrid.signed_tail",
+      "HeapBounds.ShortGrid.improved",
+      "HeapBounds.Compressed.eight",
+      "HeapBounds.TwoHeights.accelerated",
+      "HeapBounds.PerfectCost.second_term",
+      "HeapBounds.Sift.all_sizes",
+      "HeapBounds.SparseBudget.eventual",
+      "HeapBounds.ShapeTransfer.mean",
+      "HeapBounds.adaptive_sharp",
+      "HeapBounds.finite_certificate_v2",
+      "HeapBounds.adaptive_v2",
+      "HeapBounds.TwoHeights.constant_term",
+      "HeapBounds.TwoHeights.at50",
+      "HeapBounds.TwoHeights.at64",
+      "HeapBounds.ShapeCost.bounds",
+      "HeapBounds.ShapeCost.perfect",
+      "HeapBounds.ShapeCost.alternating",
+      "HeapBounds.ShapeCost.stability",
+      "HeapBounds.ShapeCost.pointwise",
+      "HeapBounds.ShapeCost.halve",
+      "HeapBounds.SparseBudget.at189",
+      "HeapBounds.SparseBudget.at215",
+      "HeapBounds.Inventory.Pairing.ConcreteRun.validAt"
+    ]
+  },
+  "proof_commit": {
+    "repository": "https://github.com/nikat/ai-math-results",
+    "sha": "30f5c1ab736ce960f2a9499d0cc7d31ca19f8efc"
+  },
+  "archives": [],
+  "ai_contribution": "OpenAI ChatGPT and Codex did most of the research, including algorithm design, the Lean proofs, the numerical checks and the manuscript, under the direction of Nikita Miropolskiy.",
+  "contributions": "research-summary.md",
+  "license": "CC-BY-4.0",
+  "formalization": "full"
+}

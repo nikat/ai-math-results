@@ -183,7 +183,11 @@ def feeNoise (fresh : Fresh rows) : Noise where
   off := by
     intro k i j ne
     unfold avg
-    rw [fresh k i j ne]
+    rw [fresh.1 k i j ne]
+    simp [feeError_zero]
+  centered k i := by
+    unfold avg
+    rw [fresh.2]
     simp [feeError_zero]
 
 theorem reconcile_fee (fresh : Fresh rows) {k : ℕ} (hk : 4 ≤ k) (s : Sample k) :
@@ -278,6 +282,11 @@ private def sevenNoise : Noise where
     split
     · exact sevenError_bound _
     · norm_num
+  centered k i := by
+    by_cases hi : i.val < 2^k / 8
+    · simp only [dite_eq_left hi]
+      exact centeredBlock _ _ sevenError_zero
+    · simp [hi,avg_const]
   off := by
     intro k i j ne
     by_cases hi : i.val < 2^k/8

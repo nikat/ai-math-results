@@ -157,7 +157,7 @@ theorem forecast_paired13 : Forecast (norm paired13) (623/39375) := by
 
 /-- Even the full initial prefix has limiting mass strictly below the
 held quota. The smaller prefixes obey the same inequality. -/
-theorem prefix_rate_bound (n : ℕ) : rate15 (indicatorOf (before n)) ≤ 16/21 := by
+theorem prefix_rate_bound (n : ℕ) : rate15 (indicatorOf (before n)) < 16/21 := by
   have le (j : ℕ) : indicatorOf (before n) j ≤ indicatorOf (before 35) j ∨ 35 ≤ j := by
     by_cases hj : 35 ≤ j
     · exact Or.inr hj
@@ -168,7 +168,7 @@ theorem prefix_rate_bound (n : ℕ) : rate15 (indicatorOf (before n)) ≤ 16/21 
   have u (j : ℕ) (hj : j < 35) :
       indicatorOf (before n) j ≤ indicatorOf (before 35) j :=
     (le j).resolve_right hj.not_ge
-  apply le_trans (b := rate15 (indicatorOf (before 35)))
+  apply lt_of_le_of_lt (b := rate15 (indicatorOf (before 35)))
   · rw [ready_law,ready_law]
     gcongr <;> apply u <;> decide
   · norm_num [ready_law,indicatorOf,before]
@@ -177,8 +177,8 @@ theorem forecast_excess (n : ℕ) : Forecast (norm (excess n)) 0 := by
   have h : Forecast (norm (prior n)) (rate15 (indicatorOf (before n))) := by
     rw [norm_prior]
     exact forecast_readyPrice fresh _
-  have g := min_raw h forecast_held
-  rw [min_eq_left (prefix_rate_bound n)] at g
+  have g := min_raw h forecast_held (prefix_rate_bound n).ne
+  rw [min_eq_left (prefix_rate_bound n).le] at g
   have b : Forecast (norm (booking n)) (rate15 (indicatorOf (before n))) := g
   rw [norm_excess]
   simpa only [sub_self] using h.sub b

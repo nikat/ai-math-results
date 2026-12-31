@@ -51,7 +51,7 @@ private def sibling (c : ℕ → ℝ) (r : ℝ) (i : ℕ) : ℝ :=
 
 /-- Include the cost of merging the two children. -/
 private def charge (c : ℕ → ℝ) (r : ℝ) (i : ℕ) : ℝ :=
-  sibling c r i + 2 * ((i : ℝ) + 2)
+  sibling c r i + 2 * ((i : ℝ) + 1)
 
 /-- A uniform error bound for all incomplete paths of length h. -/
 private def total (c : ℕ → ℝ) (r : ℝ) (h : ℕ) : ℝ :=
@@ -84,8 +84,9 @@ private theorem step {c : ℕ → ℝ} {r : ℝ} {i n x : ℕ} {l t : Tree} {p q
       |mean n w - r * (((node x l t).keys.length : ℝ) + 1)| ≤ total c r (i+1) := by
   obtain ⟨g,u⟩ := join_spec x gp gq
   have lo := mean_join_lower n x p q
-  have ht : ((node x l t).ht : ℝ) ≤ (i : ℝ) + 1 + 1 := by exact_mod_cast hs.size.1
-  have eq : total c r (i+1) = A + B + 2 * ((i : ℝ) + 2) := by
+  have ht : ((max l.ht t.ht : ℕ) : ℝ) ≤ (i : ℝ) + 1 := by
+    exact_mod_cast Nat.le_of_succ_le_succ hs.size.1
+  have eq : total c r (i+1) = A + B + 2 * ((i : ℝ) + 1) := by
     rw [ab]
     simp only [total, sum_range_succ, charge, add_assoc]
   refine ⟨_,g,?_⟩
@@ -123,14 +124,14 @@ private theorem small_charge {c : ℕ → ℝ} {r : ℝ} (h : Tendsto c atTop (�
     {ε : ℝ} (hε : 0 < ε) :
     ∃ K : ℕ, ∀ i ≥ K, charge c r i ≤ ε * (2 : ℝ)^i := by
   have merge_limit :
-      Tendsto (fun i : ℕ => 2 * ((i : ℝ) + 2) / (2 : ℝ)^i) atTop (𝓝 0) := by
+      Tendsto (fun i : ℕ => 2 * ((i : ℝ) + 1) / (2 : ℝ)^i) atTop (𝓝 0) := by
     simpa only [adjustedOpt, add_div, add_sub_cancel_left, sub_self]
       using adjustedOpt_limit.sub perfect_optCost_limit
   have h' : Tendsto (fun i => c (i+1)) atTop (𝓝 r) :=
     h.comp (tendsto_add_atTop_nat 1)
   have cost_limit :
       Tendsto (fun i => |c i - r| + 2 * |c (i+1) - r| +
-        2 * ((i : ℝ) + 2) / (2 : ℝ)^i) atTop (𝓝 0) := by
+        2 * ((i : ℝ) + 1) / (2 : ℝ)^i) atTop (𝓝 0) := by
     simpa only [sub_self, abs_zero, mul_zero, add_zero] using
       ((h.sub_const r).abs.add ((h'.sub_const r).abs.const_mul 2)).add merge_limit
   obtain ⟨K,hK⟩ := eventually_atTop.mp (cost_limit.eventually_lt_const hε)

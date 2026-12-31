@@ -1,0 +1,834 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage{microtype}
+\usepackage[margin=24mm,headheight=15pt]{geometry}
+\usepackage{xcolor,fancyhdr}
+\newcommand{\E}{\mathbb E}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\ord}{\mathcal O}
+\newcommand{\lo}{\mathsf L}
+\newcommand{\hi}{\mathsf H}
+\newcommand{\nil}{\varnothing}
+\newcommand{\Geom}{\Gamma}
+\newcommand{\main}{\emph{Adaptive comparisons for binary heap construction}}
+\definecolor{ink}{HTML}{163E60}
+\definecolor{ruleblue}{HTML}{BDD0DD}
+\usepackage[colorlinks=true,linkcolor=ink,citecolor=ink,urlcolor=ink,
+  pdftitle={Finite blocks and the second term in adaptive heap construction},
+  pdfauthor={Nikita Miropolskiy}]{hyperref}
+\newtheorem{proposition}{Proposition}
+\newtheorem{lemma}[proposition]{Lemma}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\itshape\color{ink}The second term in adaptive heap construction}
+\fancyhead[R]{\small\color{ink}N. Miropolskiy}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\raggedbottom
+\setlength{\emergencystretch}{1.5em}
+\widowpenalty=8000
+\clubpenalty=8000
+\begin{document}
+\thispagestyle{plain}
+\noindent{\small\sffamily\color{ink}SUPPLEMENT \quad Second edition \hfill 31 December 2026}\par
+\noindent{\color{ruleblue}\rule{\linewidth}{0.7pt}}\par
+\vspace{1.2em}
+\begin{center}
+{\LARGE\bfseries\color{ink} Finite blocks and the second term\\[3pt]
+in adaptive heap construction\par}
+\vspace{12pt}
+{\large Nikita Miropolskiy\par}
+\vspace{4pt}
+{\footnotesize\href{https://orcid.org/0009-0002-7493-5514}{ORCID 0009-0002-7493-5514}}
+\end{center}
+\begin{abstract}
+The product quotas in the accompanying paper give a bounded bias
+in the number of comparisons against the finite-height calculation.
+On perfect trees this identifies the next term as minus the height.
+On arbitrary complete trees a single population of 511-key blocks
+gives a correction determined by the binary digits of the size.
+Its sharp logarithmic coefficients are \(17/20\) and \(1\).
+We also bound the size of a perfect block sufficient for the
+simpler construction by joins. Combining two consecutive heights
+reduces the error in the limiting series to \(O(K4^{-K})\).
+\end{abstract}
+
+\section{The logarithmic saving}
+
+Take a uniform permutation of distinct keys. We count comparisons
+in deterministic constructions of a binary max-heap. Write
+\(M_K=2^{K+1}-1\), where \(K\) counts edges, and let \(\rho\)
+denote the limiting cost per key in \main, Sections~4--6.
+For \(m=n+1\) and \(k=\lfloor\log_2 m\rfloor\), put
+\[
+ g(x)=\frac{1+x^2}{1+x},\qquad
+ \Geom(m,k)=\sum_{j=1}^k g\left(\left\{\frac{m}{2^j}\right\}\right).
+\]
+Braces denote fractional part.
+
+\begin{proposition}\label{prop:main}
+On \(M_K\) keys the product-quota construction has mean
+\(\rho M_K-K+O(1)\). There is a deterministic family on all
+sizes with comparison count \(T(n)\) satisfying
+\[
+ \E T(n)=\rho n-\Geom(n+1,k)+O(1),\qquad
+ \frac{17k}{20}-\frac1{18}\le\Geom(n+1,k)\le k .
+\]
+The lower and upper limits of
+\((\rho n-\E T(n))/\log_2 n\) for this family are \(17/20\) and \(1\).
+\end{proposition}
+
+The assertion gives an upper bound for the optimum.
+The construction for arbitrary sizes pools the blocks from all
+perfect sides of a path. Running the adaptive passes on each side
+separately would allow a bounded error per side, hence an error
+on the scale of the saving. We will keep the \emph{total} error
+bounded. Appendix~\ref{sec:finite} gives a different consequence
+of the same inventory calculation for the joins of the paper.
+
+\section{The effect of a finite population}\label{sec:bias}
+
+Stop the adaptive passes after forming \(N\) blocks of \(B-1\)
+keys, \(B=512\), before final completion. At edge height \(h\)
+there are \(2^{8-h}N\) positions. All passes have an even number
+of inputs for every positive integer \(N\). Write \(X\) for a
+count divided by the number of positions at its height, and \(x\)
+for its planned value. Use the seven-key types, held and ready
+fifteens, normalized words through height five, and words with
+an active role at heights six and seven. For pairs include both
+input types and the policy. Keep every pair through height five
+and the three active tables at each subsequent height. Retired
+ordinary pairs have zero correction.
+
+\begin{lemma}\label{lem:bias}
+Every such coordinate has
+\(\lvert\E X-x\rvert=O(1/N)\) and \(\E(X-x)^2=O(1/N)\).
+\end{lemma}
+\begin{proof}
+The seven-key frequencies satisfy both estimates by independence.
+Linear combinations and perturbations bounded by \(O(1/N)\)
+preserve them. This accounts for floors, spare copies and crossings
+of type boundaries in a sorted list because the alphabets are fixed.
+
+A minimum with distinct limiting arguments also preserves both
+estimates. The chance of crossing the cut is \(O(1/N)\) by the
+second moment bound, and every frequency is bounded. Here are
+the cuts from Sections~4--5 of the paper.
+\begin{itemize}
+\item The quota for \((0,3)\) is strictly below both supplies.
+The fraction of pairs of type \((2,2)\) is \(8/21<1/2\).
+\item Booking the held partners stops inside code 18. Per eventual
+block of 31 keys, its residual \(8752/39375\) lies strictly between
+zero and the initial \(3667/13125\), and below the remaining
+\(9998/39375\) of code 13.
+\item At height five the supplies satisfy \(64/9765>2/315\).
+At the three upper passes the left supply strictly exceeds the
+right one. All ordinary pools used here have positive limiting mass.
+\end{itemize}
+
+It remains to divide by an observed count. For \(0\le A,C\le D\)
+with limits \(a,c,d\) and \(d>0\), put \(u=a/d\), \(v=c/d\)
+and \(Q=C/D\), with zero for a vanished denominator. Then
+\[
+ \frac{AC}{D}=vA+uC-uvD+R,\qquad R=(A-uD)(Q-v).
+\]
+Since \(d(Q-v)=C-c-Q(D-d)\),
+\[
+ |R|\le D,\qquad d|R|\le |A-uD|\bigl(|C-c|+|D-d|\bigr).
+\]
+Cauchy--Schwarz gives \(\E|R|=O(1/N)\), and boundedness gives
+the same bound for \(\E R^2\). This covers proportional sampling
+and both product tables.
+
+Finally condition on the history just before a batch. By the
+shuffle and batch lemmas of the paper the conditional mean of
+each output frequency is linear in the pair frequencies, and
+the conditional variance is \(O(1/N)\). The conditional variance
+identity completes the induction. A role depending on a physical
+child is assigned before normalization throughout.
+\end{proof}
+
+For \(N=2^{K-8}\) apply the regrouping identity of Section~5
+to the actual pairs. The prices multiplying the frequencies are
+deterministic and uniformly bounded in \(K\), since the mean
+length of a visit word below perfect ancestors is at most one.
+This includes the joint filter on the reserved pairs at height six.
+By Lemma~\ref{lem:bias}, replacing the frequencies by their
+limits changes the normalized expectation by \(O(1/N)\).
+Writing \(S_K\) for the eight-term sum of the paper, we obtain
+\[
+ \E T_K=2^{K+1}S_K+O(1),\qquad
+ K-4\le 2^{K+1}(\rho-S_K)\le K+10.
+\]
+The second estimate is the signed tail in Section~6. These two
+bounds prove the assertion on perfect inputs.
+
+\section{One population for the whole tree}\label{sec:forest}
+
+Suppose \(s=k-9>0\). On the finitely many smaller sizes use ordinary
+sifting. Peel off a perfect side at each of \(s\) nodes, starting
+with \(n_0=n\) keys. At step \(i<s\) write
+\[
+  x_i=\frac{n_i+1}{2^{k-i}}-1,\qquad
+  b_i=\lfloor2x_i\rfloor,\qquad d_i=s-i-1+b_i .
+\]
+The last level fills on the left first. If \(b_i=0\) detach
+the right child, and if \(b_i=1\) detach the left child.
+The side has \(B2^{d_i}-1\) keys. Continue at the other child,
+so \(n_{i+1}=n_i-B2^{d_i}\). Thus
+\[
+ x_{i+1}=2x_i-b_i,\qquad x_i=\{m/2^{k-i}\},\qquad
+ N=\sum_{i<s}2^{d_i},\qquad n=BN+n_s.
+\]
+This convention also works at a perfect subtree. The residual
+size \(n_s\) lies between 511 and 1022, and no \(d_i\) occurs
+more than twice.
+
+Form all \(N\) blocks together as in Section~\ref{sec:bias}.
+We will specify how to place them in the \(2^{d_i}\) terminal
+positions of each side. Sort the residual tree in decreasing array
+order. On a visit to it return the larger of its maximum and the
+offered key, keeping the remaining keys sorted. Use the other keys
+as fresh roots in ordinary vacant fills from the bottom up,
+retaining directions as in Section~3 of the paper. There is
+no exchange of unequal subtrees. Complete the heap after the last
+fill. Scheduling and placement require no key comparisons.
+
+\subsection{Routing through unequal children}
+
+A visit to a block is high (\(\hi\)) if the offered key exceeds
+the root, and low (\(\lo\)) otherwise. Given a word \(w\) at
+an ordinary node with \(v\) keys, prepend \(\lo\) for the vacant
+fill. Choose a child in proportion to its size. A high sends
+a high. A low sends a high with probability \(1/v\), and a
+low otherwise. A high emission retains the choice. After a low
+emission choose again in proportion to the child sizes.
+
+Indeed the conditional shuffle lemma applies to different sizes.
+The largest key in the two child groups comes from either group
+in proportion to its size. A low beats it in just one of the
+\(v\) slots below the old root. When the winning child absorbs
+the offered key, deletion of its old maximum separates the
+two child orders. The same argument applies to the sorted
+residual tree. Hence the routing law depends only on sizes
+given the internal transcripts, including the information used
+for placement.
+
+For a child with proportion \(\alpha\), each letter reaches it
+with marginal probability \(\alpha\). Let \(R=|w|\) and \(R'\)
+be the child length. Then \(R'\le1+R\) and
+\[
+ \E(R'\mid w)=\alpha(1+R),\qquad
+ \E((R')^2\mid w)\le \alpha(1+R)^2.
+\]
+Both proportions are at most \(3/4\). Starting at the empty
+word, induction gives
+\begin{equation}\label{eq:moments}
+ \E R\le3,\qquad \E R^2\le21 .
+\end{equation}
+Let \(H\) count high letters and \(H'\) count them at the child.
+By the same marginal law,
+\[
+ \E H'=\alpha\bigl((1-1/v)\E H+(1+\E R)/v\bigr).
+\]
+With \(j+1\) path edges left, \(v\ge512\cdot2^j\).
+Starting at zero, the bound \(\E H\le2^{-(j+2)}\)
+therefore gives \(\E H'\le2^{-(j+1)}\) at either child.
+The side has depth \(d_i\le j+1\), so its incoming word \(W_i\)
+contains a high with probability at most \(2^{-d_i}\).
+The residual sort and its visits cost \(O(1)\) in expectation.
+
+\section{The price of a terminal block}\label{sec:prices}
+
+For a block of 511 keys, including any flags, let \(f(w)\) be
+the expected cost of visits \(w\) followed by completion. We allow
+any mixture of these functions. Appending a letter changes \(f\)
+by at most a fixed constant \(L\). Only the extra visit and the
+change of completion enter. For \(d\) ordinary perfect levels
+let \(F_d(w)\) be the expected sum of the \(2^d\) terminal prices
+alone, with the same \(f\) everywhere and word \(w\) at the top.
+Thus \(F_0=f\). Appending a letter changes exactly one terminal
+word by one letter, so the same bound \(L\) applies to \(F_d\).
+
+One finite height suffices for the whole comparison. Take
+\(u=s+1=k-8\), so \(d_i\le u\) and \(N\le 2^u\). Set
+\[
+ a_f=F_u(\lo)-F_u(\nil),\qquad c_f=2^{-u}F_u(\lo).
+\]
+Both are linear in the mixture and \(|a_f|\le L\).
+
+\begin{lemma}\label{lem:terminal}
+For \(0\le d\le u\), if \(W\) satisfies \eqref{eq:moments} and
+contains a high with probability at most \(2^{-d}\), then
+\begin{equation}\label{eq:aff}
+ |\E F_d(W)-2^d c_f-a_f(\E |W|-1)|\le163L(3/4)^d.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Write \(a_d(t)=F_d(\lo^{t+1})-F_d(\lo^t)\) and
+\(r_d=1/(B2^d-1)\). Couple the two words by sharing all earlier
+choices. During the \(t+2\) lows at the top, including formation
+and the appended letter, the chance of a high emission is at most
+\((t+2)r_d\). Otherwise the child choices are independent fair
+tosses. The last child then received \(J_t\sim
+\operatorname{Bin}(t+1,1/2)\) earlier lows, so for \(d\ge1\)
+\[
+ |a_d(t)-\E a_{d-1}(J_t)|\le 2L(t+2)r_d .
+\]
+
+Compare adjacent increments. Put
+\(D_d(t)=|a_d(t+1)-a_d(t)|\). Couple \(J_{t+1}\) to \(J_t\) by
+adding one fair bit. It changes the argument half the time, so
+\[
+ D_{d+1}(t)\le\tfrac12\E D_d(J_t)+2L(2t+5)r_{d+1}.
+\]
+Since \(D_0(t)\le2L\), \(r_{d+1}\le2^{-d}/512\) and
+\(\E J_t=(t+1)/2\), induction gives
+\begin{equation}\label{eq:adjacent}
+ D_d(t)\le L2^{-d}\left(2+\frac{14d+8t}{256}\right).
+\end{equation}
+Indeed \(14d+4(t+1)+4t+10=14(d+1)+8t\).
+
+Put \(q=3/4\). If \(tq^d\le1\) and \(i<t\), then
+\((i+1)2^{-d}\le q^d\). Also \((d+2)2^{-d}\le2q^d\).
+Thus \eqref{eq:adjacent} gives \(D_d(i)\le2Lq^d\).
+Sum to \(t-1\) in this case and use \(2L\) for the whole
+difference otherwise. Hence \(|a_d(t)-a_d(0)|\le2Ltq^d\).
+At zero the binomial comparison gives
+\(|a_{d+1}(0)-a_d(0)|\le D_d(0)/2+4Lr_{d+1}\le2Lq^d\).
+Summing to \(u\) yields \(|a_d(0)-a_f|\le8Lq^d\).
+A vacant fill sends one letter, low except with probability
+\(r_{d+1}\), so
+\[
+ |F_{d+1}(\nil)-2F_d(\nil)-a_d(0)|\le 2Lr_{d+1}.
+\]
+Consequently \(b_d=2^{-d}F_d(\lo)\) has
+\(|b_{d+1}-b_d|\le 3Lq^d/2^{d+1}\). Since \(b_u=c_f\),
+summing gives \(|F_d(\nil)+a_d(0)-2^dc_f|\le3Lq^d\).
+
+Sum the increments on \(t\) lows. The error against
+\(F_d(\nil)+a_f t\) is at most \((8t+2t^2)Lq^d\).
+On a word with a high use \(2Lt\) instead. Thus, for \(t=|w|\),
+\[
+ |F_d(w)-2^dc_f-a_f(t-1)|
+ \le (15+6t^2)Lq^d+2Lt\,\ind_{\{\hi\text{ occurs}\}}.
+\]
+On the exceptional event use \(2t\le t^2q^d+q^{-d}\).
+Since \(2^{-d}\le q^{2d}\), \eqref{eq:moments} bounds the
+mean error by \((15+7\cdot21+1)Lq^d\).
+\end{proof}
+
+\subsection{Proportional placement}
+
+Condition on formation. Let \(m_z\) be the number of outputs in
+state \(z\), including its flags, and \(f_z\) its terminal price.
+The number \(D\) of possible states is finite since positions
+within a block suffice for labels. Allocate
+\[
+                  \left\lfloor 2^{d_i}m_z/N\right\rfloor
+\]
+copies of \(z\) to side \(i\). Both supplies and capacities suffice.
+Fill the remaining slots in fixed order. Fewer than \(D\) slots
+on each side need this treatment. Let \(f_i\) be the mean terminal
+price function there and \(\bar f=\sum_z m_z f_z/N\).
+
+All terminal positions within a side have the same marginal word
+law, independent of the states. Thus we may use \(f_i\) throughout
+that side in \eqref{eq:aff}. Linearity and the rounding loss give
+\[
+ \sum_i2^{d_i}c_{f_i}=Nc_{\bar f},\qquad
+ |a_{f_i}-a_{\bar f}|\le2LD\,2^{-d_i}.
+\]
+Each path fill sends one letter that enters a side or the residual
+tree. Thus \(\sum_i(\E|W_i|-1)=-\E|W_{\rm res}|\) is bounded.
+At \(j+1\) edges left, \(d_i\ge j\), so
+\(\sum_i(3/4)^{d_i}\le4\). The rounding errors and those
+in \eqref{eq:aff} thus have bounded sum. Averaging over formation,
+the terminal charges have mean \(N c_f+O(1)\), with \(f=\E\bar f\).
+The algorithm uses only the multiplicities, never the prices.
+
+\section{The cost above the terminals}\label{sec:ordinary}
+
+Let \(e(w)\) indicate that \(w\) ends in a high. At an ordinary
+node of size \(v\), the expected local cost, given \(w\), is
+\(1+|w|+(1-1/v)e(w)\). Indeed a direction is paid for initially
+and after every low emission except a final low. A root test is
+paid for on every high emission except at formation. A change of
+child requires a low emission, so the final-high indicators in
+the two child words sum to the indicator of a final high emission.
+This last event has probability \(1/v+(1-1/v)e(w)\).
+
+Within a perfect side of depth \(d\) the expected cost strictly
+above its terminals is therefore \(U_d+d|w|+V_de(w)\), with
+\[
+ U_0=V_0=0,\qquad U_d=2U_{d-1}+d+r_d V_{d-1},\qquad
+ V_d=(1-r_d)(1+V_{d-1}).
+\]
+Here the two child lengths add to \(1+|w|\).
+Put \(\lambda_d=2^{-d}(U_d+d+2)\) and use the same reference
+height \(u\) as before. Since \(0\le V_d\le d\),
+\[
+ 0\le\lambda_{d+1}-\lambda_d
+ =2^{-d-1}r_{d+1}V_d\le 2^{-d-1}d\,2^{-d}/512 .
+\]
+Summing up to \(u\) gives, with \(\lambda=\lambda_u\),
+\begin{equation}\label{eq:side}
+ U_d=2^d\lambda-(d+2)+O((d+1)2^{-d})\qquad (0\le d\le u).
+\end{equation}
+
+Let \(C_N\) be the cost through formation at height eight.
+Assign every output the marginal continuation price for \(u\)
+perfect ancestors, including its share of ordinary work. For
+\(f=\E\bar f\), the exact regrouping of Section~5 of the paper
+and Lemma~\ref{lem:bias} give
+\[
+ \E C_N + (N/2^u)\bigl(F_u(\nil)+U_u\bigr)=NB S_k+O(1).
+\]
+Indeed a perfect tree of height \(k=8+u\) has \(2^u\) terminal
+blocks. Per block the same coefficients multiply the finite
+inventories for every \(N\). They are uniformly bounded by the
+mean length estimate, and no divisibility condition is needed.
+Replacing \(F_u(\nil)+U_u\) by \(2^u(c_f+\lambda)\)
+adds \(a_f+u+2\) inside the parentheses. The signed tail gives
+\(u+4\le B2^u(\rho-S_k)\le u+18\). Thus \(N/2^u\le1\)
+bounds the extra error by \(L+16\), giving
+\begin{equation}\label{eq:priced}
+ \E C_N+N(c_f+\lambda)=NB\rho+O(1).
+\end{equation}
+
+\subsection{A cancellation along the incomplete path}
+
+The final-high terms in the actual path and side charges have
+bounded sum in expectation by Section~\ref{sec:forest} and
+\(V_d\le d\). The errors in \eqref{eq:side} also sum to \(O(1)\).
+This leaves the local terms \(1+|w|\) on the path and
+\(d_i|W_i|-(d_i+2)\) on the sides. Write \(A_j(x,t)\)
+for their sum in expectation with \(j\) path edges left,
+current fractional part \(x\) and mean incoming length \(t\).
+
+We have \(A_0=0\). With \(j+1\) edges left, let
+\(b=\lfloor2x\rfloor\), \(y=2x-b\), \(d=j+b\), and put
+\[
+ \alpha=\frac{512\cdot2^j(1+b)-1}{1024\cdot2^j(1+x)-2},\qquad
+ \bar\alpha=\frac{1+b}{2(1+x)},\qquad t'=(1-\alpha)(1+t).
+\]
+A fraction \(\alpha\) goes to the perfect side. Thus
+\[
+ A_{j+1}(x,t)=1+t+d\alpha(1+t)-(d+2)+A_j(y,t').
+\]
+To sum this recurrence, observe that \(p(x)=2x/(1+x)\)
+satisfies
+\[
+ p(x)=\bar\alpha b+(1-\bar\alpha)p(y),\qquad
+ g(x)=1+x-p(x).
+\]
+Let \(D(x)=2x-\lfloor2x\rfloor\), \(G_j(x)=\sum_{\ell<j}g(D^\ell x)\)
+and
+\[
+ E_j(x,t)=A_j(x,t)+G_j(x)-t(j+p(x))+x.
+\]
+Substitution, using \(b+y=2x\), gives
+\[
+ E_{j+1}(x,t)=E_j(y,t')+(1+t)(\alpha-\bar\alpha)(b-p(y)).
+\]
+Since \(1/3\le\bar\alpha\le2/3\), subtracting the fractions shows
+\(\lvert\alpha-\bar\alpha\rvert\le 1/(1024\cdot2^j)\), and hence
+\(1/4\le\alpha\le3/4\). Thus \(0\le t\le3\) implies
+\(0\le t'\le3\). Also \(0\le p\le1\) and \(3p(x)\le x+2\).
+We have \(|E_0|=|x-tp(x)|\le2\), so induction gives
+\(|E_j|\le3-2^{-j}\).
+
+Consequently \(\lvert A_s(x_0,0)+\Geom(m,k)\rvert\le12\).
+Indeed \(E_s(x_0,0)-x_0\) lies between \(-4\) and \(3\),
+and the omitted nine digits contribute between zero and nine.
+This bounds the digit substitution alone. The ordinary cost is
+\(N\lambda+A_s(x_0,0)+O(1)\). Together with the terminal prices,
+\eqref{eq:priced} and \(BN=n-n_s\), this proves the formula for
+\(\E T(n)\).
+
+\section{Sharp bounds on the digit sum}
+
+For \(0\le x<1\) put
+\[
+ h(x)=
+ \begin{cases}
+  1/60-|x-1/3|/6,&x<1/2,\\
+  \min\{(x-2/3)/24,-(x-2/3)/6\},&x\ge1/2 .
+ \end{cases}
+\]
+We claim
+\begin{equation}\label{eq:point}
+          g(x)-17/20+h(x)-h(D(x))\ge0.
+\end{equation}
+The function \(g(x)=x-1+2/(1+x)\) is convex. On each quarter
+of the unit interval replace it by a tangent. The resulting
+piecewise linear function has the following slopes on either
+side of the indicated break. At the discontinuities use the
+one-sided values in the quarter under consideration.
+\[
+\begin{array}{c@{\quad}rrrrr}
+ \toprule
+ \text{Quarter} &\text{Tangency}&\text{Break}&
+ \text{Left slope}&\text{Right slope}&\text{Minimum}\\
+ \midrule
+ {}[0,1/4)&1/6&1/6&-187/294&3/98&1/315\\
+ {}[1/4,1/2)&1/3&1/3&-1/24&1/24&0\\
+ {}[1/2,3/4)&2/3&2/3&-7/600&67/150&0\\
+ {}[3/4,1)&3/4&5/6&19/196&151/294&181/5040\\
+ \bottomrule
+\end{array}
+\]
+The last column gives the minima after substitution. They follow
+by substituting the tangents of slope \(1-2/(1+x)^2\) at
+the listed points.
+
+Summing \eqref{eq:point} along the orbit from \(x_0\) gives
+the lower bound in Proposition~\ref{prop:main}, since \(D^kx_0=0\),
+\(h(0)=-7/180\) and \(h\le1/60\). The upper bound follows
+from \(g\le1\), with equality for \(m=2^k\). For the other
+extreme take \(m=2^k+\lfloor2^k/3\rfloor\).
+The orbit of \(x_0\) follows \(1/3,2/3,1/3,\ldots\)
+with error at most \((2/3)2^{i-k}\) at step \(i<k\).
+Indeed truncating the initial binary expansion leaves the first
+\(k-i\) digits at step \(i\) unchanged, and \(2^k\) has
+remainder one or two modulo three. Now \(|g'|\le1\) and
+the values \(5/6,13/15\) average \(17/20\), starting with the
+smaller one. Thus \(\Geom(m,k)\le17k/20+2/3\).
+This proves both limiting assertions.
+
+\appendix
+\section{An explicit perfect block for the joins}\label{sec:finite}
+
+\begin{proposition}\label{prop:block}
+For the mean \(m_*\) of the product-quota program with \(k=336\)
+levels, hence \(2^k-1\) keys, we have
+\[
+ \frac{m_*+2(k+2)}{2^k}<c,\qquad c=1.518976305915.
+\]
+The joins of Section~2 of the paper give a family with mean
+at most \(cn+2^{336}\) for every \(n\).
+\end{proposition}
+
+This large block is only an existence witness. We give explicit
+constants because the height tail alone cannot control the
+difference between \(m_*/2^k\) and \(S_{k-1}\).
+
+\subsection{Dimensions and sampling error}
+
+Let \(N_h=2^{k-h-1}\), with \(N_h\ge N=2^{327}\) through
+height eight. Take the coordinates of Section~\ref{sec:bias},
+counting even words with limiting frequency zero. Retired positions
+above height five contribute zero to the active histogram. No
+output histogram at height eight is needed.
+
+Write \(r(t)=\binom{t+1}{2}\). After any visits a seven has
+at most \(r(2)+2^2+2=9\) words. At \(U\) order is immaterial,
+at \(D\) order matters, and at \(Q\) the first triple is a
+directed skeleton. No guard occurs below height four. Thus the
+number of height-three words is at most
+\(a=r(9)+9^2+4\cdot9=162\). Allowing five marks at each higher
+node and four roles gives at most \(4a^8 5^7<2^{79}\)
+coordinates through height six.
+
+Only active words matter at height seven. Bound the subword
+counts at heights four, five, six and seven in sequence by
+\[
+ \begin{aligned}
+ b&=r(a)+3a^2+9^2a=105057,&
+ c'&=r(b)+b^2+a^2b,\\
+ d&=r(c')+(c')^2,& e&=2r(d)+d^2<2^{139}.
+ \end{aligned}
+\]
+Here \(b\) counts \(U\), then \(D,E_0,E_1\), then \(Q\) with
+a directed skeleton. Each active height-seven word descends from
+unreserved height-five \(U\) blocks. Ordinary visits cannot create
+a guard there, giving \(c'\). No deferred return escapes height
+five, so only \(U,D\) occur at the top two heights, with two
+\(U\) roles and one \(D\) role at height seven. Take dimension
+bounds \(D_h=2^{79}\) through height six and \(D_7=2^{139}\).
+
+Write \(\epsilon_h\) for the expected \(\ell^1\) error of the
+normalized histogram, and \(\delta_h\) for that of the pair
+tables per output position. Conditional on the history before
+a batch, each independent job contributes a coordinate unit
+vector or zero. Thus the sum of the conditional variances of
+the counts is at most \(N_h\). Cauchy--Schwarz bounds the expected
+sampling error by \(\sqrt{D_h/N_h}\). The map from pair frequencies
+to conditional means contracts the norm, since its columns are
+subprobabilities. Hence
+\[
+ \epsilon_2\le\sqrt{D_2/N},\qquad
+ \epsilon_h\le\delta_h+\sqrt{D_h/N}\quad (3\le h\le7).
+\]
+
+\subsection{Rounding and changes in the input}
+
+Fix the input histogram, with error \(z\), and measure pairs
+per \emph{input} position for the moment. Put \(n'=N_{h-1}\)
+and \(D=D_{h-1}\). Pairing a sorted list of \(a\) types has at
+most \(a-1\) crossings. Replacing each crossing by half a
+same-type pair at either end costs at most \(2/n'\) in norm.
+
+\paragraph{Height three.}
+The mixed quota per input is a minimum with variation at most
+\(z\). Removing its two endpoints leaves variation at most
+\(3z\), giving pair error at most \(z+3z/2\) before rounding.
+Add \(2/n'\) for the quota floor and \(8/n'\) for crossings.
+Splitting a count at a fixed cap preserves distances.
+
+\paragraph{Height four.}
+Each ready prefix booked by held groups varies by at most \(z\).
+Differences of prefixes over at most 50 codes cost at most
+\(100z\), leaving at most \(101z\) in the ready histogram.
+The extra \((13,18)\) quota thus varies by at most \(101z\)
+and leaves error at most \(303z\) for sorted pairing. The total
+is at most \((100+101+303/2)z+98/n'\).
+
+\paragraph{Heights five to eight.}
+For a nonnegative vector \(a\) let \(|a|\) be its mass and
+\(\bar a\) its normalized law, arbitrary at zero. By the triangle
+inequality and the bound on the change of mass,
+\[
+ \min(|a|,|a'|)\,\|\bar a-\bar a'\|_1\le2\|a-a'\|_1.
+\]
+For candidate histograms \(a,b\) with \(p=\min(|a|,|b|)\),
+the two input errors sum to at most \(z\). Separating the
+change of mass first shows that \(p\bar a\otimes\bar b\)
+varies by at most \(3z\) and the two samples together by
+at most \(4z\). All ordinary pools then vary by at most \(5z\).
+For a pool \(q\) its unordered table is the image of
+\(|q|\bar q\otimes\bar q/2\) under forgetting order, with
+variation at most \(5/2\) times that of \(q\). Thus \(18z\)
+bounds the error before rounding.
+
+Cumulative cuts preserve the sampled masses and cost at most
+\(2D/n'\) in the designated product and \(5D/n'\) in the
+ordinary products. Cell floors cost at most \(3D^2/n'\).
+Allow that much again for pairing the spare copies at height
+five. At higher passes those pairs retire. This gives a rounding
+allowance of \(14D^2/n'\).
+
+Double these three estimates for output units and take expectations.
+The largest variation factor is 705 and the largest rounding
+factor is at most 196. In particular
+\[
+ \delta_h\le 2^{10}(\epsilon_{h-1}+D_{h-1}^2/N),\qquad
+ \delta_8\le36\epsilon_7+28D_7^2/N.
+\]
+
+\subsection{From frequencies to comparisons}
+
+Take \(u=2^{-124}\). Through height six both \(D_h^2/N\) and
+\(\sqrt{D_h/N}\) are at most \(u\). Starting with
+\(\epsilon_2+u\le2u\), each step through height six multiplies
+this bound by at most \(2^{11}\). Hence
+\[
+ \begin{aligned}
+ \epsilon_6+u&\le2^{45}u=2^{-79},\\
+ \epsilon_7&\le2^{-69}+2^{-94}<2^{-68},\\
+ \delta_8&\le36\cdot2^{-68}+28\cdot2^{-49}<2^{-44}.
+ \end{aligned}
+\]
+All errors through height seven are less than \(2^{-68}\).
+
+In the exact regrouping there are seven places for an error.
+The formation of the sevens has its exact mean, so only the
+three formation tables at heights three to five, the continuation
+from height five including any flag, and the three upper tables
+remain. Integrate any reservation and its first-visit test
+conditional on the pair, keeping the joint filter at height six.
+
+Before dividing by \(2^{h+1}\), the following bounds suffice.
+A lower formation uses at most two fills and fewer than ten
+additional tests. Through height four a visit takes at most
+\(2j+1\) tests, a vacant fill \(2j\) and a directed vacancy
+\(2j-1\), by induction from triples. Ordinary descent adds two
+tests, a guard adds at most three to an open fill, and \(Q\)
+adds at most two to a vacancy. At height five allow eight for
+the child, two at the top and nine for immediate resolution.
+Completion there takes at most \(8+4\cdot3+2\cdot5+7=37\)
+tests by summing directed vacancies. Using the price-of-a-letter
+lemma of the paper and mean incoming length at most one, the
+continuation costs at most \(37+11+(1+11)\) including its flag.
+Each upper correction has absolute mean at most
+\(1+2(2\cdot8+1)=35\), since the two policies have equal initial
+completion prices and at most one extra formation visit.
+All these bounds are below \(2^7\), giving a coefficient below
+\(2^3\) after division, and at most \(35/512\) at height eight.
+Thus
+\[
+ \left|\frac{m_*}{2^k}-S_{k-1}\right|
+ \le 6\cdot2^3\cdot2^{-68}+\frac{35}{512}\,2^{-44}<2^{-47}.
+\]
+
+The signed tail gives \(S_{k-1}<\rho\). The independent Lean
+estimate in \texttt{ShortGrid.lean} gives
+\(\rho\le1.5189763059149868007\). For \(k=336\),
+\[
+ 2^{-47}+\frac{2(k+2)}{2^k}<\frac{131993}{10^{19}}
+    =c-1.5189763059149868007 .
+\]
+This proves the strict inequality. The joins lemma of the paper
+gives the stated additive constant because \(c\ge3/2\).
+
+A smaller witness follows by counting only words of positive
+limiting mass. Outside that support the expected absolute error
+equals the discrepancy of the means. The separate note
+\texttt{support.md} and its calculation \texttt{check\_support.py}
+give 215 levels for this slope and 189 for \(1.518977\).
+For these witnesses \texttt{SparseBudget.lean} verifies the
+deduction from the finite inventory and price estimates.
+
+\clearpage
+\section{Two independent enclosures}\label{sec:interval}
+
+The eight floors in Section~6 of the paper give
+\[
+ 15189763059148788311\le 10^{19}\rho\le15189763059148850492 .
+\]
+Here is how the separate Lean proof obtains the upper bound used
+in Appendix~\ref{sec:finite}. It keeps the archived four groups
+at height 50 and measures the lengths of the omitted words.
+
+On each grid let \(a_w\) be the true probability, \(b_w\le a_w\)
+the retained mass, \(H=2^{112}\) and
+\(\Delta f=H\sum_w(a_w-b_w)f(w)\). Write \(D=\Delta 1\)
+and \(J=\Delta |w|\). The full mean length at height \(j\) is
+\(1-2^{j-50}\). Thus both deficits are computed from the
+retained words. The first row below is the ordinary grid, and
+the rest are used by switches at the indicated height.
+\[
+\begin{array}{crr}
+\toprule
+ j&D&J\\ \midrule
+ 5&7665583772318691064917&31047023905174529345603\\
+ 5&19332856664213846490325&116819966445710515521534\\
+ 6&15870668322334096112750&94723905041404073551820\\
+ 7&9598981455230931084015&52485027753867538248750\\
+ 8&8993434995845859352777&48513197606874769676465\\
+\bottomrule
+\end{array}
+\]
+For a switch priced at height \(j\),
+\[
+ |\Delta f|\le (1+(1-s)V_j)D+V_jJ,\qquad V_j=2j+1,
+\]
+where \(s=0\) for formation and \(s=1\) for a first visit.
+This follows from the price of a letter and the equality of the
+two initial completion prices. The archived prefix losses for
+the upper switches still have to be added.
+
+For the ordinary grid at height five let \(C(w)\) be the mean
+continuation price. In the notation for the three polynomials of
+the paper, evaluated on a single word, set
+\[
+ R(w)=\frac{P_w(4)-1+12T_w(4)}{3\cdot4^8},\qquad
+ e(w)=E_w(1).
+\]
+The 24 prices of \(\lo^i,\lo^i\hi,\lo^i\hi\hi\) through length
+eight bound each available low or nonfinal high increment between
+\(6\) and \(121/20\), and a final high between \(6\) and \(10\).
+A low after \(i\) lows contributes \(4^{i-8}\) to \(R\), a high
+\(4^{i-7}\). Each unavailable increment contributes at least one
+to \(R\), so the general increment bound \([0,11]\) gives
+\[
+ 6|w|-6R(w)\le C(w)-C(\nil)
+ \le (121/20)|w|+4e(w)+6R(w).
+\]
+The polynomial recursion gives \(\Delta e\le3D/20\),
+\(\Delta R\le D/8\). With \(C(\nil)=6066896/3075975\)
+and the exact \(J\) this gives \(25D\le\Delta C\le28D\).
+The four archived central floors sum to \(15189763059142423984\)
+in units of \(10^{-19}\). Apply the allowances with their weights
+and allow four units for rounding. This yields
+\[
+ 15189763059147472341\le10^{19} S_{50}\le15189763059149601553 .
+\]
+Adding the signed tail gives the independent certificate
+\[
+ \boxed{1.5189763059147676622\le\rho\le1.5189763059149868007}.
+\]
+All five deficits and the prefix allowances are checked in
+\texttt{ShortGrid.lean}. The eight floors are checked
+separately by rational arithmetic in \texttt{check\_v2.py}.
+
+\clearpage
+\section{A faster tail from two consecutive heights}\label{sec:fast}
+
+For the eight-term sums of the paper put
+\(H_K=2S_K-S_{K-1}+2^{-K}\). Then
+\begin{equation}\label{eq:fast}
+       |\rho-H_K|\le128(K+32)4^{-K}\qquad(K\ge9).
+\end{equation}
+We give the proof since the same binomial estimate controls both
+the digital correction and this error.
+
+Write \(R_{j,d}f\) for the marginal terminal price under \(d\)
+ordinary ancestors of a block at height \(j\), as a function of
+their incoming word. An extra letter hits just one of the \(2^d\)
+symmetric positions. Thus the bound for an extra letter is divided
+by \(2^d\). In the notation of the paper, take the eight prices
+\(f_i\), their multipliers \(b_i\) and their heights \(j_i\).
+The ordinary price uses \(1/64\) at height five. For the seven
+switches include acceptance as in Section~6.1. Routing through
+height eight gives
+\[
+ f=\sum_i b_i R_{j_i,8-j_i} f_i,\qquad
+ S_K=B_{63}/64+A_{K-5}/2^{K+1}+R_{8,K-8}f(\nil).
+\]
+The one-letter bound for \(f\) is \(L=12/512\). The ordinary
+price contributes \(11/512\), and Section~6.1 bounds the seven
+other contributions together by \(1/512\).
+
+Use \(F_d=2^d R_{8,d}f\), \(a_d\) as in Lemma~\ref{lem:terminal}
+and \(e_d=F_{d+1}(\nil)-2F_d(\nil)\). That proof used only the
+one-letter bound. Thus \(|e_d-a_d(0)|\le 2Lr_{d+1}\) and
+\[
+\begin{aligned}
+ |a_{d+1}(0)-a_d(0)|
+  &\le D_d(0)/2+4Lr_{d+1}
+   \le L2^{-d}\bigl(1+(7d+2)/256\bigr),\\
+ |e_{d+1}-e_d|&\le L2^{-d}\bigl(1+(7d+4)/256\bigr).
+\end{aligned}
+\]
+For \(d=K-8\ge1\), the marginal contributes
+\(2^{-d}(e_d-e_{d-1})\) to \(H_{K+1}-H_K\), at most
+\((2364+84K)4^{-K}\) in absolute value.
+In units of \(2^{-K-1}\) the navigation increment at \(K\)
+is \(K-5+B^*_{K-6}/M_K\). The linear part cancels against the
+added \(2^{-K}\) in \(H_K\). The remainders at \(K\) and \(K+1\)
+in their own units both lie in \([0,K2^{-K}]\). Consequently
+\[
+ |H_{K+1}-H_K|\le(2364+85K)4^{-K}
+    \le128(K+32)4^{-K}-128(K+33)4^{-K-1}.
+\]
+Sum and use \(H_K\to\rho\) to get \eqref{eq:fast}.
+The exact sums at heights 63 and 64 then give
+\[
+  1.5189763059148819490163023175878772
+  <\rho<
+  1.5189763059148819490163023175878774 .
+\]
+The file \texttt{TwoHeights.lean} proves \eqref{eq:fast}.
+The two finite sums are evaluated by \texttt{check\_tail.py}.
+
+\section*{Verification and attribution}
+
+The \href{https://github.com/nikat/ai-math-results/tree/30f5c1ab736ce960f2a9499d0cc7d31ca19f8efc/results/binary-heaps}{published Lean library}
+proves the two main theorems of the accompanying paper. It
+also proves the perfect-size second term, the digit bounds, the
+sharper enclosure and the two-height tail estimate. For arbitrary
+sizes the formal proof covers the routing estimates,
+Lemma~\ref{lem:terminal}, integer placement and the reduction
+to a finite continuation. The comparison interpretation and
+inventory estimate for arbitrary populations, and the inventory
+bounds for explicit blocks, use paper arguments. The additional
+digits in the two-height calculation use a separate rational
+evaluation. The experimental array builder uses different pairings.
+
+OpenAI ChatGPT and Codex did most of the research, proofs,
+checks and writing under the direction of Nikita Miropolskiy.
+
+\end{document}

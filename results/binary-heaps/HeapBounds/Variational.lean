@@ -16,7 +16,7 @@ for merging all subsequent perfect levels. -/
 def PerfectRate (c : ℝ) : Prop :=
   ∃ (k : ℕ) (t : Tree) (p : Prog), Perfect k t ∧ Fits t.keys.length t ∧
     Good t.keys.length t p ∧
-    mean t.keys.length p + 2 * ((k : ℝ) + 2) ≤ c * (2 : ℝ)^k
+    mean t.keys.length p + 2 * ((k : ℝ) + 1) ≤ c * (2 : ℝ)^k
 
 /-- The endpoints of the complete-tree size interval are both perfect. -/
 theorem Complete.perfect_endpoints {h : ℕ} {t : Tree} (a : Complete h t) :
@@ -77,7 +77,7 @@ theorem PerfectRate.achievable {c : ℝ} (r : PerfectRate c) : Achievable c := b
   refine ⟨h,t,p,ht,ft,len,gp,?_⟩
   rwa [len] at cost
 
-private theorem sq_le_dyadic {k : ℕ} (hk : 4 ≤ k) : (k : ℝ)^2 ≤ (2 : ℝ)^k := by
+theorem height_sq_le_dyadic {k : ℕ} (hk : 4 ≤ k) : (k : ℝ)^2 ≤ (2 : ℝ)^k := by
   induction hk with
   | refl => norm_num
   | @step k h ih =>
@@ -88,7 +88,7 @@ private theorem sq_le_dyadic {k : ℕ} (hk : 4 ≤ k) : (k : ℝ)^2 ≤ (2 : ℝ
 /-- Absorb any fixed overhead and the linear-in-height allowance at a
 sufficiently large perfect size. -/
 theorem absorb_at_height (D : ℝ) {δ : ℝ} (hδ : 0 < δ) (K : ℕ) :
-    ∃ k : ℕ, K ≤ k ∧ D + 2 * ((k : ℝ) + 2) ≤ δ * (2 : ℝ)^k := by
+    ∃ k : ℕ, K ≤ k ∧ D + 2 * ((k : ℝ) + 1) ≤ δ * (2 : ℝ)^k := by
   obtain ⟨k,hk⟩ := exists_nat_gt (max (max (K : ℝ) 4) (max (D + 4) (3 / δ)))
   obtain ⟨⟨hkK,hk4⟩,hkD,hkδ⟩ := by
     simp only [max_lt_iff] at hk
@@ -97,7 +97,7 @@ theorem absorb_at_height (D : ℝ) {δ : ℝ} (hδ : 0 < δ) (K : ℕ) :
   have hm := mul_le_mul_of_nonneg_right ((div_lt_iff₀ hδ).mp hkδ).le
     (Nat.cast_nonneg (α := ℝ) k)
   refine ⟨k,by exact_mod_cast hkK.le,?_⟩
-  apply le_trans _ (mul_le_mul_of_nonneg_left (sq_le_dyadic h4) hδ.le)
+  apply le_trans _ (mul_le_mul_of_nonneg_left (height_sq_le_dyadic h4) hδ.le)
   linarith
 
 /-- Any rate strictly above an achievable coefficient has a finite
@@ -105,7 +105,7 @@ witness, even if the witness is required to be arbitrarily large. -/
 theorem Achievable.approx_above {c d : ℝ} (hc : Achievable c) (hcd : c < d) (K : ℕ) :
     ∃ (k : ℕ) (t : Tree) (p : Prog), K ≤ k ∧ Perfect k t ∧ Fits t.keys.length t ∧
       Good t.keys.length t p ∧
-      mean t.keys.length p + 2 * ((k : ℝ) + 2) ≤ d * (2 : ℝ)^k := by
+      mean t.keys.length p + 2 * ((k : ℝ) + 1) ≤ d * (2 : ℝ)^k := by
   obtain ⟨D,a⟩ := hc
   obtain ⟨k,hk,b⟩ := absorb_at_height (D-c) (sub_pos.mpr hcd) K
   obtain ⟨h,t,p,ht,ft,len,gp,cost⟩ := a (2^k-1)

@@ -13,7 +13,7 @@ inductive Forecast : Count → ℝ → Prop where
   | sub {X Y x y} : Forecast X x → Forecast Y y →
       Forecast (fun k s => X k s - Y k s) (x-y)
   | scale {X x} (a : ℝ) : Forecast X x → Forecast (fun k s => a*X k s) (a*x)
-  | minimum {X Y x y} : Forecast X x → Forecast Y y →
+  | minimum {X Y x y} : Forecast X x → Forecast Y y → x ≠ y →
       Forecast (fun k s => min (X k s) (Y k s)) (min x y)
   | quota {X Y D x y d} : Forecast X x → Forecast Y y → Forecast D d → 0 < d →
       (∀ k s, 0 ≤ X k s ∧ X k s ≤ 1 ∧ 0 ≤ Y k s ∧ Y k s ≤ D k s) →
@@ -28,7 +28,7 @@ theorem Forecast.tracks {X x} (h : Forecast X x) : Tracks X x := by
   | add _ _ a b => exact a.add b
   | sub _ _ a b => exact a.sub b
   | scale c _ a => exact a.scale c
-  | minimum _ _ a b => exact a.minimum b
+  | minimum _ _ _ a b => exact a.minimum b
   | quota _ _ _ p h a b c => exact a.product_quota b c p h
   | round _ h a => exact a.down h
   | step _ u a => exact u.tracks a
@@ -66,7 +66,7 @@ theorem Rules.forecasts {P : Pools} (R : Rules P) :
     Forecast P.take6 y ∧ Forecast P.take7 q7 ∧ Forecast P.take8 q8 ∧
     Forecast P.pool5 v ∧ Forecast P.pool6 w6 ∧ Forecast P.pool7 w7 := by
   have h6 : Forecast P.take6 y := by
-    have hh := R.fx.minimum R.fy
+    have hh := R.fx.minimum R.fy supply.2.1.ne'
     rw [min_eq_right supply.2.1.le] at hh
     unfold Pools.take6
     exact hh
@@ -86,7 +86,7 @@ theorem Rules.forecasts {P : Pools} (R : Rules P) :
     rw [show q7 = (1/127) * v by unfold q7; ring]
     exact .step (.scale _ h5) R.r7
   have h7 : Forecast P.take7 q7 := by
-    have hh := l.minimum r
+    have hh := l.minimum r supply.2.2.2.2.2.1.ne'
     rw [min_eq_right supply.2.2.2.2.2.1.le] at hh
     unfold Pools.take7
     exact hh
@@ -97,7 +97,7 @@ theorem Rules.forecasts {P : Pools} (R : Rules P) :
     rw [show q8 = (1/255) * w6 by unfold q8; ring]
     exact .step (.scale _ h6w) R.r8
   have h8 : Forecast P.take8 q8 := by
-    have hh := l'.minimum r'
+    have hh := l'.minimum r' supply.2.2.2.2.2.2.ne'
     rw [min_eq_right supply.2.2.2.2.2.2.le] at hh
     unfold Pools.take8
     exact hh
