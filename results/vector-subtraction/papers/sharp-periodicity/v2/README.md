@@ -43,3 +43,4 @@ OpenAI ChatGPT and Codex did most of the research work, including the threshold 
 | Archive | Revision of this work | Files |
 | --- | --- | --- |
 | [Zenodo](https://doi.org/10.5281/zenodo.25837263) | [10.5281/zenodo.25837263](https://doi.org/10.5281/zenodo.25837263) | Tagged collection snapshot with the paper and Lean proofs |
+| [aiXiv](https://aixiv.online/abs/2612.11503v2) | [2612.11503v2](https://aixiv.online/abs/2612.11503v2) | [PDF](https://aixiv.online/pdf/2612.11503v2) |
