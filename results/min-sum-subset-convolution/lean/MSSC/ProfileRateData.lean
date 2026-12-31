@@ -1,0 +1,152 @@
+import MSSC.PackTargets
+
+/-! Integer data for the seven self-contained designs.
+All table entries have denominator 10^12. In a sorted profile the three
+barycentric coordinates at the uniform point and the two extremal
+points, before division by n, are 3i, 2(l-i), j-l. The triangle is
+split into three triangles using the two cuts 12/125 and 6/125. -/
+
+namespace MSSC.Edition2.Profile
+
+def scale : Nat := 1000000000000
+
+structure Point where
+  x : Nat
+  y : Nat
+  z : Nat
+  t : Nat
+  lam : Nat
+  eta : Nat
+deriving Repr, DecidableEq
+
+structure Recipe where
+  z1 : Nat
+  z2 : Nat
+  z3 : Nat
+  x1 : Nat
+  x2 : Nat
+  r : Nat
+  W : Nat
+  omega : Nat
+  xi : Nat
+  phi : Nat
+  localA : Nat
+  localB : Nat
+  nearA : Nat
+  nearB : Nat
+  u : Point
+  e : Point
+  f : Point
+deriving Repr, DecidableEq
+
+def one : Recipe :=
+  ⟨8734724924, 15809932192, 20436275801, 12152897588, 13096746020,
+   15705587218, 282058932073, 72512266834, 61670027482, 370672899492,
+   339168990000, 1454356910000, 849434900000, 608359490000,
+   ⟨99826003780, 73591902549, 137795655647, 105662176855, 1000000000000, 0⟩,
+   ⟨85233100000, 84812700000, 152652200000, 101458800000, 962705800000, 0⟩,
+   ⟨92192600000, 84124500000, 131162100000, 108555300000, 936217600000, 0⟩⟩
+
+def two : Recipe :=
+  ⟨8749078404, 15875572691, 20367984783, 12096185759, 13091782621,
+   15688666595, 281532201658, 72431751121, 61592009004, 370048056702,
+   340154480000, 1444334020000, 849137380000, 607321220000,
+   ⟨100119049694, 73408271484, 138223004073, 105579162295, 1000000000000, 0⟩,
+   ⟨84620400000, 85427300000, 151848500000, 101484600000, 968915900000, 0⟩,
+   ⟨92138400000, 84210000000, 131181000000, 108544600000, 938209000000, 0⟩⟩
+
+def three : Recipe :=
+  ⟨8833433888, 16388552147, 19810402792, 11646960289, 13086533934,
+   15550786605, 277282043510, 71723880477, 60924746968, 364947003169,
+   347052690000, 1368523570000, 846431890000, 599134050000,
+   ⟨102534851972, 71893044412, 141630390901, 104928583315, 1000000000000, 0⟩,
+   ⟨85736800000, 84418000000, 153963500000, 101067100000, 975836800000, 0⟩,
+   ⟨92385200000, 84166000000, 132099800000, 108291800000, 950616200000, 0⟩⟩
+
+def four : Recipe :=
+  ⟨8852940306, 16992813648, 19129207067, 11110238598, 13189742457,
+   15390193893, 271605634180, 70750969747, 60016324691, 358130602670,
+   352226340000, 1287471070000, 838455490000, 591696490000,
+   ⟨105390198076, 69980600500, 145545179857, 103970964151, 1000000000000, 1062304432⟩,
+   ⟨88548700000, 81657800000, 159777400000, 100535100000, 971378500000, 0⟩,
+   ⟨93862400000, 82381200000, 136125100000, 107234000000, 952870100000, 1390300000⟩⟩
+
+def five : Recipe :=
+  ⟨8765381412, 17031738868, 19092404246, 11023349891, 13318481936,
+   15400711643, 268768677876, 70585595601, 59766034173, 355133752961,
+   348657600000, 1288864900000, 818116910000, 601749040000,
+   ⟨104466113443, 69901232300, 145106860072, 102948731021, 1000000000000, 6495148705⟩,
+   ⟨90144300000, 79640500000, 162153200000, 99825000000, 957963400000, 3615200000⟩,
+   ⟨93839400000, 81621000000, 136267300000, 106060600000, 949670300000, 6308600000⟩⟩
+
+def six : Recipe :=
+  ⟨8743238137, 17041738083, 19083054104, 11001637206, 13351845653,
+   15403370320, 268057891898, 70544231995, 59703230543, 354383015544,
+   347754720000, 1289208050000, 813072350000, 604301310000,
+   ⟨104231564569, 69880959854, 144994703164, 102704362509, 1000000000000, 7850215082⟩,
+   ⟨89967700000, 79579800000, 162061500000, 99641500000, 958427400000, 4868100000⟩,
+   ⟨93592000000, 81625300000, 136135600000, 105799000000, 949872400000, 7635400000⟩⟩
+
+def seven : Recipe :=
+  ⟨8642754986, 17088140099, 19039498014, 10903923882, 13506622968,
+   15414984861, 264862533045, 70356897237, 59419125608, 351006383416,
+   343665690000, 1290639740000, 790656890000, 615934790000,
+   ⟨103163567686, 69788022120, 144481226824, 101663823657, 1000000000000, 13909338573⟩,
+   ⟨89223000000, 79319800000, 161709200000, 98858300000, 957060100000, 10457500000⟩,
+   ⟨92636600000, 81509000000, 135654700000, 104662300000, 949797800000, 13498100000⟩⟩
+
+def recipe (D : Design) : Recipe :=
+  if D = first then one else
+  if D = second then two else
+  if D = third then three else
+  if D = fourth then four else
+  if D = fifth then five else
+  if D = sixth then six else
+  seven
+
+def edgeE : Point := ⟨100215000000, 87359000000, 194648000000, 98094000000, 0, 0⟩
+def edgeF : Point := ⟨102568000000, 88702000000, 173878000000, 105245000000, 0, 0⟩
+def limitE : Point := ⟨0, 133409000000, 268956000000, 0, 0, 0⟩
+def limitF : Point := ⟨0, 259925000000, 0, 0, 0, 0⟩
+def outerA : Nat := 817110000000
+def outerB : Nat := 499970000000
+
+def combine (a b c : Nat) (P Q R : Point) : Point :=
+  ⟨a*P.x + b*Q.x + c*R.x, a*P.y + b*Q.y + c*R.y,
+   a*P.z + b*Q.z + c*R.z, a*P.t + b*Q.t + c*R.t,
+   a*P.lam + b*Q.lam + c*R.lam, a*P.eta + b*Q.eta + c*R.eta⟩
+
+def central (i l j : Nat) : Prop :=
+  125*(2*(l-i))+250*(j-l) ≤ 12*(i+l+j)
+
+def inner (i l j : Nat) : Prop :=
+  6*(2*(l-i))+125*(j-l) ≤ 6*(i+l+j)
+
+instance (i l j : Nat) : Decidable (central i l j) := by unfold central; infer_instance
+instance (i l j : Nat) : Decidable (inner i l j) := by unfold inner; infer_instance
+
+/-- The common divisor already includes the fixed-point scale. -/
+def divisor (i l j : Nat) : Nat :=
+  let n := i+l+j
+  (if central i l j then 12*n else if inner i l j then 678*n else 119*n) * scale
+
+/-- Exact rational design selected before rounding to discrete block sizes. -/
+def numer (D : Design) (i l j : Nat) : Point :=
+  let n := i+l+j
+  let v := 2*(l-i)
+  let w := j-l
+  if central i l j then
+    combine (12*n-(125*v+250*w)) (125*v) (250*w)
+      (recipe D).u (recipe D).e (recipe D).f
+  else if inner i l j then
+    combine (125*(6*n-(6*v+125*w))) (113*125*w) (6*(125*v+250*w-12*n))
+      edgeE edgeF limitE
+  else
+    combine (125*(3*i)) (119*v) (6*v+125*w-6*n) edgeF limitE limitF
+
+theorem divisor_pos {i l j : Nat} (h : 0 < i+l+j) : 0 < divisor i l j := by
+  unfold divisor scale
+  dsimp
+  split <;> first | omega | (split <;> omega)
+
+end MSSC.Edition2.Profile

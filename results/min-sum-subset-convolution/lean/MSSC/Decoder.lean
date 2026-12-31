@@ -43,19 +43,19 @@ theorem FitsData.down {s : State} {u v : Int} (h : FitsData s v) (lo : 0 ≤ u) 
   exact Nat.le_trans (Nat.add_le_add_right (log_mono n) 2) h
 
 /-- A single write whose operands and result fit the existing envelope. -/
-private def written (s : State) (dst : Nat) (v : Int) : State :=
+def written (s : State) (dst : Nat) (v : Int) : State :=
   { s with mem := fun i => if i = dst then v else s.mem i
            pc := s.pc + 1
            elapsed := s.elapsed + s.width ^ 2 }
 
-private theorem literal_step {s : State} {p : Program} {i : Nat} {v : Int}
+theorem literal_step {s : State} {p : Program} {i : Nat} {v : Int}
     (live : s.halted = false) (op : p.getD s.pc .stop = .literal i v)
     (a : FitsAddr s i) (d : FitsData s v) :
     step p s = written s i v := by
   simp only [step, live, Bool.false_eq_true, ↓reduceIte, op, execute, put, touch, written, Nat.max_eq_left a.1,
     Nat.max_eq_left a.2, Nat.max_eq_left (show v.natAbs.log2 + 2 ≤ s.width from d)]
 
-private theorem binary_step {s : State} {p : Program} {i j k : Nat} {v : Int} {op : Op}
+theorem binary_step {s : State} {p : Program} {i j k : Nat} {v : Int} {op : Op}
     (live : s.halted = false) (atPc : p.getD s.pc .stop = op)
     (action : execute s op = put (touch (touch {s with pc := s.pc+1} j) k) i v)
     (a : FitsAddr s i) (b : FitsAddr s j) (c : FitsAddr s k) (d : FitsData s v) :
@@ -64,21 +64,21 @@ private theorem binary_step {s : State} {p : Program} {i j k : Nat} {v : Int} {o
     Nat.max_eq_left a.2, Nat.max_eq_left b.1, Nat.max_eq_left b.2, Nat.max_eq_left c.1,
     Nat.max_eq_left c.2, Nat.max_eq_left (show v.natAbs.log2 + 2 ≤ s.width from d)]
 
-private theorem add_step {s : State} {p : Program} {i j k : Nat} {v : Int}
+theorem add_step {s : State} {p : Program} {i j k : Nat} {v : Int}
     (live : s.halted = false) (op : p.getD s.pc .stop = .add i j k)
     (a : FitsAddr s i) (b : FitsAddr s j) (c : FitsAddr s k) (d : FitsData s v)
     (eq : s.mem j + s.mem k = v) : step p s = written s i v := by
   subst v
   exact binary_step live op rfl a b c d
 
-private theorem sub_step {s : State} {p : Program} {i j k : Nat} {v : Int}
+theorem sub_step {s : State} {p : Program} {i j k : Nat} {v : Int}
     (live : s.halted = false) (op : p.getD s.pc .stop = .sub i j k)
     (a : FitsAddr s i) (b : FitsAddr s j) (c : FitsAddr s k) (d : FitsData s v)
     (eq : s.mem j - s.mem k = v) : step p s = written s i v := by
   subst v
   exact binary_step live op rfl a b c d
 
-private theorem mul_step {s : State} {p : Program} {i j k : Nat} {v : Int}
+theorem mul_step {s : State} {p : Program} {i j k : Nat} {v : Int}
     (live : s.halted = false) (op : p.getD s.pc .stop = .mul i j k)
     (a : FitsAddr s i) (b : FitsAddr s j) (c : FitsAddr s k) (d : FitsData s v)
     (eq : s.mem j * s.mem k = v) : step p s = written s i v := by
@@ -194,7 +194,7 @@ theorem tracked_bounds (z o : Nat → Bool) (k : Nat) :
     rw [trackedValue, Int.pow_succ 2 (k+1)]
     omega
 
-private theorem data_bound {s : State} {x : Int} (w : Nat) (cap : w+2 ≤ s.width)
+theorem data_bound {s : State} {x : Int} (w : Nat) (cap : w+2 ≤ s.width)
     (lo : -(2^w) ≤ x) (hi : x ≤ 2^w) : FitsData s x := by
   have cast : ((2^w : Nat) : Int) = (2 : Int)^w := by rw [Int.natCast_pow]; rfl
   have h : x.natAbs ≤ 2^w := by omega
