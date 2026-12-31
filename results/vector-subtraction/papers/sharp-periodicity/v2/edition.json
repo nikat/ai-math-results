@@ -58,6 +58,11 @@
       "name": "Zenodo",
       "id": "10.5281/zenodo.25837263",
       "url": "https://doi.org/10.5281/zenodo.25837263"
+    },
+    {
+      "name": "aiXiv",
+      "id": "2612.11503v2",
+      "url": "https://aixiv.online/abs/2612.11503v2"
     }
   ],
   "ai_contribution": "OpenAI ChatGPT and Codex did most of the research work, including the threshold formula, the proof, the Lean formalization, the finite certificates and the manuscript. Nikita Miropolskiy selected the family, checked initial instances and directed the work.",

@@ -1,0 +1,18 @@
+{
+  "title": "Sharp periodicity in the vector subtraction games T(2, 4m+1)",
+  "authors": "Nikita Miropolskiy",
+  "abstract": "We determine exactly where the diagonal period of the Sprague–Grundy function of $T(2,4m+1)$ starts in every band $0\\le y-x\\le D$. The threshold is a staircase with an explicit translation law. Together with a sharp period off the diagonal, this proves the $a=2$ case of Chakrawar's Conjecture 3. Two boundary tests suffice for each game. Shortening a gap between four marks transfers the tests between games. Lean verifies the proof, including all finite checks.",
+  "license": "CC BY 4.0",
+  "repo_url": "https://github.com/nikat/ai-math-results",
+  "lean_theorems": "Grundy.diagonal_thresholds",
+  "primary_category": "math.CO",
+  "msc_class": "91A46",
+  "comments": "9 pages. The diagonal threshold is sharp for every nonnegative band width. Sharpness concerns the stated translations.",
+  "ai_contribution": "ai-discovered",
+  "ai_models": "OpenAI ChatGPT, OpenAI Codex",
+  "verification_notes": "Lean 4.19.0 checks the proof and all finite certificates. The independent Python checks are separate. The author has not personally verified the revised proof. In results/vector-subtraction at the cited revision, run `make check` and `make replay`. The main theorem is `Grundy.diagonal_thresholds`. Proof and scripts: https://github.com/nikat/ai-math-results/tree/ccf59c616e0badcb378679b03f4c12f414764440/results/vector-subtraction",
+  "changelog": "This version determines the exact starting point of the diagonal period for every band width. Two boundary tests and a contraction argument reduce the finite verification from 25 boards to 21. OpenAI ChatGPT and Codex developed the new argument and Lean proof and drafted the revision under the author’s direction. The author has not personally checked the revised proof. Run make check and make replay for Grundy.diagonal_thresholds in https://github.com/nikat/ai-math-results/tree/ccf59c616e0badcb378679b03f4c12f414764440/results/vector-subtraction",
+  "process_summary": "file:research-summary.md",
+  "source": "main.tex",
+  "pdf": "main.pdf"
+}
