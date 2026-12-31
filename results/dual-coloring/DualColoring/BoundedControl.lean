@@ -117,10 +117,10 @@ private theorem next_control (n k : Word w) (s : State w) :
       cases f
       case' resume a _ _ _ _ => cases a
   case' loop _ a _ _ _ _ _ =>
-    rw [next]
+    simp only [next.eq_def]
     split <;> cases a
   case' decode =>
-    rw [next]
+    simp only [next.eq_def]
     split
   all_goals
     simp only [next,State.potential,State.active,State.frames,peak,State.items,Frame.items,

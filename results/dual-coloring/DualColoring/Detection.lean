@@ -119,7 +119,8 @@ theorem hits_lower
     rw [List.countP_map]
     apply at_most_one_miss _ _ _ hd
     intro x y hx' hy'
-    simp [Multi.eval] at hx' hy'
+    have hx' : x * a.eval xs + b.eval xs = 0 := Classical.byContradiction (of_decide_eq_false hx')
+    have hy' : y * a.eval xs + b.eval xs = 0 := Classical.byContradiction (of_decide_eq_false hy')
     exact mulCancel _ ha x y (addCancel _ _ _ (hx'.trans hy'.symm))
 
 end

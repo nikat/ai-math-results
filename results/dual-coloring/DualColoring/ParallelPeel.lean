@@ -26,6 +26,7 @@ theorem round_succ (k : Nat) :
     G.roundList V r (k+1) = (G.roundList V r k).filter
       (fun u => decide (r ≤ G.degree (G.roundList V r k) u)) := by
   simp only [roundList, List.filter_filter, live, Bool.and_comm]
+  rfl
 
 private theorem round_stable (k : Nat) :
     (∀ x ∈ G.roundList V r k, r ≤ G.degree (G.roundList V r k) x) ∨

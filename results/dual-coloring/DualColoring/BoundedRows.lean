@@ -144,7 +144,7 @@ private theorem invertReady (hw : P Γ W) (hq : Small Γ (fun x => (W x).tab.q))
     ((ha.beq hw.zero).cond hw.zero s)
   refine ans.eq fun x => ?_
   simp [invert,direct]
-  split <;> rfl
+  split <;> rename_i h <;> first | (erw [ite_eq_left h]; rfl) | erw [ite_eq_right h]
 
 private theorem nearReady (hw : P Γ W) (ha : P Γ a) (hi : P Γ i) (si : Small Γ i)
     (ht : P Γ t) (st : Small Γ t) :

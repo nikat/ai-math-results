@@ -1,0 +1,19 @@
+{
+  "title": "Dual Coloring by square-zero substitution",
+  "authors": "Nikita Miropolskiy",
+  "abstract": "Can a graph on $n$ vertices be colored with $n-k$ colors? We give a randomized algorithm that returns a coloring on success. A direct substitution evaluates all choices at a vertex, with a scalar polynomial proving that every pivot works. Power sums encode the edges using only $O(k\\log(k+1))$ fair bits. The same evaluation recovers the color classes. Lean verifies the complete trial, its one-sided error below $1/128$, and its work in a graph and table model.",
+  "primary_category": "math.CO",
+  "msc_class": "68Q27, 05C15",
+  "license": "CC BY 4.0",
+  "repo_url": "https://github.com/nikat/ai-math-results",
+  "lean_theorems": "DualColoring.Direct.constructive",
+  "comments": "6 pages. Third edition. Lean verifies the constructive algorithm, including its fair-bit input, output coloring, error count and graph and table work.",
+  "ai_contribution": "ai-discovered",
+  "ai_models": "OpenAI ChatGPT, OpenAI Codex, Lean 4.37.1, Python",
+  "process_summary": "file:research-summary.md",
+  "verification_notes": "The main theorem is `DualColoring.Direct.constructive` for the executable `DualColoring.Direct.execute`. Use Lean 4.37.1 and Python 3.10 or newer with assertions enabled. Run `make check` and `make replay` from `results/dual-coloring`. Lean proves soundness on every Boolean tape, a strict bound on the exact miss count, the number of fair bits and charged work. The model includes coding and recovery. Machine compilation and physical random sources are outside the theorem. The checks described here are automated.",
+  "source": "main.tex",
+  "pdf": "DualColoring.pdf",
+  "changelog": "This edition returns a checked coloring, compiles a direct substitution whose pivots are certified by a monic polynomial, and recovers each class without further sampling. A greedy edge threshold and isolated-vertex removal separate the original graph size from the exponential work. The new theorem concerns graph and table charges. The bounded-word theorem of the second edition remains available for its decision program.",
+  "ai_statement": "OpenAI ChatGPT and Codex did most of the research, proof development, formalization, testing and writing under the direction of Nikita Miropolskiy."
+}

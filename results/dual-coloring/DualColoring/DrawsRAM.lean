@@ -23,7 +23,7 @@ theorem tag_at {F : Type} [CommSemiring F] (keys : List Edge) (e : Edge) (xs : L
       rw [if_pos rfl, if_pos List.mem_cons_self]
       cases xs <;> simp
     · rw [if_neg h, ih, List.idxOf_cons, show (a == e) = false by simp [h]]
-      simp only [List.mem_cons, Ne.symm h, false_or, Bool.cond_false, List.getElem?_tail]
+      simp only [List.mem_cons, Ne.symm h, false_or, Bool.false_eq_true, ↓reduceIte, List.getElem?_tail]
 
 theorem tag_take {F : Type} [CommSemiring F] (keys : List Edge) (xs : List F) :
     tagValue keys [] xs [] = tagValue keys [] (xs.take keys.length) [] := by

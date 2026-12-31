@@ -148,15 +148,11 @@ theorem plan_spec (n k : Word w) (r : Regs w) (M : Raw w) :
       | resume a => cases a <;> rfl
       | _ => rfl
   | loop p a f s m v r =>
-    rw [plan,Regs.load,next]
-    split
-    · rfl
-    · cases a <;> rfl
+    by_cases hi : m=0 <;> cases a <;> simp only [plan.eq_def,Regs.load,next.eq_def,hi,↓reduceIte] <;> rfl
   | decode p x r =>
-    rw [plan,Regs.load,next,decodeStep]
+    simp only [plan.eq_def,Regs.load,next.eq_def,decodeStep]
     split
-    · dsimp only
-      split <;> rfl
+    · split <;> rfl
     · rfl
 
 def State.regs : State w → Regs w

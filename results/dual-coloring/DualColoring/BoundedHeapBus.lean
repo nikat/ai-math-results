@@ -207,12 +207,11 @@ theorem next_view (n k : Word w) (s : State w) :
         cases a <;> simp only [next, State.view, VM.next, prepend_view, out]
       | _ => rfl
   | loop S a f h i v r =>
-    rw [next,State.view,VM.next]
-    split
-    · rfl
-    · cases a <;> simp only [State.view, get_view, mkPair_view, out, beginDecode_view]
+    by_cases hi : i = 0 <;> cases a <;>
+      simp only [next.eq_def, State.view, VM.next.eq_def, hi, ↓reduceIte, get_view,
+        mkPair_view, out, beginDecode_view]
   | decode S x r =>
-    rw [next,State.view,VM.next,decodeStep_view]
+    simp only [next.eq_def,State.view,VM.next.eq_def,decodeStep_view]
     cases decodeStep S x <;> rfl
 
 theorem execute_view (n k : Word w) (j : Nat) (s : State w) :

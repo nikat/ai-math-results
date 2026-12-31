@@ -1,0 +1,37 @@
+{
+  "title": "Dual Coloring by square-zero substitution",
+  "label": "DualColoring",
+  "date": "2026-12-30",
+  "authors": [
+    {
+      "name": "Nikita Miropolskiy",
+      "orcid": "0009-0002-7493-5514"
+    }
+  ],
+  "summary": "One randomized trial returns either failure or a proper coloring with at most n-k colors. On a yes-instance its failure probability is strictly below 1/128. Direct coordinate substitutions and power-sum edge weights give an explicit additive work bound in a graph and table model, with O(k log(k+1)) fair bits. Lean verifies the executable trial, including bit decoding and recovery of the color classes.",
+  "manuscript": {
+    "pdf": "DualColoring.pdf",
+    "tex": "main.tex",
+    "pages": 6
+  },
+  "supplements": [],
+  "lean": {
+    "imports": [
+      "DualColoring"
+    ],
+    "main_theorem": "DualColoring.Direct.constructive",
+    "declarations": [
+      "DualColoring.Direct.execute",
+      "DualColoring.Direct.constructive"
+    ]
+  },
+  "formalization": "full",
+  "proof_commit": {
+    "repository": "https://github.com/nikat/ai-math-results",
+    "sha": "38452ffc1b0d33a390bfcafc2451224b8dbbc972"
+  },
+  "archives": [],
+  "ai_contribution": "OpenAI ChatGPT and Codex did most of the research, proof development, formalization, testing and writing under the direction of Nikita Miropolskiy.",
+  "contributions": "research-summary.md",
+  "license": "CC-BY-4.0"
+}

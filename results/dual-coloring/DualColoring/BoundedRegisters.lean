@@ -235,10 +235,10 @@ theorem frame_roundtrip (f : Frame w) (h : Covered c w f.items) :
   case first => simp [encodeFrame,readFrame,h.1.op,h.2.1.code,h.2.2.code]
   case second => simp [encodeFrame,readFrame,h.1.op,h.2.code]
   case third => simp [encodeFrame,readFrame,h.1.op]
-  case start => simp [encodeFrame,readFrame,h.1.exp,h.2.code]
-  case seedOf => simp [encodeFrame,readFrame,h.1.exp,h.2.1.code,h.2.2.code]
-  case seeded => simp [encodeFrame,readFrame,h.1.exp,h.2.code]
-  all_goals simp [encodeFrame,readFrame,h.code]
+  case start => simp [encodeFrame,readFrame,h.1.exp,h.2.code] <;> rfl
+  case seedOf => simp [encodeFrame,readFrame,h.1.exp,h.2.1.code,h.2.2.code] <;> rfl
+  case seeded => simp [encodeFrame,readFrame,h.1.exp,h.2.code] <;> rfl
+  all_goals simp [encodeFrame,readFrame,h.code] <;> rfl
 
 def top : State w → Word w
   | .enter m .. | .ret m .. | .loop m .. | .decode m .. => m.top

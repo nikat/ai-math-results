@@ -148,7 +148,7 @@ theorem coeff_add (t : Nat) (x y : (tower ct t).carrier) (s : Mask) :
     by_cases h : t ∈ s
     · simp only [coeff, h, ↓reduceIte]
       exact ih u.hi v.hi
-    · rw [coeff_low ct t (u + v) h, coeff_low ct t u h, coeff_low ct t v h]
+    · erw [coeff_low ct t (u + v) h, coeff_low ct t u h, coeff_low ct t v h]
       exact ih u.lo v.lo
 
 theorem encode_coeff (t : Nat) (x : (tower ct t).carrier) :
@@ -188,13 +188,13 @@ theorem coeff_mul_splits (t : Nat) (x y : (tower ct t).carrier)
     let v : Dual (tower ct t).carrier := y
     rw [layout_succ, masks, List.mem_append] at hs
     rcases hs with h | h
-    · rw [coeff_low ct t (u * v) (bit_absent h), lo_mul, ih _ _ h]
+    · erw [coeff_low ct t (u * v) (bit_absent h), lo_mul, ih _ _ h]
       apply splits_congr
       intro a b ha hb
       rw [coeff_low ct t u (fun ht => bit_absent h (ha ht)),
           coeff_low ct t v (fun ht => bit_absent h (hb ht))]
     · obtain ⟨r, hr, rfl⟩ := List.mem_map.mp h
-      rw [coeff_high ct t (u * v), hi_mul, coeff_add, ih _ _ hr, ih _ _ hr, splits]
+      erw [coeff_high ct t (u * v), hi_mul, coeff_add, ih _ _ hr, ih _ _ hr, splits]
       congr 1
       · apply splits_congr
         intro a b ha _

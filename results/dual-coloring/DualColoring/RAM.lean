@@ -35,7 +35,7 @@ theorem Mem.keep (A : Mem Ω F) (x : Ω → F) : A ≤ A.push x :=
 variable [CommSemiring F]
 
 inductive Steps : Mem Ω F → Nat → Mem Ω F → Prop
-  | nil (A) : Steps A 0 A
+  | nil (A : Mem Ω F) : Steps A 0 A
   | op {A : Mem Ω F} {x y : Ω → F} (hx : A.Has x) (hy : A.Has y) (b : Bool) :
       Steps A 1 (A.push (fun w => if b then x w * y w else x w + y w))
   | cat {A B C : Mem Ω F} {c d : Nat} : Steps A c B → Steps B d C → Steps A (c+d) C

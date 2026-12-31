@@ -48,7 +48,7 @@ private theorem down_eq {M : Model F R} (A : Free M) (f g : Hom (Dual R) S)
   · rintro _ ⟨c,rfl⟩
     exact sc c
   · intro j
-    simpa only [gen_tail] using eq (j+1) (by omega)
+    simpa only [gen_tail] using! eq (j+1) (by omega)
   · intro x y hx hy
     rw [lift_add, f.add, g.add, hx, hy]
   · intro x y hx hy
@@ -83,7 +83,7 @@ private theorem proj_hom (t i : Nat) (f g : Hom (tower ct t).carrier S)
       change ∀ j, j ≠ i+1 → f'.run (gen (grow M) j) = g'.run (gen (grow M) j) at eq
       have tail := ih i (down f') (down g') sc (by
         intro j hj
-        simpa only [gen_tail] using eq (j+1) (by omega))
+        simpa only [gen_tail] using! eq (j+1) (by omega))
       have head : f'.run (eps R) = g'.run (eps R) := eq 0 (by omega)
       let v : Bool → Dual R := fun b => ⟨part ct t i b u.lo, part ct t i b u.hi⟩
       have hg (b) : g'.run (v b) = (down g').run (part ct t i b u.lo) +

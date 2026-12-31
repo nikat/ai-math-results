@@ -43,6 +43,7 @@ theorem initCell_val (T : Ops) (z o : Nat) {G : Graph} {v N t : Nat}
     (initCell T z o J xs s).val =
       if validCell J (positions t s) then (tagProd T z o J xs (positions t s)).val else z := by
   simp only [initCell, bind_val, tick_val, testCell_eq, walk_val, positions]
+  rfl
 
 theorem relabel_adj (G : Graph) (W : List Nat) (i j : Nat) :
     (G.relabel W).adj i j = G.adj (W[i]?.getD 0) (W[j]?.getD 0) := by

@@ -231,7 +231,7 @@ theorem init_rep (S : Supply) (J : Slots G v N t) (xs : List Nat) :
   intro s hs
   simp only [init, read_tab _ _ hs, initCell, bind_val, tick_val, walk_val, testCell_eq,
     tagProd_eq, coeff_clique_cell _ _ _ _ hs, cliqueCell, positions]
-  split <;> rfl
+  split <;> rename_i h <;> first | erw [ite_eq_left h] | erw [ite_eq_right h]
 
 private theorem initCell_cost (T : Ops) (z o : Nat) (J : Slots G v N t)
     (xs : Vec) (ht : t ≤ N) (s : Mask) (hs : s ∈ masks (layout t)) :
