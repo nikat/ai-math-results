@@ -21,7 +21,7 @@ def mass : ℝ := 311/315
 theorem positive : 0 < mass := by norm_num [mass]
 
 theorem residual_forecast : Forecast residual mass := by
-  have h := (Forecast.const 1).sub ((forecastLeft.minimum forecastRight).scale 2)
+  have h := (Forecast.const 1).sub ((forecastLeft.minimum forecastRight (by rw [left_exact,right_exact]; norm_num)).scale 2)
   rw [min_eq_right surplus,right_exact] at h
   norm_num [mass] at h ⊢
   exact h
@@ -31,7 +31,7 @@ def nine := convCount (coeffCount false) (coeffCount true) residual 9
 
 set_option maxHeartbeats 4000000 in
 theorem bounds (j : ℕ) (hj : j ≤ 9) :
-    (0 ≤ weightA j ∧ weightA j ≤ 1) ∧ (0 ≤ weightB j ∧ weightB j ≤ mass) := by
+    (0 ≤ weightA j ∧ weightA j < 1) ∧ (0 < weightB j ∧ weightB j < mass) := by
   have hj' : j = 0 ∨ j = 1 ∨ j = 2 ∨ j = 3 ∨ j = 4 ∨ j = 5 ∨ j = 6 ∨
       j = 7 ∨ j = 8 ∨ j = 9 := by omega
   rcases hj' with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl <;> norm_num [weightA,weightB,ind,mass]
@@ -48,12 +48,12 @@ theorem z_value : conv weightA weightB mass 9 = Pricing.z := by
 theorem forecastX : Forecast lowScore Pricing.x := by
   rw [← x_value]
   exact forecastUpto_exact before_coeff after_coeff residual_forecast positive
-    (fun j hj => (bounds j (by omega)).1) (fun j hj => (bounds j (by omega)).2)
+    (fun j hj => (bounds j (by omega)).1) (fun j hj => (bounds j (by omega)).2) prior_nonneg
 
 theorem forecastZ : Forecast nine Pricing.z := by
   rw [← z_value]
   exact forecastConv_exact before_coeff after_coeff residual_forecast positive 9
-    (fun j hj => (bounds j hj).1) (fun j hj => (bounds j hj).2)
+    (fun j hj => (bounds j hj).1) (fun j hj => (bounds j hj).2) prior_nonneg
 
 theorem four_means :
     Tendsto (fun k => avg (lowScore k)) atTop (𝓝 Pricing.x) ∧

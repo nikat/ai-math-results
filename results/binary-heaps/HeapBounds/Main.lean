@@ -11,7 +11,7 @@ theorem finite_criterion (b : ℝ) :
     limsup (fun n : ℕ => optCost n / (n : ℝ)) atTop < b ↔
     ∃ (k : ℕ) (s : Tree) (p : Prog), Perfect k s ∧ Fits s.keys.length s ∧
       Good s.keys.length s p ∧
-      mean s.keys.length p + 2*((k:ℝ)+2) < b * (2:ℝ)^k := by
+      mean s.keys.length p + 2*((k:ℝ)+1) < b * (2:ℝ)^k := by
   rw [optCost_limsup,variational]
   constructor
   · intro h
@@ -19,7 +19,7 @@ theorem finite_criterion (b : ℝ) :
     obtain ⟨k,s,p,hs,fs,gp,hp⟩ := (show PerfectRate d from hd)
     exact ⟨k,s,p,hs,fs,gp,hp.trans_lt (mul_lt_mul_of_pos_right hdb (by positivity))⟩
   · rintro ⟨k,s,p,hs,fs,gp,hp⟩
-    let d := (mean s.keys.length p + 2*((k:ℝ)+2)) / (2:ℝ)^k
+    let d := (mean s.keys.length p + 2*((k:ℝ)+1)) / (2:ℝ)^k
     have hd : PerfectRate d := by
       refine ⟨k,s,p,hs,fs,gp,?_⟩
       unfold d

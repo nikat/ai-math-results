@@ -42,6 +42,7 @@ structure Noise where
   term : ∀ k : ℕ, Fin (2^k) → Sample k → ℝ
   bound : ℝ
   bounded : ∀ k i s, |term k i s| ≤ bound
+  centered : ∀ k i, avg (term k i) = 0
   off : ∀ k i j, i ≠ j → avg (fun s => term k i s * term k j s) ≤ 0
 
 def Noise.value (X : Noise) : Count :=

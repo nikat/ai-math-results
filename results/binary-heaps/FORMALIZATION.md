@@ -1,6 +1,13 @@
 # Formalization of the adaptive construction
 
-Both main theorems are proved in Lean without additional hypotheses. [Main](HeapBounds/Main.lean) proves the structural result. [AdaptiveConstruction](HeapBounds/AdaptiveConstruction.lean) proves the existence and rate assertions for a family of finite comparison programs. Each program is deterministic. The comparison model allows one program per size and does not bound the resources needed to generate the trees.
+Both main theorems of the second edition are proved without premises in [AdaptiveRate](HeapBounds/AdaptiveRate.lean). The comparison model allows one deterministic program per size. Every comparison on a run counts. There is no bound on the resources needed to generate the trees.
+
+## Finite certificates and the sharper coefficient
+
+- `finite_certificate_v2` identifies the optimum with a true limit. The [cut and replication argument](HeapBounds/Replication.lean) gives the elementary bound on all sizes. [PackBound](HeapBounds/PackBound.lean) reduces the correction by grouping copies, sorting the cut keys and placing dominated heaps below a perfect tree in preorder. [SiftRate](HeapBounds/SiftRate.lean) replaces the coarser perfect-size allowance $2(k+1)$ of [Main](HeapBounds/Main.lean) by $k+\lceil\log_2(k+1)\rceil+2$. The height is the number of levels.
+- `adaptive_v2` uses the same concrete coefficient as the earlier existence proof. [ShortGrid](HeapBounds/ShortGrid.lean) bounds the missing first moment of the word length, then the loss of the four retained groups. The resulting enclosure gives the slope 1.518976305915 on every size. The historical interval and declarations below remain valid.
+- [Bias](HeapBounds/Bias.lean) bounds the bias and the second moment of the normalized frequencies. At perfect sizes [PerfectCost](HeapBounds/PerfectCost.lean) gives a saving of the edge height up to a bounded error. In [SiftAll](HeapBounds/SiftAll.lean) these savings pay for the child comparisons on the incomplete path. The extra cost per level is bounded by a constant plus the number of bits in the height.
+- The [two-height estimate](HeapBounds/TwoHeights.lean) bounds the error of an extrapolation of two successive exact sums. Numerical evaluation of that extrapolation is separate. The [digital correction](HeapBounds/ShapeCost.lean) has sharp bounds in Lean. Applying the full digital formula to actual heaps with one common population on unequal sides requires the additional paper argument.
 
 ## Reading the Lean statements
 
@@ -14,7 +21,7 @@ Both main theorems are proved in Lean without additional hypotheses. [Main](Heap
 
 [PairingAchieved](HeapBounds/PairingAchieved.lean) supplies both population updates and identifies the three-pass premium on the original permutations. [NavLaunch](HeapBounds/NavLaunch.lean) constructs the complete comparison program, including all deferred merges, and establishes its exact mean in terms of that premium. [PairingSpent](HeapBounds/PairingSpent.lean) proves `ConcreteRun.spent` for the identical plans, closing the last of the three premises of [from_passes](HeapBounds/PairingFinal.lean). [PairingLimit](HeapBounds/PairingLimit.lean) then proves that the actual normalized means converge to the series value. [Spine](HeapBounds/Spine.lean) extends the family to all sizes.
 
-**Scope.** The Lean witness uses deterministic product quotas at all three upper passes. The separate sorted pairing procedure in the paper and its Python implementation have no claimed formal equivalence to these comparison trees. The Lean theorem proves the existence statement with the displayed interval by its own verified construction.
+**Scope.** The Lean witness uses deterministic product quotas at all three upper passes. The second edition uses these quotas. The sorted pairing procedure in the first edition and its Python implementation are separate. The Lean theorem proves the existence statement with the displayed interval by its own verified construction.
 
 [PairingRates](HeapBounds/PairingRates.lean) verifies the six coefficients for formation and first visits under the three supply laws. [PairingProgramme](HeapBounds/PairingProgramme.lean) proves the first supply law and combines all six prices, including the height-six acceptance factor. [PairingCriterion](HeapBounds/PairingCriterion.lean) takes limits of the individual bills. The proof bypasses intermediate ledgers and needs no outgoing population law after the 511-key pass.
 

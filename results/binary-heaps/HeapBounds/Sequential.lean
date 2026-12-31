@@ -50,6 +50,10 @@ def noise : Noise where
   term := D.diff
   bound := D.bound
   bounded := D.bounded
+  centered k i := by
+    have e := (D.localLaw k i).expect_eq
+    simp only [Regroup.expect,one_mul] at e
+    simp only [avg,diff,sum_sub_distrib,e,sub_self,zero_div]
   off k i j h := (D.orthogonal k i j h).le
 
 def tally (X : ∀ k, Fin (2^k) → Sample k → ℝ) : Count :=

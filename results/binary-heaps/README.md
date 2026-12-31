@@ -4,9 +4,9 @@ How many comparisons suffice on average to turn a uniform permutation of distinc
 
 See the [paper and available editions](papers/README.md).
 
-[Theorem 2 in Lean](HeapBounds/AdaptiveConstruction.lean) proves that an admissible deterministic family has limiting mean between 1.518976305912613 and 1.518976305944523 comparisons per key. Compared with [Long’s algorithm](https://hexagonmath.org/2612.00774v1), the limiting saving is about 633.57 comparisons per million keys. The formal proof uses product quotas on the upper layers. The [formalization report](FORMALIZATION.md) explains the schedule and the exact series for this coefficient. The [Python experiments](experiments/average-case/README.md) and [verification notes](VERIFICATION.md) give additional checks.
+The two [formal theorems](HeapBounds/AdaptiveRate.lean) give convergence of the optimal mean per key and a separate deterministic family whose limiting mean lies in [1.5189763059147676622, 1.5189763059149868007]. This family saves about 633.57 comparisons per million keys relative to [Long's algorithm](https://hexagonmath.org/2612.00774v1) in the limit. The optimum may be smaller.
 
-[Theorem 1 in Lean](HeapBounds/Main.lean) gives a finite criterion for strict bounds on the optimal limsup using [Long’s perfect-tree argument](https://hexagonmath.org/2612.00775v1). Long proves convergence over all input sizes.
+A perfect block with $k$ levels certifies a strict bound after adding $k+\lceil\log_2(k+1)\rceil+2$ comparisons. [Binary insertion](HeapBounds/Sift.lean) finds the stopping point along the path of winning children. The [packing argument](HeapBounds/PackBound.lean) gives a test on any size. The [formalization report](FORMALIZATION.md) explains the adaptive schedule and the exact series for the coefficient. See the [verification guide](VERIFICATION.md) and [Python experiments](experiments/average-case/README.md) for additional checks.
 
 - Run `make check` for the Lean project and short arithmetic and routing checks.
 - Run `make kernel` to replay the Lean modules in batches.

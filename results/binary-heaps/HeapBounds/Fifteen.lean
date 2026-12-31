@@ -297,9 +297,10 @@ def Census (rows : Rows) : Prop :=
 observable marks and comparison path are held fixed. This hypothesis
 concerns arbitrary tests of the paths before converting them to codes. -/
 def Fresh (rows : Rows) : Prop :=
-  ∀ k (i j : Fin (2^k)), i ≠ j → ∀ (f g : Test),
+  (∀ k (i j : Fin (2^k)), i ≠ j → ∀ (f g : Test),
     (∑ s, read rows f k i s * read rows g k j s) =
-      ∑ s, read rows (resample f) k i s * read rows g k j s
+      ∑ s, read rows (resample f) k i s * read rows g k j s) ∧
+  ∀ k i f, (∑ s, read rows f k i s) = ∑ s, read rows (resample f) k i s
 
 def noise (rows : Rows) (fresh : Fresh rows) (Z : ℕ → ℝ) (h : UnitTest Z) : Noise where
   term := read rows (centred Z)
@@ -310,10 +311,19 @@ def noise (rows : Rows) (fresh : Fresh rows) (Z : ℕ → ℝ) (h : UnitTest Z) 
     split
     · norm_num
     · exact centred_bound h _ _ _
+  centered k i := by
+    unfold avg
+    rw [fresh.2]
+    have zero (s : Sample k) : read rows (resample (centred Z)) k i s = 0 := by
+      unfold read
+      split
+      · rfl
+      · exact centred_zero _ _ _
+    simp [zero]
   off := by
     intro k i j ne
     unfold avg
-    rw [fresh k i j ne]
+    rw [fresh.1 k i j ne]
     have zero (s : Sample k) : read rows (resample (centred Z)) k i s = 0 := by
       unfold read
       split

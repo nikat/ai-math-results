@@ -45,6 +45,12 @@ def noise (hp : ∀ x, f x ∈ Set.Icc (0:ℝ) 1) : Noise where
     · rw [abs_mul,abs_of_nonneg (by norm_num : (0:ℝ) ≤ 32)]
       exact mul_le_of_le_one_right (by norm_num) (bounded _ _ _ hp _ _)
     · simp
+  centered k i := by
+    by_cases e : Projected a jobs ys k
+    · simp only [e,ite_true,avg_scale,residual]
+      rw [e (fun is zs => (a k).centred is f zs i)]
+      simp only [centred_zero,avg_const,mul_zero]
+    · simp [e,avg_const]
   off k i j h := by
     by_cases e : Projected a jobs ys k
     · simp only [e,ite_true]

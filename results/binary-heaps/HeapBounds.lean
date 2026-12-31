@@ -1,3 +1,12 @@
+import HeapBounds.TailOffset
+import HeapBounds.AdaptiveRate
+import HeapBounds.SparseBudget
+import HeapBounds.SiftAll
+import HeapBounds.TwoHeights
+import HeapBounds.ShapeTransfer
+import HeapBounds.PerfectCost
+import HeapBounds.ShapeCost
+import HeapBounds.EditionTwo
 import HeapBounds.ConcreteTests
 import HeapBounds.HeldJoint
 import HeapBounds.CloseBalance
@@ -102,6 +111,19 @@ import HeapBounds.Cutoff
 #print axioms HeapBounds.from_accounting
 #print axioms HeapBounds.bound_151898
 #print axioms HeapBounds.finite_criterion
+#print axioms HeapBounds.Repack.regroup
+#print axioms HeapBounds.Repack.finite_repetition
+#print axioms HeapBounds.Repack.packColumn
+#print axioms HeapBounds.Repack.batch_lower
+#print axioms HeapBounds.optCost_packed
+#print axioms HeapBounds.optCost_path_lower
+#print axioms HeapBounds.pathTest_iff
+#print axioms HeapBounds.pathTest_eventually
+#print axioms HeapBounds.optCost_finite_lower
+#print axioms HeapBounds.optCost_per_key_limit
+#print axioms HeapBounds.adjustedOpt_inf
+#print axioms HeapBounds.finiteTest_eventually
+#print axioms HeapBounds.finiteTest_iff
 #print axioms HeapBounds.binary_heaps
 #print axioms HeapBounds.adaptive_limsup
 #print axioms HeapBounds.Rows.enclose
@@ -257,3 +279,25 @@ import HeapBounds.Cutoff
 #print axioms HeapBounds.Inventory.Pairing.ConcreteRun.exact_limit
 #print axioms HeapBounds.adaptive_coefficient
 #print axioms HeapBounds.adaptive_heaps
+#print axioms HeapBounds.finite_certificates
+#print axioms HeapBounds.adaptive_sharp
+#print axioms HeapBounds.PerfectCost.second_term
+#print axioms HeapBounds.ShapeCost.bounds
+#print axioms HeapBounds.TwoHeights.accelerated
+#print axioms HeapBounds.ShapeTransfer.mean
+#print axioms HeapBounds.Sift.insert_spec
+#print axioms HeapBounds.Sift.glue_spec
+#print axioms HeapBounds.Sift.decreasing
+#print axioms HeapBounds.Sift.rate_limit
+#print axioms HeapBounds.Sift.criterion
+#print axioms HeapBounds.Sift.all_sizes
+#print axioms HeapBounds.Sift.reuse
+#print axioms HeapBounds.Sift.finite_transfer
+#print axioms HeapBounds.SparseBudget.eventual
+#print axioms HeapBounds.SparseBudget.at189
+#print axioms HeapBounds.SparseBudget.at215
+#print axioms HeapBounds.Inventory.Pairing.ConcreteRun.validAt
+#print axioms HeapBounds.finite_certificate_v2
+#print axioms HeapBounds.adaptive_v2
+#print axioms HeapBounds.TwoHeights.constant_term
+#print axioms HeapBounds.ShapeCost.stability

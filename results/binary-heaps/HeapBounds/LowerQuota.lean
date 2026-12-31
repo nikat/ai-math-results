@@ -187,6 +187,13 @@ theorem block_disjoint {k : ℕ} {i j : Fin (2^k)} (hi : i.val < 2^k / 8)
   intro a b he
   exact hne (Fin.ext (position_inj hi hj (j := a) (j' := b) (congrArg Fin.val he)).1)
 
+theorem centeredBlock {k : ℕ} (e : Fin 7 ↪ Fin (2^k-1)) (f : Ranks 7 → ℝ)
+    (hz : ∑ τ, f τ = 0) : avg (fun σ : Sample k => f (compress e σ)) = 0 := by
+  unfold avg
+  refine (uniform_restriction e f (fun σ => f (compress e σ))
+    (fun σ τ h => congrArg f (compress_unique e σ τ h))).trans ?_
+  rw [hz, zero_div]
+
 def noise7 (j : ℕ) : Noise where
   term k i σ := if hi : i.val < 2^k / 8 then
     fluctuation j (compress (block k i hi) σ) else 0
@@ -199,6 +206,11 @@ def noise7 (j : ℕ) : Noise where
       unfold flag
       split <;> constructor <;> linarith
     · simp
+  centered k i := by
+    by_cases hi : i.val < 2^k / 8
+    · simp only [dite_eq_left hi]
+      exact centeredBlock _ _ (fluctuation_sum j)
+    · simp [hi,avg_const]
   off := by
     intro k i i' ne
     by_cases hi : i.val < 2^k / 8
@@ -279,6 +291,7 @@ def zeroNoise : Noise where
   term _ _ _ := 0
   bound := 0
   bounded := by simp
+  centered := by simp [avg]
   off := by simp [avg]
 
 theorem deterministic_round {X Y : Count} {x : ℝ} (h : Forecast X x) {C : ℝ}
@@ -288,7 +301,7 @@ theorem deterministic_round {X Y : Count} {x : ℝ} (h : Forecast X x) {C : ℝ}
   simpa [Noise.value,zeroNoise] using e k σ
 
 theorem min_raw {X Y : Raw} {x y : ℝ} (hx : Forecast (norm X) x)
-    (hy : Forecast (norm Y) y) :
+    (hy : Forecast (norm Y) y) (ne : x ≠ y) :
     Forecast (norm (fun k σ => min (X k σ) (Y k σ))) (min x y) := by
   have eq : norm (fun k σ => min (X k σ) (Y k σ)) =
       (fun k σ => min (norm X k σ) (norm Y k σ)) := by
@@ -300,7 +313,7 @@ theorem min_raw {X Y : Raw} {x y : ℝ} (hx : Forecast (norm X) x)
     · rw [min_eq_right l,min_eq_right]
       exact div_le_div_of_nonneg_right (by gcongr) (by positivity)
   rw [eq]
-  exact hx.minimum hy
+  exact hx.minimum hy ne
 
 theorem sub_raw {X Y : Raw} {x y : ℝ} (hx : Forecast (norm X) x)
     (hy : Forecast (norm Y) y) (le : ∀ k σ, Y k σ ≤ X k σ) :
@@ -331,7 +344,9 @@ theorem forecast_cap03 : Forecast (norm cap03) target03 := by
 def take03 : Raw := fun k σ => min (raw7 0 k σ) (min (raw7 3 k σ) (cap03 k σ))
 
 theorem forecast_take03 : Forecast (norm take03) target03 := by
-  have h := min_raw (raw7_forecast 0) (min_raw (raw7_forecast 3) forecast_cap03)
+  have h := min_raw (raw7_forecast 0) (min_raw (raw7_forecast 3) forecast_cap03
+    (by norm_num [target03,prob_values.2.2.2.1]))
+    (by norm_num [target03,prob_values.1,prob_values.2.2.2.1])
   rw [prob_values.1,prob_values.2.2.2.1,min_eq_right (by unfold target03; norm_num),
     min_eq_right (by unfold target03; norm_num)] at h
   exact h
@@ -402,6 +417,7 @@ theorem forecast_capHeld : Forecast (norm capHeld) 1 := by
 
 theorem forecast_held : Forecast (norm held) (16/21) := by
   have h := min_raw (forecast_same 2) forecast_capHeld
+    (by norm_num [residualRate,prob_values.2.2.1])
   have eq : min (residualRate 2 / 2) 1 = 16 / 21 := by
     norm_num [residualRate,prob_values.2.2.1]
   rwa [eq] at h
@@ -545,15 +561,15 @@ theorem matching (r : Ready) :
   rw [eq18] at b
   have o : Forecast r.others (26/21 - 9998/39375 - 3667/13125) := (t.sub a).sub b
   have f : Forecast r.first (26/21 - 9998/39375 - 3667/13125) := by
-    have h := forecast_held.minimum o
+    have h := forecast_held.minimum o (by norm_num)
     rw [min_eq_right (by norm_num)] at h
     exact h
   have u : Forecast r.use18 (16/21 - (26/21 - 9998/39375 - 3667/13125)) := by
-    have h := (forecast_held.sub f).minimum b
+    have h := (forecast_held.sub f).minimum b (by norm_num)
     rw [min_eq_left (by norm_num)] at h
     exact h
   have v : Forecast r.use13 0 := by
-    have h := ((forecast_held.sub f).sub u).minimum a
+    have h := ((forecast_held.sub f).sub u).minimum a (by norm_num)
     rw [sub_self,min_eq_left (by norm_num)] at h
     exact h
   have l13 : Forecast r.left13 (9998/39375) := by
@@ -565,7 +581,7 @@ theorem matching (r : Ready) :
     convert b.sub u using 1
     norm_num
   have m : Forecast r.mixed (8752/39375) := by
-    have h := l13.minimum l18
+    have h := l13.minimum l18 (by norm_num)
     rw [min_eq_right (by norm_num)] at h
     exact h
   refine ⟨l13,l18,m,?_,v,?_,?_⟩

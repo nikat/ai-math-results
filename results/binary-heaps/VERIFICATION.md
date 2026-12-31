@@ -6,13 +6,21 @@ Let C(n) be the minimum mean comparison count over finite deterministic comparis
 
 | Declaration in HeapBounds | What is checked |
 | --- | --- |
-| [adaptive_heaps](HeapBounds/AdaptiveConstruction.lean) | Theorem 2 without premises. The limiting mean of a deterministic family of admissible programs lies in [1.518976305912613, 1.518976305944523]. The optimum has limsup at most this rate. The slope 1.518977 is achievable with a uniform additive constant. |
+| [finite_certificate_v2](HeapBounds/AdaptiveRate.lean) | Theorem 1. Convergence of the all-size optimum, a decreasing sequence with the binary insertion reserve, both infimum formulas, the all-size inequality and both strict tests. |
+| [adaptive_v2](HeapBounds/AdaptiveRate.lean) | Theorem 2. The explicit coefficient lies between 1.5189763059147676622 and 1.5189763059149868007. For every sufficiently large k, a perfect program passes the test at 1.518976305915 and a family for all n has additive term 2^k. |
+| [Sift.insert_spec](HeapBounds/Sift.lean), [Sift.reuse](HeapBounds/SiftFinite.lean) | Agreement with the usual sift on each input and the all-size transfer with one remainder. |
+| [optCost_path_lower](HeapBounds/PackBound.lean) | Cut and repack groups of copies to turn a program on any complete size into a certificate. |
+| [Compressed.eight](HeapBounds/Compression.lean), [ShortGrid.enclosure](HeapBounds/ShortGrid.lean) | The eight-term identity and the independent enclosure using the mass and first moment of the discarded terms. |
+| [PerfectCost.second_term](HeapBounds/PerfectCost.lean), [Sift.all_sizes](HeapBounds/SiftAll.lean) | The second term on perfect inputs and a uniform all-size bound with height times binary length as the leading overhead. |
+| [TwoHeights.accelerated](HeapBounds/TwoHeights.lean) | The error of the two-height approximation. Extra digits from explicit evaluations use rational arithmetic outside Lean. |
+| [ShapeTransfer.mean](HeapBounds/ShapeTransfer.lean), [SparseBudget](HeapBounds/SparseBudget.lean) | Supplementary estimates conditional on the stated cost and inventory hypotheses. The placement on unequal sides and the concrete accounting hypotheses for 189 and 215 levels use additional paper arguments. |
+| [adaptive_heaps](HeapBounds/AdaptiveConstruction.lean) | The first-edition bound without premises. The limiting mean of a deterministic family of admissible programs lies in [1.518976305912613, 1.518976305944523]. The optimum has limsup at most this rate. The slope 1.518977 is achievable with a uniform additive constant. |
 | [adaptive_coefficient](HeapBounds/AdaptiveConstruction.lean) | Identifies the attained limit with the exact coefficient in [CoefficientError](HeapBounds/CoefficientError.lean). |
 | [ConcreteRun.spent](HeapBounds/PairingSpent.lean), [ConcreteRun.exact_limit](HeapBounds/PairingLimit.lean) | Perfect programs with the prescribed total mean at every sufficiently large height and convergence of their ledger to the stated coefficient. |
 | [ConcreteRun.second_supply and third_supply](HeapBounds/PairingAchieved.lean) | Both per-label updates for the plans used to build those same comparison programs. |
 | [optCost_min](HeapBounds/Limit.lean) | The finite optimum is attained. The underlying total cost is a natural number. |
-| [binary_heaps](HeapBounds/Main.lean) | The sequence (C(2^k−1)+2(k+2))/2^k decreases weakly. Its limit is both the perfect-size limit per key and the limsup over all sizes. It equals the infimum of the slopes achievable with a fixed additive constant. |
-| [finite_criterion](HeapBounds/Main.lean) | The limsup is strictly below b exactly when one perfect program has mean plus 2(k+2) strictly below b times 2^k. |
+| [binary_heaps](HeapBounds/Main.lean) | The sequence (C(2^k−1)+2(k+1))/2^k decreases weakly. Its limit is both the perfect-size limit per key and the limsup over all sizes. It equals the infimum of the slopes achievable with a fixed additive constant. |
+| [finite_criterion](HeapBounds/Main.lean) | The limsup is strictly below b exactly when one perfect program has mean plus 2(k+1) strictly below b times 2^k. |
 | [embed_perfect_eq](HeapBounds/Relabel.lean) | Deterministic relabeling into an arbitrary larger permutation preserves the exact mean. There is no independence premise for siblings. |
 | [lift_all](HeapBounds/Transfer.lean) | A uniform perfect-block budget gives a complete-tree budget with additive constant 2(k+1)2^(k+1). [Sifting](HeapBounds/Merge.lean), [shapes](HeapBounds/Shape.lean) and the [cost model](HeapBounds/Model.lean) are part of the proof. |
 | [Seven.exactLaw](HeapBounds/Seven.lean) | The seven-key module checks coverage and uniqueness of the 5040 orders, valid output for distinct keys, five frequencies, total 35760, and mean 149/21. The early comparison gain uses the interleaving model. |
@@ -95,7 +103,7 @@ Let C(n) be the minimum mean comparison count over finite deterministic comparis
 | [all_sizes](HeapBounds/Spine.lean) | Given convergence for realizable perfect-size costs, a family on every input size attains the same limiting coefficient. |
 | [from_entries](HeapBounds/Entries.lean) | Given the routing tests, a price calculation and a compatible program decomposition, the full conclusion of Theorem 2 follows. |
 
-**Both main statements are unconditional in Lean.** The [formalization report](FORMALIZATION.md) explains the final route through the realized program and the numerical enclosure. The assumptions listed for intermediate implications are local to those declarations. The program uses product quotas in all upper pools. The Python implementation and the sorted schedule in the paper are separate, with no claim of equality of comparison paths. The theorem concerns a deterministic family of finite comparison trees, with no bound on the cost of generating them.
+**Both main statements are unconditional in Lean.** The [formalization report](FORMALIZATION.md) explains the final route through the realized program and the numerical enclosure. The assumptions listed for intermediate implications are local to those declarations. The program uses product quotas in all upper pools. The second edition uses these same quotas. The Python implementation illustrates the separate sorted pairing schedule of the first edition. The theorem concerns a deterministic family of finite comparison trees, with no bound on the cost of generating them.
 
 ## Reproduction
 

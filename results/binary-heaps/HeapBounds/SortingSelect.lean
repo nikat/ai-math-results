@@ -63,26 +63,26 @@ theorem rest_bound (k : ℕ) (s : Sample k) : total a.rest k s ≤ 2^k/32 := by
 variable {d : Concrete.Dist α}
 
 theorem pairs_forecast (h : Law a.population d 1)
-    (hp : 0 < d.probability a.right) (hl : d.probability a.right ≤ d.probability a.left) :
+    (hp : 0 < d.probability a.right) (hl : d.probability a.right < d.probability a.left) :
     Forecast (norm a.pairs) (d.probability a.right) := by
-  have t := min_raw (h.selected a.left (hp.trans_le hl)).total_eq
-    (h.selected a.right hp).total_eq
-  rw [min_eq_right hl] at t
+  have t := min_raw (h.selected a.left (hp.trans hl)).total_eq
+    (h.selected a.right hp).total_eq hl.ne'
+  rw [min_eq_right hl.le] at t
   exact t
 
 theorem first_law (h : Law a.population d 1)
-    (hp : 0 < d.probability a.right) (hl : d.probability a.right ≤ d.probability a.left) :
+    (hp : 0 < d.probability a.right) (hl : d.probability a.right < d.probability a.left) :
     Law a.first (d.given a.left) (d.probability a.right) :=
-  sampled (hp.trans_le hl) (h.selected a.left (hp.trans_le hl))
+  sampled (hp.trans hl) (h.selected a.left (hp.trans hl))
     (a.pairs_forecast h hp hl) a.pairs_bound
 
 theorem second_law (h : Law a.population d 1)
-    (hp : 0 < d.probability a.right) (hl : d.probability a.right ≤ d.probability a.left) :
+    (hp : 0 < d.probability a.right) (hl : d.probability a.right < d.probability a.left) :
     Law a.second (d.given a.right) (d.probability a.right) :=
   sampled hp (h.selected a.right hp) (a.pairs_forecast h hp hl) a.pairs_bound
 
 theorem rest_law (h : Law a.population d 1)
-    (hp : 0 < d.probability a.right) (hl : d.probability a.right ≤ d.probability a.left)
+    (hp : 0 < d.probability a.right) (hl : d.probability a.right < d.probability a.left)
     {e : Concrete.Dist α} {m : ℝ} (law : ∀ f, d.eval f =
       d.probability a.right * ((d.given a.left).eval f + (d.given a.right).eval f) + m * e.eval f) :
     Law a.rest e m := by
