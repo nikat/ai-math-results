@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Publish a GitHub release for each edition that has no tag yet.
+"""Publish new editions and recover interrupted releases with an existing tag.
 
 The tag is <topic>/<paper>-vN on the given commit. The release notes come
 from edition.json; Zenodo uses them as the description of the archive.
@@ -38,17 +38,39 @@ def notes(e, folder, tag):
     return "\n".join(lines)
 
 
+def release_options(sha, tag, folder, tags, archives):
+    if tag not in tags:
+        return ["--target", sha]
+    # GitHub can create the tag before returning a server error. Never
+    # republish archived editions or compete with a release (even a draft).
+    if archives:
+        return None
+    releases = subprocess.check_output(
+        ["gh", "api", "--paginate", "repos/{owner}/{repo}/releases?per_page=100",
+         "--jq", ".[].tag_name"], text=True)
+    if tag in releases.splitlines():
+        return None
+    # Keep the original target and require the tagged edition to match.
+    ref = f"refs/tags/{tag}"
+    target = subprocess.check_output(["git", "rev-parse", f"{ref}^{{commit}}"], text=True).strip()
+    subprocess.run(["git", "merge-base", "--is-ancestor", target, sha], check=True)
+    subprocess.run(["git", "diff", "--exit-code", "--quiet", target, sha, "--", folder], check=True)
+    return ["--verify-tag", "--target", target]
+
+
 def main(sha):
-    tags = set(subprocess.run(["git", "tag", "--list"], capture_output=True, text=True).stdout.split())
+    tags = set(subprocess.check_output(["git", "tag", "--list"], text=True).split())
     created = 0
     for e in editions():
         tag = f"{e['topic']}/{e['paper']}-{e['version']}"
-        if tag in tags:
+        folder = e["dir"].relative_to(ROOT).as_posix()
+        options = release_options(sha, tag, folder, tags, e.get("archives"))
+        if options is None:
             continue
         title = f"{e['title']} ({e.get('label', e['version'])}, collection {e['version']})"
         body = Path("release-notes.md")
-        body.write_text(notes(e, e["dir"].relative_to(ROOT).as_posix(), tag))
-        subprocess.run(["gh", "release", "create", tag, "--target", sha, "--title", title,
+        body.write_text(notes(e, folder, tag))
+        subprocess.run(["gh", "release", "create", tag, *options, "--title", title,
                         "--notes-file", str(body)], check=True)
         print(f"released {tag}")
         created += 1
